@@ -1,0 +1,213 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Check, Clock, Globe, Layers, LayoutGrid, Plus, TrendingUp } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { flagUrl, useI18n } from '@/context/I18nContext';
+import { supabase } from '@/lib/supabase';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { CEFRBadge } from '@/components/ui/CEFRBadge';
+import { CoverflowCarousel } from '@/components/ui/CoverflowCarousel';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import type { CEFRLevel } from '@/types';
+
+interface LanguageRow {
+  code: string;
+  name: string;
+  flag: string;
+  level: CEFRLevel;
+  progress: number;
+  minutesStudied: number;
+  enrolled: boolean;
+  isCurrent: boolean;
+  storyCount: number;
+}
+
+export default function Languages() {
+  const { profile, switchLanguage } = useAuth();
+  const { t, isRTL } = useI18n();
+  const navigate = useNavigate();
+  const [filter, setFilter] = useState<'all' | 'enrolled' | 'available'>('all');
+  const [viewMode, setViewMode] = useState<'carousel' | 'grid'>('carousel');
+  const [rows, setRows] = useState<LanguageRow[]>([]);
+  const [busyCode, setBusyCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!profile) return;
+    let mounted = true;
+
+    async function load() {
+      const [{ data: langs }, { data: userLangs }, { data: stories }] = await Promise.all([
+        supabase.from('languages').select('*').order('name'),
+        supabase.from('user_languages').select('*').eq('user_id', profile!.id),
+        supabase.from('stories').select('language_code'),
+      ]);
+
+      if (!mounted) return;
+      const ulMap = new Map((userLangs || []).map((u: any) => [u.language_code, u]));
+      const storyCounts = new Map<string, number>();
+      for (const s of stories || []) {
+        storyCounts.set(s.language_code, (storyCounts.get(s.language_code) || 0) + 1);
+      }
+
+      const mapped: LanguageRow[] = (langs || []).map((l: any) => {
+        const ul = ulMap.get(l.code);
+        return {
+          code: l.code,
+          name: l.name,
+          flag: l.flag,
+          level: (ul?.level || 'A0') as CEFRLevel,
+          progress: ul?.progress || 0,
+          minutesStudied: ul?.minutes_studied || 0,
+          enrolled: Boolean(ul),
+          isCurrent: profile!.active_language === l.code,
+          storyCount: storyCounts.get(l.code) || 0,
+        };
+      });
+
+      mapped.sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent) || Number(b.enrolled) - Number(a.enrolled));
+      setRows(mapped);
+    }
+
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, [profile]);
+
+  const handleSelectOrEnroll = async (code: string) => {
+    setBusyCode(code);
+    try {
+      await switchLanguage(code);
+      navigate('/app');
+    } finally {
+      setBusyCode(null);
+    }
+  };
+
+  const filtered = rows.filter(
+    (l) => filter === 'all' || (filter === 'enrolled' && l.enrolled) || (filter === 'available' && !l.enrolled),
+  );
+  const enrolledCount = rows.filter((r) => r.enrolled).length;
+  const totalMinutes = rows.reduce((s, r) => s + r.minutesStudied, 0);
+  const avgProgress = enrolledCount
+    ? Math.round(rows.filter((r) => r.enrolled).reduce((s, r) => s + r.progress, 0) / enrolledCount)
+    : 0;
+
+  const renderLangCard = (l: LanguageRow) => (
+    <Card className={`flex h-full flex-col border border-white/15 p-5 ${l.isCurrent ? 'ring-2 ring-violet-500' : ''}`}>
+      <div className="mb-4 flex h-28 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-violet-600/30 via-indigo-950/70 to-fuchsia-600/25">
+        <img src={flagUrl(l.code)} alt={l.name} className="h-12 w-16 rounded-lg object-cover shadow-xl" />
+      </div>
+      <div className="mb-3 flex items-center justify-between">
+        <div className="text-lg font-extrabold text-white">{l.name}</div>
+        <CEFRBadge level={l.level} />
+      </div>
+      <div className="mb-1.5 flex items-center justify-between text-xs text-slate-400">
+        <span>{isRTL ? 'التقدم' : 'Progress'}</span>
+        <span className="font-bold text-white">{l.progress}%</span>
+      </div>
+      <ProgressBar value={l.progress} />
+      <div className="mt-3 space-y-0.5 text-xs text-slate-400">
+        <div>{l.storyCount} {t('roadmap.stories')}</div>
+        <div>{Math.round(l.minutesStudied)} min</div>
+      </div>
+      <Button
+        size="sm"
+        variant={l.isCurrent ? 'accent' : l.enrolled ? 'primary' : 'secondary'}
+        disabled={busyCode === l.code}
+        onClick={() => void handleSelectOrEnroll(l.code)}
+        className="mt-4 w-full"
+      >
+        {busyCode === l.code ? (
+          '...'
+        ) : l.isCurrent ? (
+          <>
+            <Check size={14} /> {isRTL ? 'اللغة النشطة' : 'Active'}
+          </>
+        ) : l.enrolled ? (
+          isRTL ? 'تبديل ومتابعة' : 'Switch & Continue'
+        ) : (
+          <>
+            <Plus size={14} /> {isRTL ? 'ابدأ التعلم' : 'Start Learning'}
+          </>
+        )}
+      </Button>
+    </Card>
+  );
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold text-white">{t('nav.languages')}</h1>
+          <p className="mt-1 text-slate-400">
+            {isRTL ? 'بدّل أو أضف أي لغة من الـ 12 لغة — محفوظة في حسابك.' : 'Switch or enroll in any of our 12 languages — synced to Supabase.'}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+          <button
+            type="button"
+            onClick={() => setViewMode('carousel')}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+              viewMode === 'carousel' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Layers size={14} /> 3D Coverflow
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('grid')}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+              viewMode === 'grid' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <LayoutGrid size={14} /> Grid
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="glass-panel flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-slate-200">
+          <Globe size={14} className="text-violet-400" /> <strong>{enrolledCount}</strong> / {rows.length}
+        </div>
+        <div className="glass-panel flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-slate-200">
+          <Clock size={14} className="text-violet-400" /> <strong>{Math.round(totalMinutes / 60)}h {totalMinutes % 60}m</strong>
+        </div>
+        <div className="glass-panel flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-slate-200">
+          <TrendingUp size={14} className="text-violet-400" /> <strong>{avgProgress}%</strong>
+        </div>
+        <div className="ms-auto flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+          {([['all', isRTL ? 'الكل' : 'All'], ['enrolled', isRTL ? 'لغاتي' : 'My Languages'], ['available', isRTL ? 'استكشف' : 'Discover']] as const).map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => setFilter(k)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold ${filter === k ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {viewMode === 'carousel' ? (
+        <CoverflowCarousel
+          items={filtered}
+          keyExtractor={(l) => l.code}
+          slideWidth={290}
+          showPagination
+          showNavigation
+          loop
+          renderItem={(l) => renderLangCard(l)}
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filtered.map((l) => (
+            <div key={l.code}>{renderLangCard(l)}</div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

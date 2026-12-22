@@ -1,0 +1,306 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Award, BookOpen, CheckCircle2, Headphones, Sparkles, TrendingUp, Zap } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { flagUrl, useI18n } from '@/context/I18nContext';
+import { cachedQuery } from '@/lib/cache';
+import { supabase } from '@/lib/supabase';
+import { bumpSkill, levelIndex, recordActivity } from '@/lib/learning';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { CEFRBadge } from '@/components/ui/CEFRBadge';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { StatCard } from '@/components/ui/StatCard';
+import type { CEFRLevel } from '@/types';
+
+interface CEFRUnit {
+  id: string;
+  level: CEFRLevel;
+  unit_number: number;
+  title: string;
+  can_do: string;
+  grammar_focus: string;
+  vocab_theme: string;
+  xp_reward: number;
+}
+
+interface LevelItem {
+  level: CEFRLevel;
+  title: string;
+  description: string;
+  progress: number;
+  completedUnits: number;
+  totalUnits: number;
+  status: 'done' | 'active' | 'open';
+  units: CEFRUnit[];
+  storiesCount: number;
+  podcastsCount: number;
+}
+
+export default function Roadmap() {
+  const { profile, refreshProfile } = useAuth();
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const [levels, setLevels] = useState<LevelItem[]>([]);
+  const [selectedLevel, setSelectedLevel] = useState<CEFRLevel>(profile?.activeLanguage.level || 'A0');
+  const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
+  const [busyUnit, setBusyUnit] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!profile) return;
+    let mounted = true;
+
+    async function load() {
+      const langCode = profile!.active_language;
+      const currentIdx = levelIndex(profile!.activeLanguage.level);
+
+      const [levelRows, unitRows, { data: stories }, { data: podcasts }, { data: progress }] =
+        await Promise.all([
+          cachedQuery('public:levels', 15 * 60 * 1000, async () => {
+            const { data } = await supabase.from('levels').select('level, title, description, sort_order').order('sort_order');
+            return data || [];
+          }),
+          cachedQuery('public:cefr_units', 15 * 60 * 1000, async () => {
+            const { data } = await supabase
+              .from('cefr_units')
+              .select('id, level, unit_number, title, can_do, grammar_focus, vocab_theme, xp_reward')
+              .order('unit_number');
+            return data || [];
+          }),
+          supabase.from('stories').select('id, level').eq('language_code', langCode),
+          supabase.from('podcasts').select('id, level').eq('language_code', langCode),
+          supabase.from('user_progress').select('content_id, status').eq('user_id', profile!.id).eq('status', 'completed'),
+        ]);
+
+      if (!mounted) return;
+
+      const doneSet = new Set((progress || []).map((p: any) => p.content_id));
+      setCompletedIds(doneSet);
+
+      const mapped: LevelItem[] = (levelRows || []).map((lv: any, idx: number) => {
+        const lvUnits = (unitRows || []).filter((u: any) => u.level === lv.level) as CEFRUnit[];
+        const lvStories = (stories || []).filter((s: any) => s.level === lv.level);
+        const lvPodcasts = (podcasts || []).filter((p: any) => p.level === lv.level);
+        const totalUnits = lvUnits.length;
+        const completedUnits = lvUnits.filter((u) => doneSet.has(u.id)).length;
+        const status: 'done' | 'active' | 'open' = idx < currentIdx ? 'done' : idx === currentIdx ? 'active' : 'open';
+        const progressPct = totalUnits > 0 ? Math.round((completedUnits / totalUnits) * 100) : status === 'done' ? 100 : 0;
+
+        return {
+          level: lv.level as CEFRLevel,
+          title: lv.title,
+          description: lv.description,
+          progress: status === 'done' ? Math.max(progressPct, 100) : progressPct,
+          completedUnits,
+          totalUnits,
+          status,
+          units: lvUnits,
+          storiesCount: lvStories.length,
+          podcastsCount: lvPodcasts.length,
+        };
+      });
+
+      setLevels(mapped);
+      setLoading(false);
+    }
+
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, [profile]);
+
+  const handleCompleteUnit = async (unit: CEFRUnit) => {
+    if (!profile || busyUnit === unit.id) return;
+    const wasDone = completedIds.has(unit.id);
+    // Optimistic UI update immediately
+    if (!wasDone) {
+      setCompletedIds((prev) => new Set(prev).add(unit.id));
+    }
+    setBusyUnit(unit.id);
+    try {
+      const { error } = await supabase.from('user_progress').upsert(
+        {
+          user_id: profile.id,
+          content_type: 'unit',
+          content_id: unit.id,
+          status: 'completed',
+          progress_pct: 100,
+          score: 100,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,content_type,content_id' },
+      );
+      if (error) throw error;
+
+      if (!wasDone) {
+        await Promise.allSettled([
+          recordActivity('cefr_unit_completed', unit.xp_reward, `${unit.level} Unit ${unit.unit_number}: ${unit.title}`),
+          bumpSkill(profile.id, profile.active_language, unit.level, 'reading', 6),
+        ]);
+        await refreshProfile();
+      }
+    } catch {
+      // Roll back optimistic state on error
+      if (!wasDone) {
+        setCompletedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(unit.id);
+          return next;
+        });
+      }
+    } finally {
+      setBusyUnit(null);
+    }
+  };
+
+  const activeLevelObj = levels.find((l) => l.level === selectedLevel) || levels[0];
+  const completedLevelsCount = levels.filter((l) => l.status === 'done' || l.progress === 100).length;
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold text-white">{t('roadmap.title')}</h1>
+          <p className="mt-1 flex items-center gap-2 text-slate-400">
+            <img src={flagUrl(profile?.activeLanguage.code || 'en')} alt="" className="h-3.5 w-5 rounded-[2px] object-cover" />
+            <span>{profile?.activeLanguage.name} · {t('roadmap.subtitle')}</span>
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => navigate('/app/onboarding')}>
+          <Sparkles size={14} /> {t('roadmap.updatePlan')}
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard icon={TrendingUp} label={t('roadmap.currentLevel')} value={profile?.activeLanguage.level || 'A0'} sub="CEFR" />
+        <StatCard icon={Award} label={t('roadmap.cefrUnits')} value={`${completedIds.size}`} sub={t('roadmap.completed')} />
+        <StatCard icon={CheckCircle2} label={t('roadmap.completedLevels')} value={`${completedLevelsCount} / 6`} sub={t('roadmap.allUnlocked')} />
+        <StatCard icon={Zap} label={t('dash.totalXp')} value={(profile?.totalXp ?? 0).toLocaleString()} sub={t('dash.synced')} />
+      </div>
+
+      {loading ? (
+        <Card className="p-8 text-center text-sm text-slate-400">Loading CEFR curriculum...</Card>
+      ) : (
+        <>
+          <Card className="p-6">
+            <div className="scroll-thin flex items-center justify-between overflow-x-auto pb-2">
+              {levels.map((lv, i) => {
+                const isSelected = lv.level === selectedLevel;
+                const isDone = lv.status === 'done';
+                return (
+                  <div key={lv.level} className="flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedLevel(lv.level)}
+                      className="flex flex-col items-center focus:outline-none"
+                    >
+                      <div
+                        className={`flex h-16 w-16 items-center justify-center rounded-full text-lg font-extrabold transition-all ${
+                          isSelected
+                            ? 'scale-105 bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 text-white ring-4 ring-violet-500/30 shadow-lg shadow-violet-500/30'
+                            : isDone
+                              ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50'
+                              : 'border border-white/15 bg-white/[0.06] text-slate-200 hover:border-violet-400/60 hover:bg-violet-500/20'
+                        }`}
+                      >
+                        {lv.level}
+                      </div>
+                      <div className={`mt-2 text-xs font-bold ${isSelected ? 'text-amber-300' : isDone ? 'text-emerald-400' : 'text-slate-400'}`}>
+                        {isDone ? t('roadmap.done') : lv.status === 'active' ? t('roadmap.current') : t('roadmap.open')}
+                      </div>
+                    </button>
+                    {i < levels.length - 1 && (
+                      <div className={`mx-2 h-1 w-14 rounded-full lg:w-24 ${isDone ? 'bg-emerald-400/60' : 'bg-white/10'}`} />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+
+          {activeLevelObj && (
+            <Card className="p-6">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <CEFRBadge level={activeLevelObj.level} size="lg" />
+                    <h2 className="text-xl font-bold text-white">{activeLevelObj.title}</h2>
+                  </div>
+                  <p className="mt-1 text-sm text-slate-400">{activeLevelObj.description}</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => navigate('/app/reading')}>
+                    <BookOpen size={14} /> {t('roadmap.stories')} ({activeLevelObj.storiesCount})
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => navigate('/app/listening')}>
+                    <Headphones size={14} /> {t('roadmap.podcasts')} ({activeLevelObj.podcastsCount})
+                  </Button>
+                </div>
+              </div>
+
+              <div className="mb-5">
+                <div className="mb-1 flex justify-between text-xs text-slate-400">
+                  <span>{t('roadmap.levelProgress')}</span>
+                  <span className="font-bold text-white">{activeLevelObj.completedUnits}/{activeLevelObj.totalUnits}</span>
+                </div>
+                <ProgressBar value={activeLevelObj.progress} />
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {activeLevelObj.units.map((u) => {
+                  const done = completedIds.has(u.id);
+                  return (
+                    <div
+                      key={u.id}
+                      className={`flex flex-col rounded-2xl border p-5 transition-all ${
+                        done ? 'border-emerald-400/40 bg-emerald-500/10' : 'border-white/10 bg-white/[0.04] hover:border-violet-400/40'
+                      }`}
+                    >
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="text-xs font-bold text-violet-300">
+                          {t('roadmap.unit')} {u.unit_number}
+                        </span>
+                        <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                          +{u.xp_reward} XP
+                        </span>
+                      </div>
+                      <h3 className="font-bold text-white">{u.title}</h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                        <strong className="text-violet-300">Can-Do:</strong> {u.can_do}
+                      </p>
+                      <div className="mt-3 space-y-1 text-[11px] text-slate-400">
+                        <div><strong className="text-slate-300">Grammar:</strong> {u.grammar_focus}</div>
+                        <div><strong className="text-slate-300">Vocab:</strong> {u.vocab_theme}</div>
+                      </div>
+                      <div className="mt-auto pt-4">
+                        <Button
+                          size="sm"
+                          variant={done ? 'secondary' : 'primary'}
+                          disabled={busyUnit === u.id}
+                          onClick={() => void handleCompleteUnit(u)}
+                          className="w-full"
+                        >
+                          {done ? (
+                            <>
+                              <CheckCircle2 size={14} className="text-emerald-400" /> {t('roadmap.completed')}
+                            </>
+                          ) : busyUnit === u.id ? (
+                            '...'
+                          ) : (
+                            `${t('roadmap.completeUnit')} (+${u.xp_reward} XP)`
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
