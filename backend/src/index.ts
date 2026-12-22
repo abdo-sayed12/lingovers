@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { hasSupabase, hasSupabaseAdmin } from './lib/supabase.js';
 import { getAIProvidersStatus } from './lib/aiFailover.js';
 import aiRoutes from './routes/ai.js';
