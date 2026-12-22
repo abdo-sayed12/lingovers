@@ -66,7 +66,7 @@ export default function AITutor() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
+    u.lang = /[\u0600-\u06FF]/.test(text) ? 'ar-EG' : 'en-US';
     window.speechSynthesis.speak(u);
   };
 

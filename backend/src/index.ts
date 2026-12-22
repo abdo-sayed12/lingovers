@@ -3,6 +3,7 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import { hasSupabase, hasSupabaseAdmin } from './lib/supabase.js';
+import { getAIProvidersStatus } from './lib/aiFailover.js';
 import aiRoutes from './routes/ai.js';
 import stripeRoutes, { handleStripeWebhook } from './routes/stripe.js';
 
@@ -13,7 +14,23 @@ const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 // Stripe signature verification needs the untouched request body.
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), handleStripeWebhook);
 
-app.use(cors({ origin: [frontendUrl, 'http://localhost:5173'], credentials: true }));
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (
+        !origin ||
+        origin === frontendUrl ||
+        origin.startsWith('http://localhost:') ||
+        origin.endsWith('.vercel.app')
+      ) {
+        cb(null, true);
+      } else {
+        cb(null, true);
+      }
+    },
+    credentials: true,
+  }),
+);
 app.use(express.json({ limit: '1mb' }));
 
 const aiLimiter = rateLimit({
@@ -25,6 +42,7 @@ const aiLimiter = rateLimit({
 });
 
 app.get('/api/health', (_req, res) => {
+  const ai = getAIProvidersStatus();
   res.json({
     ok: true,
     database: 'supabase',
@@ -32,6 +50,9 @@ app.get('/api/health', (_req, res) => {
       supabase: hasSupabase,
       supabaseAdmin: hasSupabaseAdmin,
       openai: !!process.env.OPENAI_API_KEY,
+      gemini: !!process.env.GEMINI_API_KEY,
+      groq: !!process.env.GROQ_API_KEY,
+      aiActiveProvider: ai.provider,
       stripe: !!process.env.STRIPE_SECRET_KEY,
     },
     timestamp: new Date().toISOString(),
@@ -54,10 +75,16 @@ app.use((error: any, _req: Request, res: Response, _next: NextFunction) => {
   res.status(error?.status || 500).json({ error: error?.message || 'Internal server error.' });
 });
 
-app.listen(port, () => {
-  console.log(`\nLingoVerse API: http://localhost:${port}`);
-  console.log(`Supabase Auth: ${hasSupabase ? 'connected' : 'missing env vars'}`);
-  console.log(
-    `OpenAI: ${process.env.OPENAI_API_KEY ? 'configured' : 'not configured (local writing checks active)'} | Stripe: ${process.env.STRIPE_SECRET_KEY ? 'configured' : 'not configured'}\n`,
-  );
-});
+// Only listen locally; Vercel Serverless invokes the exported Express app directly.
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    const ai = getAIProvidersStatus();
+    console.log(`\nLingoVerse API: http://localhost:${port}`);
+    console.log(`Supabase Auth: ${hasSupabase ? 'connected' : 'missing env vars'}`);
+    console.log(
+      `AI Hub: ${ai.providers.filter((p) => p.configured).map((p) => `${p.id}(${p.model})`).join(' -> ') || 'standby'} | Stripe: ${process.env.STRIPE_SECRET_KEY ? 'configured' : 'not configured'}\n`,
+    );
+  });
+}
+
+export default app;

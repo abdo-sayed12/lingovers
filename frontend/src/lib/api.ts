@@ -7,7 +7,7 @@ export interface WritingAnalysis {
   score: number;
   cefr: string;
   suggestions: WritingSuggestion[];
-  engine: 'rules' | 'openai';
+  engine: 'rules' | 'openai' | 'gemini' | 'groq';
   summary?: string;
 }
 
@@ -119,7 +119,7 @@ export async function sendRoleplayMessage(params: {
 
 export interface AIStatus {
   connected: boolean;
-  provider: 'openai' | 'gemini' | 'ready-for-api-key';
+  provider: 'openai' | 'gemini' | 'groq' | 'ready-for-api-key';
   model: string;
   limits: Record<string, number>;
 }

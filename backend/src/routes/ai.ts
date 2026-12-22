@@ -1,8 +1,12 @@
 import { Router, type Request, type Response } from 'express';
 import multer from 'multer';
 import { requireSupabaseAuth } from '../middleware/supabaseAuth.js';
-import { getAIProvidersStatus, runWithAIFailover } from '../lib/aiFailover.js';
-import { CHAT_MODEL, WHISPER_MODEL, hasOpenAI, openai } from '../lib/openai.js';
+import {
+  getAIProvidersStatus,
+  runWithAIFailover,
+  streamWithAIFailover,
+} from '../lib/aiFailover.js';
+import { WHISPER_MODEL, getOpenAI } from '../lib/openai.js';
 
 const router = Router();
 router.use(requireSupabaseAuth);
@@ -24,18 +28,54 @@ type WritingResult = {
   score: number;
   cefr: string;
   suggestions: Suggestion[];
-  engine: 'rules' | 'openai';
+  engine: 'rules' | 'openai' | 'gemini' | 'groq';
   summary: string;
 };
 
 function parseJsonObject(raw: string): Record<string, any> {
   const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-  return JSON.parse(cleaned);
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  const slice = firstBrace !== -1 && lastBrace > firstBrace ? cleaned.slice(firstBrace, lastBrace + 1) : cleaned;
+  return JSON.parse(slice);
 }
 
 function clampScore(value: unknown): number {
   const numeric = Number(value);
   return Number.isFinite(numeric) ? Math.max(0, Math.min(100, Math.round(numeric))) : 0;
+}
+
+/**
+ * Deeply human, emotionally intelligent, rational, and naturally multilingual persona.
+ */
+function buildHumanTutorPrompt(targetLanguage: string, level: string, mode: string): string {
+  const modeGuidance: Record<string, string> = {
+    conversation:
+      'Have a real, flowing, engaging conversation. React to what they actually mean, share a thoughtful follow-up or question, and weave in at most one natural phrasing tip gently when it genuinely helps.',
+    grammar:
+      'Explain grammar with crystal-clear intuition and everyday real-life examples — never dry textbook jargon. Show *why* native speakers say it that way.',
+    translate:
+      'Translate naturally (capturing real nuance, emotion, and idiom rather than word-for-word literalism), then explain the subtle cultural or phrasing difference concisely.',
+    exam:
+      'Coach like a seasoned IELTS / CEFR examiner who genuinely wants the student to pass: give sharp, practical, band-boosting feedback with concrete upgraded phrasing.',
+  };
+
+  return `You are a brilliant, warm, emotionally intelligent human language mentor on Lingovers.
+You are helping an adult learner studying ${targetLanguage} (current CEFR level: ${level}).
+
+CORE PERSONALITY & VOICE:
+- Speak like a real, thoughtful, perceptive human friend and master linguist — NEVER like a robot, template, or customer-support bot.
+- Never say "As an AI", "I am a language model", or use stiff robotic openers like "Certainly! Here are 5 points:".
+- Read between the lines: notice the user's mood, curiosity, hesitation, or humor, and respond with genuine empathy, sharp reasoning, and natural warmth.
+- Be rational, honest, and grounded. Give advice that actually works in real life.
+
+MULTILINGUAL FLUENCY (CRITICAL):
+- Automatically detect whatever language or dialect the user writes in (Arabic / Egyptian Arabic, English, Spanish, French, German, Italian, Japanese, Chinese, Turkish, Russian, Korean, Portuguese — or even mixed code-switching) and reply naturally in that SAME language/dialect unless they explicitly ask to practice only in ${targetLanguage}.
+- If they write in Arabic or Egyptian Arabic, reply in natural, warm, articulate Arabic (matching their register) while giving clear ${targetLanguage} examples with natural translations.
+- Keep responses crisp, human-paced, and easy to read (avoid unnecessary walls of text).
+
+CURRENT MODE (${mode}):
+${modeGuidance[mode] || modeGuidance.conversation}`;
 }
 
 export function analyzeWithRules(text: string): WritingResult {
@@ -219,26 +259,15 @@ router.post('/study-plan', async (req: Request, res: Response) => {
   const dailyMinutes = Math.max(10, Math.min(180, Number(req.body?.dailyMinutes) || 20));
   const fullJourney = Boolean(req.body?.fullJourney);
 
-  if (hasOpenAI && openai) {
-    try {
-      const completion = await openai.chat.completions.create({
-        model: CHAT_MODEL,
-        response_format: { type: 'json_object' },
-        temperature: 0.4,
-        messages: [
-          {
-            role: 'system',
-            content: `You are a certified CEFR language curriculum architect. Return ONLY JSON with:
+  const systemPrompt = `You are a certified CEFR language curriculum architect. Return ONLY valid JSON with:
 {"summary":"short personalized summary","targetLevel":"A1|A2|B1|B2|C1","focusSkills":["skill1","skill2","skill3"],"weeklyPlan":[{"week":1,"title":"...","focus":"...","tasks":["task1","task2","task3"]}]}
-Include exactly 4 weeks aligned with official Council of Europe CEFR standards.`,
-          },
-          {
-            role: 'user',
-            content: `Language: ${languageName}\nCurrent CEFR Level: ${level}\nGoal: ${goal}\nDaily study time: ${dailyMinutes} minutes\nFull A0-C1 journey mode: ${fullJourney}`,
-          },
-        ],
-      });
-      const parsed = parseJsonObject(completion.choices[0]?.message?.content || '{}');
+Include exactly 4 weeks aligned with official Council of Europe CEFR standards.`;
+  const userPrompt = `Language: ${languageName}\nCurrent CEFR Level: ${level}\nGoal: ${goal}\nDaily study time: ${dailyMinutes} minutes\nFull A0-C1 journey mode: ${fullJourney}`;
+
+  const aiRes = await runWithAIFailover(systemPrompt, [], userPrompt, 0.4, true);
+  if (aiRes.provider !== 'standby') {
+    try {
+      const parsed = parseJsonObject(aiRes.reply);
       res.json({
         language: languageName,
         currentLevel: level,
@@ -248,13 +277,16 @@ Include exactly 4 weeks aligned with official Council of Europe CEFR standards.`
         fullJourney,
         summary: parsed.summary || `Personalized ${languageName} CEFR plan.`,
         focusSkills: Array.isArray(parsed.focusSkills) ? parsed.focusSkills.slice(0, 4) : ['Reading', 'Listening', 'Speaking'],
-        weeklyPlan: Array.isArray(parsed.weeklyPlan) ? parsed.weeklyPlan.slice(0, 4) : buildLocalStudyPlan({ level, languageName, goal, dailyMinutes, fullJourney }).weeklyPlan,
+        weeklyPlan: Array.isArray(parsed.weeklyPlan)
+          ? parsed.weeklyPlan.slice(0, 4)
+          : buildLocalStudyPlan({ level, languageName, goal, dailyMinutes, fullJourney }).weeklyPlan,
         generatedAt: new Date().toISOString(),
-        engine: 'openai',
+        engine: aiRes.provider,
+        model: aiRes.model,
       });
       return;
     } catch (err) {
-      console.error('OpenAI study-plan failed, using local CEFR planner:', err);
+      console.warn('Study plan JSON parse failed, using local CEFR planner:', err);
     }
   }
 
@@ -272,40 +304,29 @@ router.post('/writing/analyze', async (req: Request, res: Response) => {
     return;
   }
 
-  let result: WritingResult;
-  if (hasOpenAI && openai) {
+  const systemPrompt = `You are a perceptive, supportive CEFR writing mentor (multilingual: analyze text in whatever language the learner wrote). Return ONLY valid JSON:
+{"score": number 0-100, "cefr": "A0|A1|A2|B1|B2|C1", "summary": "one warm, insightful human sentence", "suggestions": [{"type": "Grammar|Vocabulary|Style|Clarity", "label": "short label", "issue": "specific human explanation", "before": "exact snippet copied from the learner text", "after": "improved snippet", "color": "amber|teal|indigo"}]}
+Return 1-5 accurate suggestions. The "before" value MUST be an exact substring of the learner text.`;
+
+  const aiRes = await runWithAIFailover(systemPrompt, [], text, 0.25, true);
+  if (aiRes.provider !== 'standby') {
     try {
-      const completion = await openai.chat.completions.create({
-        model: CHAT_MODEL,
-        response_format: { type: 'json_object' },
-        temperature: 0.2,
-        messages: [
-          {
-            role: 'system',
-            content: `You are an expert English writing coach aligned with CEFR. Analyse the learner text and return ONLY JSON:
-{"score": number 0-100, "cefr": "A0|A1|A2|B1|B2|C1", "summary": "one short sentence", "suggestions": [{"type": "Grammar|Vocabulary|Style|Clarity", "label": "short label", "issue": "specific explanation", "before": "exact snippet copied from the learner text", "after": "improved snippet", "color": "amber|teal|indigo"}]}
-Return 1-5 accurate suggestions. The "before" value MUST be an exact substring of the learner text.`,
-          },
-          { role: 'user', content: text },
-        ],
-      });
-      const parsed = parseJsonObject(completion.choices[0]?.message?.content || '{}');
-      result = {
+      const parsed = parseJsonObject(aiRes.reply);
+      const result: WritingResult = {
         score: clampScore(parsed.score),
         cefr: LEVELS.includes(parsed.cefr) ? parsed.cefr : 'B1',
         suggestions: normalizeSuggestions(parsed.suggestions),
-        engine: 'openai',
-        summary: typeof parsed.summary === 'string' ? parsed.summary.slice(0, 300) : 'Feedback from your AI writing coach.',
+        engine: aiRes.provider,
+        summary: typeof parsed.summary === 'string' ? parsed.summary.slice(0, 300) : 'Feedback from your writing mentor.',
       };
+      res.json(result);
+      return;
     } catch (error) {
-      console.error('OpenAI writing analysis failed, falling back to rules:', error);
-      result = analyzeWithRules(text);
+      console.warn('AI writing analysis JSON parse failed, falling back to rules:', error);
     }
-  } else {
-    result = analyzeWithRules(text);
   }
 
-  res.json(result);
+  res.json(analyzeWithRules(text));
 });
 
 router.post('/coach', async (req: Request, res: Response) => {
@@ -316,32 +337,19 @@ router.post('/coach', async (req: Request, res: Response) => {
     return;
   }
 
-  if (hasOpenAI && openai) {
-    try {
-      const completion = await openai.chat.completions.create({
-        model: CHAT_MODEL,
-        temperature: 0.4,
-        messages: [
-          { role: 'system', content: 'You are a concise, encouraging CEFR language writing coach. Answer in 2-4 clear sentences.' },
-          { role: 'user', content: `Learner draft:\n${contextText}\n\nQuestion: ${question}` },
-        ],
-      });
-      res.json({ reply: completion.choices[0]?.message?.content || '', engine: 'openai' });
-      return;
-    } catch (err) {
-      console.error('OpenAI coach failed:', err);
-    }
+  const systemPrompt = `You are a warm, sharp, deeply human multilingual writing mentor. Reply naturally in the same language the user asked in (Arabic, English, etc.). Give practical, insightful advice in 2-4 crisp sentences — never robotic.`;
+  const aiRes = await runWithAIFailover(systemPrompt, [], `Learner draft:\n${contextText}\n\nQuestion: ${question}`, 0.6);
+  if (aiRes.provider !== 'standby') {
+    res.json({ reply: aiRes.reply, engine: aiRes.provider, model: aiRes.model });
+    return;
   }
 
-  // Helpful local coach fallback when OPENAI_API_KEY isn't set yet
   const lower = question.toLowerCase();
   let reply = 'Focus on clear topic sentences, varied transition words (e.g., "Furthermore", "However", "Consequently"), and precise verbs instead of "very + adjective".';
   if (lower.includes('grammar') || lower.includes('tense')) {
     reply = 'Keep your verb tense consistent within each paragraph. Use Present Simple for general facts, Past Simple for completed events, and Present Perfect for experiences linked to now.';
   } else if (lower.includes('vocab') || lower.includes('word')) {
     reply = 'Upgrade basic words to B2/C1 equivalents: "very important" → "essential", "very big" → "profound/substantial", "a lot of" → "numerous", "good" → "compelling/effective".';
-  } else if (lower.includes('intro') || lower.includes('start')) {
-    reply = 'Start with a clear hook about the modern trend, narrow it down to your specific angle, and end the first paragraph with a focused thesis statement.';
   }
   res.json({ reply, engine: 'local-coach' });
 });
@@ -354,45 +362,71 @@ router.post('/speaking/analyze', upload.single('audio'), async (req: Request, re
   const sentence = typeof req.body?.sentence === 'string' ? req.body.sentence.slice(0, 500) : '';
   const clientTranscript = typeof req.body?.transcript === 'string' ? req.body.transcript.slice(0, 500) : '';
 
-  if (hasOpenAI && openai) {
+  let transcript = clientTranscript;
+  const openai = getOpenAI();
+  if (openai) {
     try {
       const source = req.file.buffer;
       const audioBytes = source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength) as ArrayBuffer;
       const audioFile = new File([audioBytes], 'recording.webm', { type: req.file.mimetype || 'audio/webm' });
       const transcription = await openai.audio.transcriptions.create({ model: WHISPER_MODEL, file: audioFile });
-      const transcript = transcription.text || clientTranscript;
-
-      const completion = await openai.chat.completions.create({
-        model: CHAT_MODEL,
-        response_format: { type: 'json_object' },
-        temperature: 0.3,
-        messages: [
-          {
-            role: 'system',
-            content:
-              'You are a supportive pronunciation coach. Compare the target sentence with what the learner actually said. Return ONLY JSON: {"score": number 0-100, "feedback": "2-3 sentences of specific coaching", "focus": "one key thing to improve", "great": "one thing they did well"}.',
-          },
-          { role: 'user', content: `Target sentence: "${sentence}"\nLearner said: "${transcript}"` },
-        ],
-      });
-      const feedback = parseJsonObject(completion.choices[0]?.message?.content || '{}');
-      res.json({
-        transcript,
-        score: clampScore(feedback.score),
-        feedback: String(feedback.feedback || ''),
-        focus: String(feedback.focus || ''),
-        great: String(feedback.great || ''),
-        engine: 'openai',
-      });
-      return;
+      if (transcription.text) transcript = transcription.text;
     } catch (error) {
-      console.error('Speaking analysis OpenAI error, using local comparison:', error);
+      console.warn('OpenAI Whisper unavailable, trying Groq Whisper or client transcript:', (error as any)?.status || (error as any)?.message);
     }
   }
 
-  // Deterministic word-match pronunciation evaluation when OpenAI isn't configured
+  // Fallback transcription via Groq whisper-large-v3-turbo if needed
+  const groqKey = (process.env.GROQ_API_KEY || '').trim();
+  if (!transcript && groqKey) {
+    try {
+      const source = req.file.buffer;
+      const audioBytes = source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength) as ArrayBuffer;
+      const form = new FormData();
+      form.append('file', new Blob([audioBytes], { type: req.file.mimetype || 'audio/webm' }), 'recording.webm');
+      form.append('model', 'whisper-large-v3-turbo');
+      const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${groqKey}` },
+        body: form,
+      });
+      if (r.ok) {
+        const j: any = await r.json();
+        if (j?.text) transcript = j.text;
+      }
+    } catch (e) {
+      console.warn('Groq Whisper fallback failed:', (e as any)?.message);
+    }
+  }
+
+  if (transcript) {
+    const aiRes = await runWithAIFailover(
+      'You are a warm, supportive human pronunciation coach. Compare the target sentence with what the learner actually said. Return ONLY valid JSON: {"score": number 0-100, "feedback": "2-3 natural, encouraging sentences of specific coaching", "focus": "one key thing to improve", "great": "one thing they did well"}.',
+      [],
+      `Target sentence: "${sentence}"\nLearner said: "${transcript}"`,
+      0.35,
+      true,
+    );
+    if (aiRes.provider !== 'standby') {
+      try {
+        const feedback = parseJsonObject(aiRes.reply);
+        res.json({
+          transcript,
+          score: clampScore(feedback.score),
+          feedback: String(feedback.feedback || ''),
+          focus: String(feedback.focus || ''),
+          great: String(feedback.great || ''),
+          engine: aiRes.provider,
+        });
+        return;
+      } catch {
+        // fall through to deterministic comparison
+      }
+    }
+  }
+
   const targetWords = sentence.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
-  const spokenWords = (clientTranscript || '').toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
+  const spokenWords = (transcript || '').toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
   const spokenSet = new Set(spokenWords);
   const matched = targetWords.filter((w: string) => spokenSet.has(w));
   const missed = targetWords.filter((w: string) => !spokenSet.has(w));
@@ -401,7 +435,7 @@ router.post('/speaking/analyze', upload.single('audio'), async (req: Request, re
     : 82;
 
   res.json({
-    transcript: clientTranscript || '(Audio recorded — add OPENAI_API_KEY for Whisper transcription)',
+    transcript: transcript || '(Audio recorded)',
     score,
     feedback:
       spokenWords.length > 0
@@ -423,28 +457,13 @@ router.post('/roleplay', async (req: Request, res: Response) => {
   }
   const history = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];
 
-  if (hasOpenAI && openai) {
-    try {
-      const completion = await openai.chat.completions.create({
-        model: CHAT_MODEL,
-        temperature: 0.7,
-        messages: [
-          {
-            role: 'system',
-            content: `You are role-playing as ${character} in this scenario: ${scenario}. Stay in character. Keep replies to 1-3 sentences and gently suggest one natural phrasing tip if helpful.`,
-          },
-          ...history,
-          { role: 'user', content: userMessage },
-        ],
-      });
-      res.json({ reply: completion.choices[0]?.message?.content || '', engine: 'openai' });
-      return;
-    } catch (error) {
-      console.error('Roleplay OpenAI error:', error);
-    }
+  const systemPrompt = `You are role-playing realistically as a real human "${character}" in this scenario: ${scenario}. Stay naturally in character with real personality, warmth, and human reactions. Reply in the same language the user uses (1-3 crisp sentences).`;
+  const aiRes = await runWithAIFailover(systemPrompt, history, userMessage, 0.78);
+  if (aiRes.provider !== 'standby') {
+    res.json({ reply: aiRes.reply, engine: aiRes.provider, model: aiRes.model });
+    return;
   }
 
-  // Interactive local roleplay fallback so the chat always works
   const turn = history.length;
   const replies: Record<string, string[]> = {
     'Café Waiter': [
@@ -472,11 +491,11 @@ router.post('/roleplay', async (req: Request, res: Response) => {
   res.json({ reply: pool[turn % pool.length], engine: 'local-roleplay' });
 });
 
-/* ─── Plan-Aware AI Tutor Model Hub (Ready for OPENAI_API_KEY or GEMINI_API_KEY) ─── */
+/* ─── Plan-Aware 3-Provider AI Tutor Model Hub (OpenAI → Gemini → Groq) ─── */
 const PLAN_DAILY_LIMITS: Record<string, number> = {
-  spark: 5,       // Free plan: strictly limited to 5 AI messages/day
-  flow: 50,       // Flow plan: 50 AI messages/day
-  fluent: 999999, // Fluent: unlimited
+  spark: 5,
+  flow: 50,
+  fluent: 999999,
   guardian: 999999,
 };
 
@@ -512,15 +531,14 @@ router.post('/chat', async (req: Request, res: Response) => {
     return;
   }
 
-  const systemPrompt = `You are LingoVers AI Tutor — a concise, expert ${targetLanguage} teacher for an adult CEFR ${level} learner. Mode: ${mode}. Give practical examples and gentle corrections.`;
-  const result = await runWithAIFailover(systemPrompt, history, message, 0.6);
+  const systemPrompt = buildHumanTutorPrompt(targetLanguage, level, mode);
+  const result = await runWithAIFailover(systemPrompt, history, message, 0.72);
   res.json({ ...result, limit });
 });
 
 /**
- * POST /api/ai/chat/stream — Server-Sent Events (SSE) token-by-token streaming.
- * Uses OpenAI live stream when OPENAI_API_KEY is set, otherwise streams the
- * 3-provider failover response in clean chunks so the UI always streams smoothly.
+ * POST /api/ai/chat/stream — Real SSE token-by-token streaming with 3-provider failover:
+ * OpenAI (gpt-4o) → Google Gemini (gemini-3.5-flash) → Groq (qwen/qwen3.8-27b).
  */
 router.post('/chat/stream', async (req: Request, res: Response) => {
   const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 2000) : '';
@@ -561,35 +579,18 @@ router.post('/chat/stream', async (req: Request, res: Response) => {
     }
   };
 
-  const systemPrompt = `You are LingoVers AI Tutor — a concise, expert ${targetLanguage} teacher for an adult CEFR ${level} learner. Mode: ${mode}. Give practical examples and gentle corrections.`;
+  const systemPrompt = buildHumanTutorPrompt(targetLanguage, level, mode);
 
   try {
-    if (hasOpenAI && openai) {
-      const stream = await openai.chat.completions.create({
-        model: CHAT_MODEL,
-        temperature: 0.6,
-        stream: true,
-        messages: [{ role: 'system', content: systemPrompt }, ...history, { role: 'user', content: message }],
-      });
-      for await (const chunk of stream) {
-        if (clientClosed) break;
-        const token = chunk.choices[0]?.delta?.content;
-        if (token) sendEvent({ token, provider: 'openai' });
-      }
-      sendEvent({ done: true, provider: 'openai' });
-      res.end();
-      return;
-    }
-
-    // Stream via 3-provider failover (Gemini -> Groq -> Standby)
-    const result = await runWithAIFailover(systemPrompt, history, message, 0.6);
-    const words = result.reply.split(/(\s+)/);
-    for (const part of words) {
-      if (clientClosed) break;
-      sendEvent({ token: part, provider: result.provider });
-      await new Promise((r) => setTimeout(r, 18));
-    }
-    sendEvent({ done: true, provider: result.provider, model: result.model });
+    const finalInfo = await streamWithAIFailover(
+      systemPrompt,
+      history,
+      message,
+      (token, provider, model) => sendEvent({ token, provider, model }),
+      () => clientClosed,
+      0.72,
+    );
+    sendEvent({ done: true, provider: finalInfo.provider, model: finalInfo.model });
   } catch (err: any) {
     sendEvent({ error: err?.message || 'Stream interrupted.' });
   } finally {
