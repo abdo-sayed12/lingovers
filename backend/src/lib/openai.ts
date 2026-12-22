@@ -1,4 +1,4 @@
-import OpenAI from 'openai';
+import { OpenAI } from 'openai';
 
 let cachedKey = '';
 let cachedClient: OpenAI | null = null;

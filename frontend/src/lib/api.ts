@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import type { CEFRLevel, WritingSuggestion } from '@/types';
 
+// Production API base URL (set via VITE_API_URL in Vercel env; empty uses Vite dev proxy)
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
 export interface WritingAnalysis {
