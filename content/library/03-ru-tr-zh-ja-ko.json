@@ -1,0 +1,127 @@
+{
+  "ru": {
+    "reading": [
+      { "slug": "klyuch-ot-dachi", "title": "Ключ от дачи", "level": "A2", "summary": "Короткий рассказ о найденном ключе.", "body": { "chapters": [ { "number": 1, "title": "Найденный ключ", "content": "Ирина разбирала старый шкаф и нашла ключ на верёвочке. На бирке было написано: «Дача, синяя дверь». Дачу продали двадцать лет назад. Ирина не помнила, чтобы родители туда ездили. Вечером она позвонила маме." }, { "number": 2, "title": "Синяя дверь", "content": "Мама долго молчала. Потом сказала: «Это ключ от нашей первой дачи. Там под полом лежит коробка с письмами бабушки». Ирина поехала туда в субботу. Дверь была синей, и ключ подошёл. Коробка лежала там, где сказала мама." } ] },
+        "source_type": "original", "source_title": "Оригинальный текст LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["рассказ"] }
+    ],
+    "dialogue": [
+      { "slug": "v-kafe-ru", "title": "В кафе", "level": "A1", "summary": "Заказ еды и счёт.", "body": { "setting": "Небольшое кафе днём.", "turns": [
+        { "speaker": "Официант", "text": "Добрый день! Что будете заказывать?" },
+        { "speaker": "Гость", "text": "Добрый день. Суп и чай, пожалуйста." },
+        { "speaker": "Официант", "text": "Суп с хлебом. Чай чёрный или зелёный?" },
+        { "speaker": "Гость", "text": "Чёрный, без сахара. Сколько это стоит?" },
+        { "speaker": "Официант", "text": "Четыреста рублей. Можно оплатить картой." },
+        { "speaker": "Гость", "text": "Хорошо, спасибо." } ],
+        "quiz": { "question": "Какой чай заказывает гость?", "options": ["Зелёный с сахаром", "Чёрный без сахара", "Чёрный с молоком", "Никакой"], "correct": 1, "explanation": "Гость говорит: «Чёрный, без сахара»." } },
+        "source_type": "original", "source_title": "Оригинальный текст LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["кафе"] }
+    ],
+    "writing_topic": [
+      { "slug": "moy-gorod-ru", "title": "Мой город", "level": "A2", "summary": "Описание места, где вы живёте.", "body": { "prompt": "Напишите о своём городе: что в нём есть, где вы любите бывать и что хотели бы изменить.", "guidance": ["Используйте «есть» и «находится».", "Опишите одно место подробно.", "Закончите советом гостю."], "min_words": 70 },
+        "source_type": "original", "source_title": "Оригинальный текст LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["описание"] }
+    ],
+    "conversation_topic": [
+      { "slug": "vyhodnye-ru", "title": "Выходные", "level": "A1", "summary": "Разговор о свободном времени.", "body": { "prompt": "Поговорите с партнёром о выходных.", "questions": ["Что вы делаете обычно в субботу?", "Вы любите рано вставать?", "Что вы делали в прошлые выходные?", "Куда хотите поехать летом?"] },
+        "source_type": "original", "source_title": "Оригинальный текст LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["разговор"] }
+    ]
+  },
+  "tr": {
+    "reading": [
+      { "slug": "mavi-bisiklet", "title": "Mavi Bisiklet", "level": "A2", "summary": "Mahallede bulunan bir bisikletin hikâyesi.", "body": { "chapters": [ { "number": 1, "title": "Kapının önünde", "content": "Her sabah aynı mavi bisiklet apartmanın kapısında duruyor. Kimse binmiyor. Emre merak ediyor ama sormaya utanıyor. Bir gün bisikletin yanında yaşlı bir adam görüyor. Adam lastiği tamir ediyor. «Bu bisiklet kimin?» diye soruyor Emre." }, { "number": 2, "title": "Cevap", "content": "«Oğlumun», diyor adam. «Yirmi yıl önce bu sokakta büyüdü. Şimdi başka bir şehirde yaşıyor». Adam her hafta bisikleti temizliyor. «Belki bir gün torunum burada biner», diyor. Emre o günden sonra her sabah bisikleti selamlıyor." } ] },
+        "source_type": "original", "source_title": "LingoVerse özgün metni", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["hikâye"] }
+    ],
+    "dialogue": [
+      { "slug": "eczanede-tr", "title": "Eczanede", "level": "A1", "summary": "Basit bir istek ve fiyat sorusu.", "body": { "setting": "Mahalle eczanesi.", "turns": [
+        { "speaker": "Eczacı", "text": "Merhaba, nasıl yardımcı olabilirim?" },
+        { "speaker": "Müşteri", "text": "Merhaba. Baş ağrım için bir ilaç arıyorum." },
+        { "speaker": "Eczacı", "text": "Ateşiniz var mı?" },
+        { "speaker": "Müşteri", "text": "Hayır, sadece baş ağrısı." },
+        { "speaker": "Eczacı", "text": "Günde iki kez, yemekten sonra alın. Kırk lira." },
+        { "speaker": "Müşteri", "text": "Teşekkür ederim, iyi günler." } ],
+        "quiz": { "question": "İlaç günde kaç kez alınmalı?", "options": ["Bir kez", "İki kez", "Üç kez", "Dört kez"], "correct": 1, "explanation": "Eczacı «Günde iki kez» diyor." } },
+        "source_type": "original", "source_title": "LingoVerse özgün metni", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["sağlık"] }
+    ],
+    "writing_topic": [
+      { "slug": "sehrini-tanit-tr", "title": "Şehrini tanıt", "level": "A2", "summary": "Yaşadığın yeri anlat.", "body": { "prompt": "Yaşadığın şehri anlat: nereler var, nereye sık gidersin, neyi değiştirmek isterdin?", "guidance": ["«Var» ve «yok» yapılarını kullan.", "Bir yeri ayrıntılı anlat.", "Bir ziyaretçiye tavsiyeyle bitir."], "min_words": 70 },
+        "source_type": "original", "source_title": "LingoVerse özgün metni", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["tanıtım"] }
+    ],
+    "conversation_topic": [
+      { "slug": "gunluk-rutin-tr", "title": "Günlük rutin", "level": "A1", "summary": "Bir gününü anlat.", "body": { "prompt": "Bir arkadaşınla günlük rutinin hakkında konuş.", "questions": ["Sabah kaçta kalkıyorsun?", "İşe veya okula nasıl gidiyorsun?", "Akşam ne yapıyorsun?", "Hafta sonu ne yapmak istersin?"] },
+        "source_type": "original", "source_title": "LingoVerse özgün metni", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["rutin"] }
+    ]
+  },
+  "zh": {
+    "reading": [
+      { "slug": "xiao-hong-de-yu-san", "title": "小红伞", "level": "A2", "summary": "一把被遗忘的伞让两个人认识。", "body": { "chapters": [ { "number": 1, "title": "门口的伞", "content": "下雨了。李静回到家，看见门口有一把红色的伞。她不知道是谁的。第二天早上，伞还在那里。第三天，她把伞带回家，在楼道里写了一张纸条：「红伞在我家，402。」" }, { "number": 2, "title": "敲门的人", "content": "两天后，有人敲门。是一位老先生。他说：「这把伞是我太太的。她去年走了。」李静把伞还给他，请他喝茶。他们聊了一个下午。现在，老先生每个星期五都来喝茶。" } ] },
+        "source_type": "original", "source_title": "LingoVerse 原创文本", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["故事"] }
+    ],
+    "dialogue": [
+      { "slug": "zai-fandian-zh", "title": "在饭店", "level": "A1", "summary": "点菜和结账。", "body": { "setting": "中午的小饭店。", "turns": [
+        { "speaker": "服务员", "text": "您好，请问几位？" },
+        { "speaker": "客人", "text": "两位。请给我们菜单。" },
+        { "speaker": "服务员", "text": "今天的鱼很新鲜。" },
+        { "speaker": "客人", "text": "好，要一个鱼，一个青菜，两碗米饭。" },
+        { "speaker": "服务员", "text": "一共八十八块。" },
+        { "speaker": "客人", "text": "可以刷卡吗？" } ],
+        "quiz": { "question": "客人点了什么主食？", "options": ["面条", "米饭", "饺子", "包子"], "correct": 1, "explanation": "客人说「两碗米饭」。" } },
+        "source_type": "original", "source_title": "LingoVerse 原创文本", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["饭馆"] }
+    ],
+    "writing_topic": [
+      { "slug": "wo-de-chengshi-zh", "title": "我的城市", "level": "A2", "summary": "介绍你住的地方。", "body": { "prompt": "写一写你住的城市：有什么地方，你常去哪里，你最想改变什么。", "guidance": ["用「有」和「没有」。", "详细描写一个地方。", "最后给游客一个建议。"], "min_words": 70 },
+        "source_type": "original", "source_title": "LingoVerse 原创文本", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["写作"] }
+    ],
+    "conversation_topic": [
+      { "slug": "xingqi-mo-zh", "title": "周末做什么", "level": "A1", "summary": "谈谈你的周末。", "body": { "prompt": "和同学聊聊你的周末。", "questions": ["星期六你一般做什么？", "你喜欢早起吗？", "上个周末你做了什么？", "下个周末你想去哪里？"] },
+        "source_type": "original", "source_title": "LingoVerse 原创文本", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["口语"] }
+    ]
+  },
+  "ja": {
+    "reading": [
+      { "slug": "eki-no-kioku", "title": "駅の記憶", "level": "A2", "summary": "小さな駅で見つけた忘れ物の話。", "body": { "chapters": [ { "number": 1, "title": "忘れ物", "content": "田中さんは毎朝、七時の電車に乗ります。ある日、ベンチに小さなノートが置いてありました。中には名前も連絡先もありません。ページには、駅の写真と短い日記が書いてありました。" }, { "number": 2, "title": "持ち主", "content": "一週間後、女の人が駅に来ました。「ノートを探しています」と言いました。田中さんはノートを返しました。女の人は「これは父の日記です。父は先月亡くなりました」と言って、少し笑いました。田中さんは、毎朝そのベンチを見るようになりました。" } ] },
+        "source_type": "original", "source_title": "LingoVerse オリジナル", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["物語"] }
+    ],
+    "dialogue": [
+      { "slug": "mise-de-ja", "title": "店で", "level": "A1", "summary": "買い物の基本表現。", "body": { "setting": "小さな店の昼下がり。", "turns": [
+        { "speaker": "店員", "text": "いらっしゃいませ。" },
+        { "speaker": "客", "text": "すみません、このパンをください。" },
+        { "speaker": "店員", "text": "はい。ほかにも何かありますか。" },
+        { "speaker": "客", "text": "コーヒーもありますか。" },
+        { "speaker": "店員", "text": "はい、あります。全部で六百円です。" },
+        { "speaker": "客", "text": "カードで払えますか。" } ],
+        "quiz": { "question": "客は何を買いますか。", "options": ["パンとコーヒー", "パンだけ", "コーヒーだけ", "何も買わない"], "correct": 0, "explanation": "客はパンを買って、コーヒーもあるか聞いています。" } },
+        "source_type": "original", "source_title": "LingoVerse オリジナル", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["買い物"] }
+    ],
+    "writing_topic": [
+      { "slug": "watashi-no-machi-ja", "title": "私の町", "level": "A2", "summary": "住んでいる町を紹介する。", "body": { "prompt": "住んでいる町について書いてください。どんな場所がありますか。よく行く場所はどこですか。何を変えたいですか。", "guidance": ["「あります」「います」を使う。", "一つの場所を詳しく書く。", "最後に旅行者へのアドバイスを書く。"], "min_words": 70 },
+        "source_type": "original", "source_title": "LingoVerse オリジナル", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["作文"] }
+    ],
+    "conversation_topic": [
+      { "slug": "shuumatsu-ja", "title": "週末の予定", "level": "A1", "summary": "週末について話す。", "body": { "prompt": "友だちと週末について話しましょう。", "questions": ["土曜日は何をしますか。", "朝は早く起きますか。", "先週の週末は何をしましたか。", "来週の週末はどこかへ行きますか。"] },
+        "source_type": "original", "source_title": "LingoVerse オリジナル", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["会話"] }
+    ]
+  },
+  "ko": {
+    "reading": [
+      { "slug": "uyeongkkori", "title": "우산 하나", "level": "A2", "summary": "잊힌 우산이 두 사람을 만나게 한다.", "body": { "chapters": [ { "number": 1, "title": "문 앞의 우산", "content": "비가 많이 왔습니다. 지은 씨가 집에 도착했을 때, 문 앞에 파란 우산이 있었습니다. 다음 날에도 우산은 그대로 있었습니다. 사흘째 되는 날, 지은 씨는 우산을 집에 가져가고 복도에 쪽지를 붙였습니다. «파란 우산은 402호에 있습니다.»" }, { "number": 2, "title": "찾아온 사람", "content": "이틀 뒤 누군가 문을 두드렸습니다. 나이 든 남자였습니다. «그 우산은 아내 것입니다. 아내는 작년에 돌아가셨습니다.» 지은 씨는 우산을 돌려주고 차를 대접했습니다. 두 사람은 오랫동안 이야기했습니다. 지금 그 남자는 매주 금요일 차를 마시러 옵니다." } ] },
+        "source_type": "original", "source_title": "LingoVerse 창작 텍스트", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["이야기"] }
+    ],
+    "dialogue": [
+      { "slug": "sigdang-ko", "title": "식당에서", "level": "A1", "summary": "주문하고 계산하기.", "body": { "setting": "점심시간의 작은 식당.", "turns": [
+        { "speaker": "직원", "text": "어서 오세요. 몇 분이세요?" },
+        { "speaker": "손님", "text": "두 명이요. 메뉴 주세요." },
+        { "speaker": "직원", "text": "오늘은 김치찌개가 맛있습니다." },
+        { "speaker": "손님", "text": "그럼 김치찌개 하나하고 비빔밥 하나 주세요." },
+        { "speaker": "직원", "text": "네, 만 팔천 원입니다." },
+        { "speaker": "손님", "text": "카드로 계산할 수 있어요?" } ],
+        "quiz": { "question": "손님은 무엇을 주문했습니까?", "options": ["김치찌개와 비빔밥", "비빔밥만", "김치찌개만", "국수"], "correct": 0, "explanation": "손님은 김치찌개 하나와 비빔밥 하나를 주문했습니다." } },
+        "source_type": "original", "source_title": "LingoVerse 창작 텍스트", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["식당"] }
+    ],
+    "writing_topic": [
+      { "slug": "nae-dosi-ko", "title": "내가 사는 도시", "level": "A2", "summary": "사는 곳을 소개하기.", "body": { "prompt": "여러분이 사는 도시에 대해 쓰세요. 어떤 곳이 있습니까? 자주 가는 곳은 어디입니까? 무엇을 바꾸고 싶습니까?", "guidance": ["«있습니다/없습니다»를 사용하세요.", "한 장소를 자세히 묘사하세요.", "여행자에게 조언으로 끝내세요."], "min_words": 70 },
+        "source_type": "original", "source_title": "LingoVerse 창작 텍스트", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["쓰기"] }
+    ],
+    "conversation_topic": [
+      { "slug": "jumal-ko", "title": "주말 이야기", "level": "A1", "summary": "주말에 대해 이야기하기.", "body": { "prompt": "친구와 주말에 대해 이야기하세요.", "questions": ["토요일에 보통 무엇을 합니까?", "아침에 일찍 일어납니까?", "지난 주말에 무엇을 했습니까?", "다음 주말에 어디에 가고 싶습니까?"] },
+        "source_type": "original", "source_title": "LingoVerse 창작 텍스트", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["말하기"] }
+    ]
+  }
+}

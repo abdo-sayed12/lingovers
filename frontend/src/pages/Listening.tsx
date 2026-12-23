@@ -99,7 +99,13 @@ export default function Listening() {
 
     async function load() {
       const [{ data: podcastRows }, { data: vocabRows }] = await Promise.all([
-        supabase.from('podcasts').select('*').order('episode_number'),
+        // Only the active language: the lab used to play every language's
+        // episodes in a row, whatever the learner had selected.
+        supabase
+          .from('podcasts')
+          .select('*')
+          .eq('language_code', profile!.active_language)
+          .order('episode_number'),
         supabase.from('vocabulary').select('id, word').eq('user_id', profile!.id).order('created_at', { ascending: false }),
       ]);
       if (!mounted) return;
@@ -233,7 +239,13 @@ export default function Listening() {
   };
 
   if (!episode) {
-    return <Card className="mx-auto max-w-5xl p-8 text-center text-sm text-slate-400">Loading listening lab...</Card>;
+    return (
+      <Card className="mx-auto max-w-5xl p-8 text-center text-sm text-slate-400">
+        {isRTL
+          ? 'لا توجد حلقات استماع لهذه اللغة بعد.'
+          : 'No listening episodes for this language yet. Try another language from the switcher.'}
+      </Card>
+    );
   }
 
   return (
