@@ -205,7 +205,18 @@ export async function streamAITutorMessage(
 export async function startCheckout(
   plan: string,
   cycle: 'monthly' | 'yearly' = 'monthly',
-): Promise<{ url: string; mode: 'demo' | 'live' }> {
+): Promise<{ url: string; mode: 'demo' | 'live'; provider?: string }> {
+  // Prefer Lemon Squeezy (supports Egypt creators globally), fall back to Stripe
+  const ls = await request<{ url: string; mode: 'demo' | 'live'; provider?: string }>('/api/lemonsqueezy/checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plan, cycle }),
+  }).catch(() => null);
+
+  if (ls && ls.mode === 'live' && ls.url) {
+    return ls;
+  }
+
   return request('/api/stripe/checkout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

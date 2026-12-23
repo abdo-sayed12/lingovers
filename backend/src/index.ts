@@ -6,6 +6,7 @@ import { hasSupabase, hasSupabaseAdmin } from './lib/supabase.js';
 import { getAIProvidersStatus } from './lib/aiFailover.js';
 import aiRoutes from './routes/ai.js';
 import geoRoutes from './routes/geo.js';
+import lemonSqueezyRoutes, { handleLemonSqueezyWebhook, hasLemonSqueezy } from './routes/lemonsqueezy.js';
 import stripeRoutes, { handleStripeWebhook } from './routes/stripe.js';
 
 const app = express();
@@ -25,6 +26,7 @@ app.use((_req, res, next) => {
 
 // Stripe signature verification needs the untouched raw request body.
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), handleStripeWebhook);
+app.post('/api/lemonsqueezy/webhook', express.raw({ type: 'application/json' }), handleLemonSqueezyWebhook);
 
 const ALLOWED_ORIGINS = new Set([
   frontendUrl,
@@ -81,6 +83,7 @@ app.get('/api/health', (_req, res) => {
       groq: !!process.env.GROQ_API_KEY,
       aiActiveProvider: ai.provider,
       stripe: !!process.env.STRIPE_SECRET_KEY,
+      lemonSqueezy: hasLemonSqueezy(),
     },
     timestamp: new Date().toISOString(),
   });
@@ -89,6 +92,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/stripe', billingLimiter, stripeRoutes);
+app.use('/api/lemonsqueezy', billingLimiter, lemonSqueezyRoutes);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
