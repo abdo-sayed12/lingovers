@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, Clock, Globe, Layers, LayoutGrid, Plus, TrendingUp } from 'lucide-react';
+import { Award, Check, Clock, Globe, Layers, LayoutGrid, Plus, TrendingUp } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { flagUrl, useI18n } from '@/context/I18nContext';
+import { getCertificatePolicy } from '@/lib/certificates';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -34,6 +35,14 @@ export default function Languages() {
   const [viewMode, setViewMode] = useState<'carousel' | 'grid'>('carousel');
   const [rows, setRows] = useState<LanguageRow[]>([]);
   const [busyCode, setBusyCode] = useState<string | null>(null);
+  // The earning rule is read from the server; this screen never assumes a number.
+  const [certificateThreshold, setCertificateThreshold] = useState<number | null>(null);
+
+  useEffect(() => {
+    getCertificatePolicy()
+      .then((policy) => setCertificateThreshold(policy.threshold))
+      .catch(() => setCertificateThreshold(null));
+  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -134,6 +143,11 @@ export default function Languages() {
           <div>{l.xpTotal.toLocaleString()} XP · {l.streakDays} {isRTL ? 'يوم' : l.streakDays === 1 ? 'day' : 'days'}</div>
           <div>{Math.round(l.minutesStudied)} min</div>
         </div>
+        {l.enrolled && certificateThreshold !== null && l.progress >= certificateThreshold && (
+          <Button size="sm" variant="secondary" className="mt-3 w-full text-amber-300" onClick={() => navigate(`/app/certificate/${l.code}`)}>
+            <Award size={14} /> {isRTL ? 'الشهادة' : 'Certificate'}
+          </Button>
+        )}
         <Button
           size="sm"
           variant={l.isCurrent ? 'accent' : l.enrolled ? 'primary' : 'secondary'}
