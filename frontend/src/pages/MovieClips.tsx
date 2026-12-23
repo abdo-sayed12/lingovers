@@ -146,7 +146,7 @@ export default function MovieClips() {
                 setClipIdx(i);
               }}
               className={`rounded-xl px-3 py-1.5 text-xs font-semibold ${
-                i === clipIdx ? 'bg-brand-primary text-white' : 'border border-slate-200 bg-white text-slate-600'
+                i === clipIdx ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30' : 'border border-white/10 bg-white/[0.06] text-slate-200 hover:bg-white/10'
               }`}
             >
               {c.scene_name} ({c.level})
@@ -257,7 +257,7 @@ export default function MovieClips() {
               {clip.phrases.map((p, i) => {
                 const saved = savedPhrases.has(p.phrase.toLowerCase());
                 return (
-                  <div key={i} className="rounded-xl border border-slate-100 bg-white p-3">
+                  <div key={i} className="rounded-xl border border-white/10 bg-white/[0.05] p-3">
                     <div className="flex items-start gap-2">
                       <button
                         onClick={() => playLine(p.phrase)}
@@ -269,7 +269,7 @@ export default function MovieClips() {
                         <div className="text-sm font-semibold">{p.phrase}</div>
                         <div className="mt-0.5 text-xs text-slate-500">{p.translation}</div>
                         <div className="mt-1.5 flex items-center gap-2">
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">{p.tag}</span>
+                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">{p.tag}</span>
                           <button
                             onClick={() => void handleSavePhrase(p)}
                             disabled={saved}
@@ -319,7 +319,7 @@ export default function MovieClips() {
           <p className="mb-4 text-sm text-slate-600">
             Listen to the line, then repeat it immediately with matching rhythm and intonation:
           </p>
-          <div className="mb-4 rounded-xl bg-slate-50 p-4 text-lg font-bold">"{mainLine?.en}"</div>
+          <div className="mb-4 rounded-xl border border-white/10 bg-white/[0.06] p-4 text-lg font-bold text-white">"{mainLine?.en}"</div>
           <div className="flex gap-2">
             <Button onClick={() => playLine(mainLine?.en)}><Play size={14} /> Play Model Audio</Button>
             <Button variant="accent" onClick={() => void handleCompleteClip()}><CheckCircle2 size={14} /> Complete Drill (+15 XP)</Button>

@@ -95,44 +95,60 @@ export default function Languages() {
     : 0;
 
   const renderLangCard = (l: LanguageRow) => (
-    <Card className={`flex h-full flex-col border border-white/15 p-5 ${l.isCurrent ? 'ring-2 ring-violet-500' : ''}`}>
-      <div className="mb-4 flex h-28 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-violet-600/30 via-indigo-950/70 to-fuchsia-600/25">
-        <img src={flagUrl(l.code)} alt={l.name} className="h-12 w-16 rounded-lg object-cover shadow-xl" />
+    <Card className={`group flex h-full flex-col overflow-hidden border border-white/15 p-0 ${l.isCurrent ? 'ring-2 ring-violet-500' : ''}`}>
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#120f24]">
+        <img
+          src={`/flags/${l.code}.webp`}
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).src = flagUrl(l.code);
+          }}
+          alt={`${l.name} realistic flag`}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#120f24] via-[#120f24]/45 to-transparent" />
+        <div className="absolute end-3 top-3">
+          <CEFRBadge level={l.level} />
+        </div>
       </div>
-      <div className="mb-3 flex items-center justify-between">
-        <div className="text-lg font-extrabold text-white">{l.name}</div>
-        <CEFRBadge level={l.level} />
+
+      <div className="flex flex-1 flex-col p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="text-lg font-extrabold text-white">{l.name}</div>
+          <span className="text-xs font-bold uppercase text-violet-300">{l.code}</span>
+        </div>
+        <div className="mb-1.5 flex items-center justify-between text-xs text-slate-300">
+          <span>{isRTL ? 'التقدم' : 'Progress'}</span>
+          <span className="font-bold text-white">{l.progress}%</span>
+        </div>
+        <ProgressBar value={l.progress} />
+        <div className="mt-3 space-y-0.5 text-xs text-slate-300">
+          <div>{l.storyCount} {t('roadmap.stories')}</div>
+          <div>{Math.round(l.minutesStudied)} min</div>
+        </div>
+        <Button
+          size="sm"
+          variant={l.isCurrent ? 'accent' : l.enrolled ? 'primary' : 'secondary'}
+          disabled={busyCode === l.code}
+          onClick={() => void handleSelectOrEnroll(l.code)}
+          className="mt-4 w-full"
+        >
+          {busyCode === l.code ? (
+            '...'
+          ) : l.isCurrent ? (
+            <>
+              <Check size={14} /> {isRTL ? 'اللغة النشطة' : 'Active'}
+            </>
+          ) : l.enrolled ? (
+            isRTL ? 'تبديل ومتابعة' : 'Switch & Continue'
+          ) : (
+            <>
+              <Plus size={14} /> {isRTL ? 'ابدأ التعلم' : 'Start Learning'}
+            </>
+          )}
+        </Button>
       </div>
-      <div className="mb-1.5 flex items-center justify-between text-xs text-slate-400">
-        <span>{isRTL ? 'التقدم' : 'Progress'}</span>
-        <span className="font-bold text-white">{l.progress}%</span>
-      </div>
-      <ProgressBar value={l.progress} />
-      <div className="mt-3 space-y-0.5 text-xs text-slate-400">
-        <div>{l.storyCount} {t('roadmap.stories')}</div>
-        <div>{Math.round(l.minutesStudied)} min</div>
-      </div>
-      <Button
-        size="sm"
-        variant={l.isCurrent ? 'accent' : l.enrolled ? 'primary' : 'secondary'}
-        disabled={busyCode === l.code}
-        onClick={() => void handleSelectOrEnroll(l.code)}
-        className="mt-4 w-full"
-      >
-        {busyCode === l.code ? (
-          '...'
-        ) : l.isCurrent ? (
-          <>
-            <Check size={14} /> {isRTL ? 'اللغة النشطة' : 'Active'}
-          </>
-        ) : l.enrolled ? (
-          isRTL ? 'تبديل ومتابعة' : 'Switch & Continue'
-        ) : (
-          <>
-            <Plus size={14} /> {isRTL ? 'ابدأ التعلم' : 'Start Learning'}
-          </>
-        )}
-      </Button>
     </Card>
   );
 

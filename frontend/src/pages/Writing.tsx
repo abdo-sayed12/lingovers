@@ -12,7 +12,7 @@ import type { WritingSuggestion } from '@/types';
 const COLOR_MAP: Record<string, string> = {
   amber: 'bg-amber-50 border-amber-200 text-amber-900',
   teal: 'bg-teal-50 border-teal-200 text-teal-900',
-  indigo: 'bg-indigo-50 border-indigo-200 text-indigo-900',
+  indigo: 'bg-violet-500/15 border-violet-400/30 text-violet-100',
 };
 
 export default function Writing() {
@@ -164,7 +164,7 @@ export default function Writing() {
               setSavedLabel('Unsaved changes');
             }}
             placeholder="Write your essay or paragraph here..."
-            className="min-h-[460px] w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-5 font-serif text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            className="min-h-[460px] w-full resize-none rounded-xl border border-white/15 bg-white/[0.05] p-5 font-serif text-base leading-relaxed text-white placeholder:text-slate-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/25"
             spellCheck="false"
           />
           <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
@@ -224,7 +224,7 @@ export default function Writing() {
           <Card className="p-4 space-y-3">
             <div className="text-xs font-bold text-slate-600">Ask AI Writing Coach</div>
             {coachReply && (
-              <div className="rounded-xl bg-indigo-50 p-3 text-xs leading-relaxed text-indigo-900">{coachReply}</div>
+              <div className="rounded-xl border border-violet-400/30 bg-violet-500/15 p-3 text-xs leading-relaxed text-violet-100">{coachReply}</div>
             )}
             <div className="flex gap-2">
               <input
@@ -232,7 +232,7 @@ export default function Writing() {
                 onChange={(e) => setCoachQuestion(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && void handleAskCoach()}
                 placeholder="Ask about grammar, tone, vocab..."
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                className="flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-slate-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/25"
               />
               <Button size="sm" onClick={() => void handleAskCoach()} disabled={coachBusy}>
                 <ArrowRight size={14} />

@@ -91,7 +91,7 @@ export function CoverflowCarousel<T>({
         effect="coverflow"
         grabCursor={true}
         slideToClickedSlide={true}
-        mousewheel={{ forceToAxis: false, sensitivity: 1, releaseOnEdges: true }}
+        mousewheel={{ forceToAxis: true, sensitivity: 1, releaseOnEdges: true }}
         keyboard={{ enabled: true }}
         slidesPerView="auto"
         centeredSlides={true}

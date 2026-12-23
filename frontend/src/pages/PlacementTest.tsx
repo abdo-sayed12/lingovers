@@ -122,15 +122,15 @@ export default function PlacementTest() {
             اختبار شامل من كل مستويات CEFR (A0 → C1). بعد الانتهاء بنحدد مستواك بدقة والذكاء الاصطناعي بيبني لك خطة مذاكرة مخصصة فورًا.
           </p>
           <div className="mb-6 grid grid-cols-3 gap-4">
-            <div className="rounded-xl bg-slate-50 p-4">
+            <div className="rounded-xl border border-white/10 bg-white/[0.06] p-4">
               <div className="text-2xl font-bold">{questions.length}</div>
               <div className="text-xs text-slate-500">Questions (A0–C1)</div>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
+            <div className="rounded-xl border border-white/10 bg-white/[0.06] p-4">
               <div className="text-2xl font-bold">25 min</div>
               <div className="text-xs text-slate-500">Time limit</div>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
+            <div className="rounded-xl border border-white/10 bg-white/[0.06] p-4">
               <div className="text-2xl font-bold">AI Plan</div>
               <div className="text-xs text-slate-500">+25 XP & Roadmap</div>
             </div>
@@ -163,7 +163,7 @@ export default function PlacementTest() {
           <p className="mb-6 mt-2 text-slate-500">
             You answered {correct} of {questions.length} questions correctly. Your CEFR level and AI Study Plan are saved!
           </p>
-          <div className="mb-6 inline-block rounded-2xl bg-indigo-50 p-6">
+          <div className="mb-6 inline-block rounded-2xl border border-violet-400/30 bg-violet-500/15 p-6">
             <CEFRBadge level={estimated} size="lg" />
             <div className="mt-2 text-4xl font-bold">{pct}%</div>
             <div className="text-sm text-slate-500">Verified CEFR Level</div>
@@ -208,7 +208,7 @@ export default function PlacementTest() {
             <p className="mb-4 text-sm text-slate-600">{generatedPlan.summary}</p>
             <div className="grid gap-3 md:grid-cols-2">
               {generatedPlan.weeklyPlan.map((w) => (
-                <div key={w.week} className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <div key={w.week} className="rounded-xl border border-white/10 bg-white/[0.06] p-4">
                   <div className="text-xs font-bold text-brand-primary">Week {w.week}</div>
                   <div className="font-bold">{w.title}</div>
                   <ul className="mt-2 space-y-1 text-xs text-slate-600">
@@ -253,9 +253,9 @@ export default function PlacementTest() {
             </div>
             <CEFRBadge level={q.level} />
           </div>
-          <div className="mb-5 rounded-2xl bg-slate-50 p-5">
-            <p className="mb-2 text-sm text-slate-600">Choose the correct option:</p>
-            <p className="text-lg font-semibold leading-relaxed">"{q.prompt}"</p>
+          <div className="mb-5 rounded-2xl border border-white/10 bg-white/[0.06] p-5">
+            <p className="mb-2 text-sm text-slate-300">Choose the correct option:</p>
+            <p className="text-lg font-semibold leading-relaxed text-white">"{q.prompt}"</p>
           </div>
           <div className="space-y-2">
             {q.options.map((opt, i) => (
@@ -263,12 +263,12 @@ export default function PlacementTest() {
                 key={i}
                 onClick={() => setAnswers({ ...answers, [currentQ]: i })}
                 className={`flex w-full items-center gap-3 rounded-xl border-2 p-4 text-left transition-all ${
-                  selected === i ? 'border-brand-primary bg-indigo-50' : 'border-slate-200 hover:border-brand-primary'
+                  selected === i ? 'border-violet-400 bg-violet-500/20 text-white' : 'border-white/15 bg-white/[0.04] text-slate-200 hover:border-violet-400/60'
                 }`}
               >
                 <div
                   className={`flex h-7 w-7 items-center justify-center rounded-lg border-2 text-xs font-bold ${
-                    selected === i ? 'border-brand-primary bg-brand-primary text-white' : 'border-slate-300 text-slate-500'
+                    selected === i ? 'border-violet-400 bg-violet-600 text-white' : 'border-white/20 text-slate-300'
                   }`}
                 >
                   {String.fromCharCode(65 + i)}
@@ -306,8 +306,8 @@ export default function PlacementTest() {
                   i === currentQ
                     ? 'bg-brand-primary text-white'
                     : answers[i] !== undefined
-                      ? 'bg-indigo-100 text-brand-primary'
-                      : 'bg-slate-100 text-slate-400'
+                      ? 'bg-violet-500/25 text-violet-200'
+                      : 'bg-white/10 text-slate-300'
                 }`}
               >
                 {i + 1}

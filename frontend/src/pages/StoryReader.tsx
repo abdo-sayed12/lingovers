@@ -209,7 +209,7 @@ export default function StoryReader() {
             {story.vocab_words.map((v) => {
               const isSaved = savedWords.has(v.word.toLowerCase());
               return (
-                <div key={v.word} className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                <div key={v.word} className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.05] p-3.5">
                   <div>
                     <div className="font-bold text-slate-900">
                       {v.word} {v.ipa && <span className="text-xs font-normal text-slate-400">{v.ipa}</span>}
