@@ -31,6 +31,7 @@ import { useI18n } from '@/context/I18nContext';
 import { getGeoPricing, startCheckout, submitEgyptPayment, type GeoPricing } from '@/lib/api';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
+import { LiquidButton } from '@/components/ui/LiquidButton';
 import { Footer } from '@/components/layout/Footer';
 import { LanguagePopover } from '@/components/ui/LanguagePopover';
 import { LingoVerseLogo3D } from '@/components/ui/LingoVerseLogo3D';
@@ -773,17 +774,20 @@ function PricingCard({
         {isRTL ? tier.descAr : tier.descEn}
       </p>
 
-      {/* CTA Button */}
-      <button
+      {/* CTA Button — Liquid Ink Physics */}
+      <LiquidButton
         type="button"
+        variant={tier.featured ? 'gold' : 'default'}
+        fillColor={tier.featured ? '#f59e0b' : tier.accent}
+        activeTextColor={tier.featured ? '#160d02' : '#090714'}
+        borderColor={tier.featured ? 'rgba(251, 191, 36, 0.7)' : 'rgba(255, 255, 255, 0.14)'}
         onClick={onSelect}
         disabled={isLoading || isCurrent}
         className={cx(
-          'mt-6 inline-flex h-[40px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-sm font-semibold outline-none transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60',
-          'focus-visible:ring-2 focus-visible:ring-violet-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#130e24]',
+          'mt-6 h-[42px] w-full rounded-xl text-sm font-bold',
           tier.featured
-            ? 'bg-[linear-gradient(135deg,#f59e0b_0%,#f97316_45%,#9333ea_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-6px_rgba(168,85,247,0.6)]'
-            : 'border border-white/[0.1] bg-[linear-gradient(180deg,#251f3d,#1c1731)] text-[#f4f2ff] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_6px_rgba(0,0,0,0.45)] hover:border-violet-400/35',
+            ? 'bg-[linear-gradient(135deg,rgba(245,158,11,0.22),rgba(147,51,234,0.35))] shadow-[0_8px_24px_-6px_rgba(168,85,247,0.5)]'
+            : 'bg-white/[0.04]',
         )}
       >
         {isLoading ? (
@@ -796,7 +800,7 @@ function PricingCard({
         ) : (
           <span>{isRTL ? tier.ctaAr : tier.ctaEn}</span>
         )}
-      </button>
+      </LiquidButton>
 
       {/* Hairline Divider + Stand out features */}
       <div className="mt-7 flex items-center gap-3" aria-hidden>

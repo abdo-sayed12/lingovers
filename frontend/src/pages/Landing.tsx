@@ -438,22 +438,20 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* 5. Centered Flagship Sculpted Golden CTA Button */}
+          {/* 5. Centered Flagship Sculpted Golden CTA Button (3D Pop Physics) */}
           <div className="mt-8 flex flex-col items-center text-center">
             <div className="relative inline-flex items-center justify-center">
               <div className="pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-r from-amber-500/35 via-orange-400/35 to-violet-500/35 blur-xl" />
-              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 360, damping: 20 }}>
-                <Link
-                  to="/auth"
-                  className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full border border-amber-200/60 bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 px-8 py-3.5 text-base font-black text-[#120d22] shadow-[0_12px_36px_-6px_rgba(245,158,11,0.65)] transition-all sm:px-9 sm:py-4 sm:text-lg"
-                >
-                  <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/55 to-transparent transition-transform duration-700 group-hover:translate-x-[420%]" />
-                  <span className="relative z-10">{t('landing.startFree')}</span>
-                  <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#1a1130] text-amber-300 shadow-inner">
-                    <Play size={14} className="ms-0.5 fill-amber-300" />
-                  </span>
-                </Link>
-              </motion.div>
+              <Link
+                to="/auth"
+                className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl border-2 border-amber-200 bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 px-8 py-3.5 text-base font-black text-[#120d22] shadow-[0_7px_0_-1px_#92400e,0_7px_0_0_#fde68a,0_16px_36px_-6px_rgba(245,158,11,0.65)] transition-all duration-150 ease-[cubic-bezier(0,0,0.58,1)] hover:translate-y-[2px] hover:shadow-[0_5px_0_-1px_#92400e,0_5px_0_0_#fde68a,0_10px_24px_-6px_rgba(245,158,11,0.6)] active:translate-y-[7px] active:shadow-[0_0px_0_-1px_#92400e,0_0px_0_0_#fde68a,0_0px_0_0_rgba(0,0,0,0)] sm:px-9 sm:py-4 sm:text-lg"
+              >
+                <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/55 to-transparent transition-transform duration-700 group-hover:translate-x-[420%]" />
+                <span className="relative z-10">{t('landing.startFree')}</span>
+                <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#1a1130] text-amber-300 shadow-inner">
+                  <Play size={14} className="ms-0.5 fill-amber-300" />
+                </span>
+              </Link>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-300">
