@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/context/AuthContext';
 import { I18nProvider } from '@/context/I18nContext';
+import { PlanProvider } from '@/context/PlanContext';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import Landing from '@/pages/Landing';
@@ -46,6 +47,7 @@ export default function App() {
   return (
     <I18nProvider>
       <AuthProvider>
+        <PlanProvider>
         <Suspense fallback={<RouteSkeleton />}>
           <Routes>
             <Route path="/" element={<Landing />} />
@@ -82,6 +84,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </PlanProvider>
       </AuthProvider>
     </I18nProvider>
   );

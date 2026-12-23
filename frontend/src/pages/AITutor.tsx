@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bot, Crown, Lock, Send, Sparkles, Square, Volume2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
+import { usePlan } from '@/context/PlanContext';
 import { getAIStatus, streamAITutorMessage, type AIStatus } from '@/lib/api';
 import { recordActivity } from '@/lib/learning';
 import { supabase } from '@/lib/supabase';
@@ -21,6 +22,7 @@ const MODES = [
 export default function AITutor() {
   const { profile, refreshProfile } = useAuth();
   const { isRTL } = useI18n();
+  const { plan, monthlyAILimit, isUnlimitedAI } = usePlan();
   const navigate = useNavigate();
 
   const [status, setStatus] = useState<AIStatus | null>(null);
@@ -56,11 +58,10 @@ export default function AITutor() {
       });
   }, [profile]);
 
-  const plan = profile?.plan || 'spark';
-  const dailyLimit = status?.limits?.[plan] ?? (plan === 'spark' ? 5 : plan === 'flow' ? 50 : 999999);
-  const isUnlimited = dailyLimit >= 9999;
+  const dailyLimit = status?.limits?.[plan] ?? monthlyAILimit;
+  const isUnlimited = isUnlimitedAI || dailyLimit >= 9999;
   const quotaReached = !isUnlimited && usedToday >= dailyLimit;
-  const quotaPct = isUnlimited ? 0 : Math.min(100, Math.round((usedToday / dailyLimit) * 100));
+  const quotaPct = isUnlimited ? 0 : dailyLimit === 0 ? 100 : Math.min(100, Math.round((usedToday / dailyLimit) * 100));
 
   const speakReply = (text: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
