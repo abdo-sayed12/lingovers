@@ -30,7 +30,9 @@ const ALLOWED_ORIGINS = new Set([
   frontendUrl,
   'http://localhost:5173',
   'http://127.0.0.1:5173',
+  'https://lingovers.vercel.app',
   'https://lingovers-codex-team2.vercel.app',
+  'https://lingovers-git-main-codex-team2.vercel.app',
 ]);
 const VERCEL_PROJECT_ORIGIN = /^https:\/\/lingovers-[a-z0-9-]+-codex-team2\.vercel\.app$/;
 
