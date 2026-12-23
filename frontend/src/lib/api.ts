@@ -278,6 +278,20 @@ export async function submitEgyptPayment(params: {
   });
 }
 
+export async function sendContactMessage(params: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  website?: string;
+}): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+}
+
 export async function getHealth(): Promise<{ ok: boolean; database: string; services: Record<string, boolean> }> {
   return request('/api/health');
 }

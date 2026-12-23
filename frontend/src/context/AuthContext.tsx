@@ -146,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) throw new Error(error.message);
+    if (error) throw error;
   };
 
   const signUp = async (name: string, email: string, password: string, activeLanguage: string) => {
@@ -161,7 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       },
     });
-    if (error) throw new Error(error.message);
+    if (error) throw error;
     return { needsEmailConfirm: !data.session };
   };
 

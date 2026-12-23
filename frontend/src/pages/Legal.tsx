@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Loader2, Mail, RotateCcw } from 'lucide-react';
 import { BRAND_NAME, SUPPORT_EMAIL } from '@/config/constants';
 import { useI18n } from '@/context/I18nContext';
+import { sendContactMessage } from '@/lib/api';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
 import { Footer } from '@/components/layout/Footer';
@@ -126,7 +127,11 @@ export function ContactPage() {
   const { isRTL } = useI18n();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // Hidden honeypot field
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   usePageMeta({
@@ -135,9 +140,29 @@ export function ContactPage() {
     path: '/contact',
   });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      await sendContactMessage({
+        name: name.trim(),
+        email: email.trim(),
+        subject: subject.trim(),
+        message: message.trim(),
+        website,
+      });
+      setSubmitted(true);
+    } catch (err: any) {
+      // Keep user's typed text on failure and show clear Arabic error with retry
+      setError(
+        err?.message ||
+          'حصلت مشكلة أثناء إرسال رسالتك. جرب تاني، ولو استمرت كلمنا مباشرة على support@lingoverse.app.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -150,12 +175,39 @@ export function ContactPage() {
       </p>
 
       {submitted ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 p-4 text-sm text-emerald-200">
+        <div role="status" className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 p-4 text-sm text-emerald-200">
           <CheckCircle2 size={18} />
           <span>{isRTL ? 'تم استلام رسالتك بنجاح! سنرد عليك قريباً.' : 'Message received! Our team will reply shortly.'}</span>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div role="alert" className="space-y-2 rounded-2xl border border-rose-500/40 bg-rose-500/15 p-4 text-sm text-rose-200">
+              <div>{error}</div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 text-xs font-bold text-rose-100 hover:bg-rose-500/30"
+              >
+                <RotateCcw size={13} /> إعادة المحاولة
+              </button>
+            </div>
+          )}
+
+          {/* Hidden honeypot field for bot protection */}
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="contact-website">Website</label>
+            <input
+              id="contact-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
+
           <div>
             <label htmlFor="contact-name" className="mb-1 block text-xs font-semibold text-slate-200">
               {isRTL ? 'الاسم' : 'Name'}
@@ -182,19 +234,45 @@ export function ContactPage() {
             />
           </div>
           <div>
+            <label htmlFor="contact-subject" className="mb-1 block text-xs font-semibold text-slate-200">
+              {isRTL ? 'عنوان الرسالة' : 'Subject'}
+            </label>
+            <input
+              id="contact-subject"
+              required
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder={isRTL ? 'مثال: استفسار عن الباقات أو الحساب' : 'e.g. Question about plans or account'}
+              className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-violet-500 focus:outline-none"
+            />
+          </div>
+          <div>
             <label htmlFor="contact-msg" className="mb-1 block text-xs font-semibold text-slate-200">
               {isRTL ? 'رسالتك' : 'Message'}
             </label>
             <textarea
               id="contact-msg"
               required
+              minLength={10}
+              maxLength={5000}
               rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
             />
           </div>
-          <Button type="submit">{isRTL ? 'إرسال الرسالة' : 'Send Message'}</Button>
+          <Button type="submit" disabled={submitting}>
+            {submitting ? (
+              <>
+                <Loader2 size={14} className="animate-spin" />
+                {isRTL ? 'جاري الإرسال...' : 'Sending...'}
+              </>
+            ) : isRTL ? (
+              'إرسال الرسالة'
+            ) : (
+              'Send Message'
+            )}
+          </Button>
         </form>
       )}
     </LegalShell>

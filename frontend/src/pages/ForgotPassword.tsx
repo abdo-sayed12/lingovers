@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { BRAND_NAME } from '@/config/constants';
 import { useI18n } from '@/context/I18nContext';
+import { toArabicAuthError } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +15,15 @@ export default function ForgotPassword() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldownSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownSeconds]);
 
   usePageMeta({
     title: isRTL ? `استعادة كلمة المرور | ${BRAND_NAME}` : `Forgot Password | ${BRAND_NAME}`,
@@ -23,21 +33,36 @@ export default function ForgotPassword() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (cooldownSeconds > 0) return;
     const cleaned = email.trim();
     if (!cleaned || !cleaned.includes('@')) {
-      setError(isRTL ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.');
+      setError('الإيميل اللي كتبته مش صحيح. راجع الحروف قبل @ وبعدها.');
       return;
     }
     setSubmitting(true);
     setError(null);
     try {
-      await supabase.auth.resetPasswordForEmail(cleaned, {
+      const { error: resetErr } = await supabase.auth.resetPasswordForEmail(cleaned, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
-    } catch {
-      // Uniform success response so account existence is never enumerated
-    } finally {
+      if (resetErr) {
+        const mapped = toArabicAuthError(resetErr);
+        if (mapped.action === 'wait') {
+          setCooldownSeconds(mapped.retryAfterSeconds || 60);
+          setError(mapped.message);
+          return;
+        }
+      }
       setSent(true);
+    } catch (err: unknown) {
+      const mapped = toArabicAuthError(err);
+      if (mapped.action === 'wait') {
+        setCooldownSeconds(mapped.retryAfterSeconds || 60);
+        setError(mapped.message);
+      } else {
+        setSent(true);
+      }
+    } finally {
       setSubmitting(false);
     }
   };
@@ -71,8 +96,13 @@ export default function ForgotPassword() {
           ) : (
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               {error && (
-                <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
-                  {error}
+                <div role="alert" className="space-y-1 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
+                  <div>{error}</div>
+                  {cooldownSeconds > 0 && (
+                    <div className="font-bold text-amber-200">
+                      انتظر <span dir="ltr">{cooldownSeconds}s</span> قبل المحاولة مرة أخرى
+                    </div>
+                  )}
                 </div>
               )}
               <div>
@@ -92,8 +122,8 @@ export default function ForgotPassword() {
                   />
                 </div>
               </div>
-              <Button type="submit" disabled={submitting} className="w-full py-3">
-                {submitting ? '...' : isRTL ? 'إرسال رابط الاستعادة' : 'Send Reset Link'}
+              <Button type="submit" disabled={submitting || cooldownSeconds > 0} className="w-full py-3">
+                {submitting ? '...' : cooldownSeconds > 0 ? `انتظر (${cooldownSeconds} ثانية)` : isRTL ? 'إرسال رابط الاستعادة' : 'Send Reset Link'}
               </Button>
             </form>
           )}

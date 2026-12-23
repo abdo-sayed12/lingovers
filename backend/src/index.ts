@@ -5,6 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import { hasSupabase, hasSupabaseAdmin } from './lib/supabase.js';
 import { getAIProvidersStatus } from './lib/aiFailover.js';
 import aiRoutes from './routes/ai.js';
+import contactRoutes from './routes/contact.js';
 import geoRoutes from './routes/geo.js';
 import lemonSqueezyRoutes, { handleLemonSqueezyWebhook, hasLemonSqueezy } from './routes/lemonsqueezy.js';
 import paddleRoutes, { handlePaddleWebhook, hasPaddle } from './routes/paddle.js';
@@ -93,6 +94,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/ai', aiLimiter, aiRoutes);
+app.use('/api/contact', contactRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/stripe', billingLimiter, stripeRoutes);
 app.use('/api/lemonsqueezy', billingLimiter, lemonSqueezyRoutes);

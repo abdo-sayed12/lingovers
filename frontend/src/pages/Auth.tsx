@@ -1,9 +1,10 @@
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Globe, Lock, Mail, Sparkles, User } from 'lucide-react';
 import { BRAND_NAME, LANGUAGES_COUNT } from '@/config/constants';
 import { useAuth } from '@/context/AuthContext';
 import { UI_LANGUAGES, useI18n } from '@/context/I18nContext';
+import { toArabicAuthError } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
@@ -51,7 +52,16 @@ export default function Auth() {
   const [info, setInfo] = useState<string | null>(null);
   const [needsResend, setNeedsResend] = useState(false);
   const [resending, setResending] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
   const [sinkholeActive, setSinkholeActive] = useState(false);
+
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldownSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownSeconds]);
 
   usePageMeta({
     title: mode === 'login'
@@ -79,7 +89,7 @@ export default function Auth() {
   };
 
   const handleResendConfirmation = async () => {
-    if (!email.trim() || resending) return;
+    if (!email.trim() || resending || cooldownSeconds > 0) return;
     setResending(true);
     try {
       const { error: resendErr } = await supabase.auth.resend({
@@ -90,13 +100,13 @@ export default function Auth() {
       if (resendErr) throw resendErr;
       setError(null);
       setNeedsResend(false);
-      setInfo(
-        isRTL
-          ? 'تم إعادة إرسال رابط التفعيل إلى بريدك الإلكتروني. افحص البريد الوارد أو الرسائل غير المرغوب فيها (Spam).'
-          : 'Confirmation email resent! Please check your inbox or spam folder.',
-      );
-    } catch (e: any) {
-      setError(e?.message || (isRTL ? 'تعذر إعادة الإرسال، حاول بعد دقيقة.' : 'Could not resend email. Please try again in a minute.'));
+      setInfo('تم إعادة إرسال رابط التفعيل إلى بريدك الإلكتروني. افحص البريد الوارد أو الرسائل غير المرغوب فيها (Spam).');
+    } catch (e: unknown) {
+      const mapped = toArabicAuthError(e);
+      setError(mapped.message);
+      if (mapped.action === 'wait' && mapped.retryAfterSeconds) {
+        setCooldownSeconds(mapped.retryAfterSeconds);
+      }
     } finally {
       setResending(false);
     }
@@ -104,6 +114,7 @@ export default function Auth() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (cooldownSeconds > 0) return;
     setError(null);
     setInfo(null);
     setNeedsResend(false);
@@ -114,39 +125,35 @@ export default function Auth() {
         navigate(returnTo.startsWith('/') ? returnTo : '/app', { replace: true });
       } else {
         if (name.trim().length < 2) {
-          throw new Error(isRTL ? 'يرجى إدخال اسمك (حرفين على الأقل).' : 'Please enter your name (at least 2 characters).');
+          setError('من فضلك اكتب اسمك (حرفين على الأقل).');
+          setSubmitting(false);
+          return;
         }
-        if (password.length < 6) {
-          triggerPasswordSinkhole(isRTL ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' : 'Password must be at least 6 characters.');
+        if (password.length < 8 || !/[A-Z]/.test(password) || !/\d/.test(password)) {
+          triggerPasswordSinkhole('كلمة المرور لازم 8 حروف على الأقل وفيها حرف كبير ورقم.');
           setSubmitting(false);
           return;
         }
         const { needsEmailConfirm } = await signUp(name, email, password, learnLanguage);
         if (needsEmailConfirm) {
-          setInfo(
-            isRTL
-              ? 'تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب ثم سجّل دخول.'
-              : 'Account created! Please check your email inbox to confirm your address, then sign in.',
-          );
+          setInfo('تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب ثم سجّل دخول.');
           setMode('login');
         } else {
           navigate('/app/onboarding', { replace: true });
         }
       }
-    } catch (err: any) {
-      const rawMsg = String(err?.message || '').toLowerCase();
-      if (rawMsg.includes('email not confirmed')) {
+    } catch (err: unknown) {
+      const mapped = toArabicAuthError(err);
+      if (mapped.action === 'resend') {
         setNeedsResend(true);
-        setError(
-          isRTL
-            ? 'حسابك موجود لكن يحتاج تأكيد البريد الإلكتروني أولاً. افتح رابط التفعيل في إيميلك أو اضغط إعادة إرسال أدناه.'
-            : 'Your account exists, but your email is not confirmed yet. Click the link in your inbox or resend below.',
-        );
+        setError(mapped.message);
+      } else if (mapped.action === 'wait') {
+        setCooldownSeconds(mapped.retryAfterSeconds || 60);
+        setError(mapped.message);
       } else if (mode === 'login') {
-        // Uniform message — never reveal whether an email exists
-        triggerPasswordSinkhole(t('auth.wrongPassword'));
+        triggerPasswordSinkhole(mapped.message);
       } else {
-        setError(err?.message || (isRTL ? 'تعذر إنشاء الحساب. حاول مرة أخرى.' : 'Authentication failed. Please try again.'));
+        setError(mapped.message);
       }
     } finally {
       setSubmitting(false);
@@ -221,14 +228,19 @@ export default function Auth() {
           {error && (
             <div id="auth-error" role="alert" className="mb-5 space-y-2 rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm font-medium text-rose-200">
               <div>{error}</div>
+              {cooldownSeconds > 0 && (
+                <div className="text-xs font-bold text-amber-200">
+                  يمكنك المحاولة مرة أخرى بعد <span dir="ltr">{cooldownSeconds}s</span>
+                </div>
+              )}
               {needsResend && (
                 <button
                   type="button"
                   onClick={() => void handleResendConfirmation()}
-                  disabled={resending}
-                  className="inline-flex items-center rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/30"
+                  disabled={resending || cooldownSeconds > 0}
+                  className="inline-flex items-center rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/30 disabled:opacity-50"
                 >
-                  {resending ? '...' : isRTL ? 'إعادة إرسال رابط التفعيل' : 'Resend confirmation email'}
+                  {resending ? '...' : cooldownSeconds > 0 ? `انتظر (${cooldownSeconds}s)` : 'إعادة إرسال رابط التفعيل'}
                 </button>
               )}
             </div>
@@ -364,8 +376,14 @@ export default function Auth() {
               </div>
             )}
 
-            <Button type="submit" disabled={submitting || sinkholeActive} className="w-full py-3.5 text-base">
-              {submitting ? '...' : mode === 'login' ? t('auth.signIn') : t('auth.createAccount')}
+            <Button type="submit" disabled={submitting || sinkholeActive || cooldownSeconds > 0} className="w-full py-3.5 text-base">
+              {submitting
+                ? '...'
+                : cooldownSeconds > 0
+                ? `انتظر (${cooldownSeconds} ثانية)`
+                : mode === 'login'
+                ? t('auth.signIn')
+                : t('auth.createAccount')}
               <ArrowRight size={16} />
             </Button>
           </form>

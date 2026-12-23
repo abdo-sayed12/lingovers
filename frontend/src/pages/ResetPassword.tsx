@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Lock } from 'lucide-react';
 import { BRAND_NAME } from '@/config/constants';
 import { useI18n } from '@/context/I18nContext';
+import { toArabicAuthError } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
@@ -40,8 +41,9 @@ export default function ResetPassword() {
       if (updateErr) throw updateErr;
       setDone(true);
       setTimeout(() => navigate('/auth', { replace: true }), 1800);
-    } catch (err: any) {
-      setError(err?.message || (isRTL ? 'تعذر تحديث كلمة المرور. اطلب رابطاً جديداً.' : 'Could not update password. Request a fresh reset link.'));
+    } catch (err: unknown) {
+      const mapped = toArabicAuthError(err);
+      setError(mapped.message);
     } finally {
       setSubmitting(false);
     }
