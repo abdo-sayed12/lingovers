@@ -10,6 +10,7 @@ import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
 import { Footer } from '@/components/layout/Footer';
 import { LanguagePopover } from '@/components/ui/LanguagePopover';
+import { LingoVerseLogo3D } from '@/components/ui/LingoVerseLogo3D';
 
 const BURST_PARTICLES = [
   { tx: '-32px', ty: '-22px' },
@@ -170,18 +171,11 @@ export default function Auth() {
       </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-12">
-        <Link to="/" className="mb-8 flex items-center justify-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 text-lg font-black text-white shadow-lg shadow-violet-500/30">
-            LV
-          </div>
-          <div>
-            <div className="text-2xl font-black tracking-tight text-white">
-              Lingo<span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">Verse</span>
-            </div>
-            <div className="text-[11px] font-medium text-slate-300">
-              {isRTL ? `تعلّم ${LANGUAGES_COUNT} لغة · عالم واحد` : `Learn ${LANGUAGES_COUNT} Languages · One World`}
-            </div>
-          </div>
+        <Link to="/" className="mb-8 flex items-center justify-center">
+          <LingoVerseLogo3D
+            size="lg"
+            subtitle={isRTL ? `تعلّم ${LANGUAGES_COUNT} لغة · عالم واحد` : `Learn ${LANGUAGES_COUNT} Languages · One World`}
+          />
         </Link>
 
         <div className="glass-panel rounded-3xl p-8">

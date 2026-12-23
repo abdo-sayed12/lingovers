@@ -4,6 +4,7 @@ import {
   BookOpen, Bot, ClipboardList, Crown, Film, Globe, Headphones, Home, Map as MapIcon, Menu, Mic, PenLine, Settings as SettingsIcon, X,
 } from 'lucide-react';
 import { useI18n } from '@/context/I18nContext';
+import { LingoVerseLogo3D } from '@/components/ui/LingoVerseLogo3D';
 
 export function Sidebar() {
   const loc = useLocation();
@@ -44,16 +45,8 @@ export function Sidebar() {
         } ${open ? 'translate-x-0' : isRTL ? 'translate-x-full' : '-translate-x-full'}`}
       >
         <div className="border-b border-white/10 p-5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 font-black text-white shadow-lg shadow-violet-500/30">
-              LV
-            </div>
-            <div>
-              <div className="text-lg font-black leading-tight text-white">
-                Lingo<span className="bg-gradient-to-r from-violet-400 to-amber-300 bg-clip-text text-transparent">Verse</span>
-              </div>
-              <div className="text-[10px] text-slate-400">12 Languages · One World</div>
-            </div>
+          <Link to="/" className="inline-flex items-center">
+            <LingoVerseLogo3D size="sm" subtitle="12 Languages · One World" />
           </Link>
         </div>
 

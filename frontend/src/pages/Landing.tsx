@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Footer } from '@/components/layout/Footer';
 import { LanguagePopover } from '@/components/ui/LanguagePopover';
+import { LingoVerseLogo3D } from '@/components/ui/LingoVerseLogo3D';
 
 const CosmicEarth3D = lazy(() =>
   import('@/components/ui/CosmicEarth3D').then((m) => ({ default: m.CosmicEarth3D })),
@@ -79,13 +80,8 @@ export default function Landing() {
       {/* Top Glass Header with Full Mobile Navigation Drawer */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0818]/85 backdrop-blur-xl">
         <nav aria-label="Main Navigation" className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 lg:px-8">
-          <Link to="/" className="flex flex-shrink-0 items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 font-impact text-sm font-black text-white shadow-lg shadow-violet-500/30">
-              LV
-            </div>
-            <span className="hidden font-swash text-2xl tracking-wide min-[380px]:inline">
-              Lingo<span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">Verse</span>
-            </span>
+          <Link to="/" className="flex flex-shrink-0 items-center">
+            <LingoVerseLogo3D size="sm" hideWordmarkBelowSm />
           </Link>
 
           <div className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">

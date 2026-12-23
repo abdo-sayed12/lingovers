@@ -1,11 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#7c3aed"/>
-      <stop offset="55%" stop-color="#d946ef"/>
-      <stop offset="100%" stop-color="#f59e0b"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b1138"/>
+      <stop offset="50%" stop-color="#3b1270"/>
+      <stop offset="100%" stop-color="#090714"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g)"/>
-  <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="900" font-size="28">LV</text>
+  <polygon points="18,2 46,2 62,18 62,46 46,62 18,62 2,46 2,18" fill="url(#bg)" stroke="url(#rim)" stroke-width="3"/>
+  <ellipse cx="32" cy="32" rx="26" ry="9" transform="rotate(-24 32 32)" fill="none" stroke="url(#rim)" stroke-width="1.8" stroke-dasharray="5 3" opacity="0.85"/>
+  <path d="M15 17 H23 V41 H34 V48 H15 Z" fill="#ffffff"/>
+  <path d="M31 17 H39 L44 37 L49 17 H56 L47 48 H39 Z" fill="url(#rim)"/>
 </svg>

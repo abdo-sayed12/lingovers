@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { BRAND_NAME, BRAND_TAGLINE_AR, BRAND_TAGLINE_EN, SUPPORT_EMAIL } from '@/config/constants';
 import { useI18n } from '@/context/I18nContext';
+import { LingoVerseLogo3D } from '@/components/ui/LingoVerseLogo3D';
 
 export function Footer() {
   const { isRTL } = useI18n();
@@ -11,11 +12,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
         <div className="grid gap-8 md:grid-cols-3">
           <div>
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 text-sm font-black text-white">
-                LV
-              </div>
-              <span className="text-xl font-black tracking-tight text-white">{BRAND_NAME}</span>
+            <Link to="/" className="inline-flex items-center">
+              <LingoVerseLogo3D size="sm" />
             </Link>
             <p className="mt-3 max-w-xs text-xs leading-relaxed text-slate-400">
               {isRTL ? BRAND_TAGLINE_AR : BRAND_TAGLINE_EN}
