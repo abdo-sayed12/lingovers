@@ -26,20 +26,22 @@ interface FloatingBubble {
   greeting: string;
   label: string;
   pos: string;
+  size: 'sm' | 'md';
   depth: number;
   delay: string;
   duration: string;
 }
 
+// Positioned exclusively in the open cosmic halo around the 3D Earth (never over people's faces)
 const FLOATING_BUBBLES: FloatingBubble[] = [
-  { country: 'es', greeting: 'Hola', label: 'Spanish', pos: 'top-[4%] left-[2%]', depth: 18, delay: '0s', duration: '6.2s' },
-  { country: 'fr', greeting: 'Bonjour', label: 'French', pos: 'top-[32%] left-[0%]', depth: 24, delay: '0.9s', duration: '6.8s' },
-  { country: 'it', greeting: 'Ciao', label: 'Italian', pos: 'bottom-[22%] left-[2%]', depth: 20, delay: '1.5s', duration: '7.1s' },
-  { country: 'jp', greeting: 'こんにちは', label: 'Japanese', pos: 'bottom-[3%] left-[12%]', depth: 16, delay: '0.5s', duration: '6.5s' },
-  { country: 'ru', greeting: 'Привет', label: 'Russian', pos: 'top-[4%] right-[2%]', depth: 22, delay: '0.4s', duration: '7.2s' },
-  { country: 'tr', greeting: 'Merhaba', label: 'Turkish', pos: 'top-[32%] right-[0%]', depth: 26, delay: '1.2s', duration: '6.4s' },
-  { country: 'cn', greeting: '你好', label: 'Chinese', pos: 'bottom-[22%] right-[2%]', depth: 19, delay: '1.8s', duration: '6.9s' },
-  { country: 'gb', greeting: 'Hello', label: 'English', pos: 'bottom-[3%] right-[12%]', depth: 15, delay: '0.7s', duration: '7.0s' },
+  { country: 'es', greeting: 'Hola', label: 'Spanish', pos: 'top-[4%] left-[35%]', size: 'md', depth: 16, delay: '0s', duration: '6.2s' },
+  { country: 'ru', greeting: 'Привет', label: 'Russian', pos: 'top-[4%] right-[35%]', size: 'sm', depth: 18, delay: '0.4s', duration: '7.1s' },
+  { country: 'fr', greeting: 'Bonjour', label: 'French', pos: 'top-[19%] left-[28.5%]', size: 'sm', depth: 22, delay: '0.9s', duration: '6.6s' },
+  { country: 'tr', greeting: 'Merhaba', label: 'Turkish', pos: 'top-[19%] right-[28.5%]', size: 'md', depth: 24, delay: '1.2s', duration: '6.4s' },
+  { country: 'it', greeting: 'Ciao', label: 'Italian', pos: 'top-[52%] left-[27.5%]', size: 'md', depth: 19, delay: '1.5s', duration: '7.0s' },
+  { country: 'cn', greeting: '你好', label: 'Chinese', pos: 'top-[52%] right-[27.5%]', size: 'sm', depth: 20, delay: '1.8s', duration: '6.8s' },
+  { country: 'jp', greeting: 'こんにちは', label: 'Japanese', pos: 'bottom-[11%] left-[30.5%]', size: 'sm', depth: 15, delay: '0.5s', duration: '6.5s' },
+  { country: 'gb', greeting: 'Hello', label: 'English', pos: 'bottom-[11%] right-[30.5%]', size: 'md', depth: 17, delay: '0.7s', duration: '6.9s' },
 ];
 
 export default function Landing() {
@@ -358,27 +360,40 @@ export default function Landing() {
               </div>
             </div>
 
-            {FLOATING_BUBBLES.map((b) => (
-              <div
-                key={b.label}
-                className={`pointer-events-none absolute ${b.pos} z-20 hidden lg:block`}
-                style={{
-                  transform: `translate3d(${mouse.x * b.depth}px, ${mouse.y * (b.depth * 0.65)}px, 0) rotate(${mouse.x * (b.depth * 0.12)}deg)`,
-                  transition: 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-              >
+            {FLOATING_BUBBLES.map((b) => {
+              const isSmall = b.size === 'sm';
+              return (
                 <div
-                  className="glass-panel animate-water-float flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#110d24]/88 px-3.5 py-2 shadow-2xl shadow-black/60 backdrop-blur-xl"
-                  style={{ animationDelay: b.delay, animationDuration: b.duration }}
+                  key={b.label}
+                  className={`pointer-events-none absolute ${b.pos} z-20 hidden lg:block`}
+                  style={{
+                    transform: `translate3d(${mouse.x * b.depth}px, ${mouse.y * (b.depth * 0.65)}px, 0) rotate(${mouse.x * (b.depth * 0.1)}deg)`,
+                    transition: 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
                 >
-                  <img src={flagUrl(b.country)} alt={`${b.label} flag`} className="h-4 w-6 rounded-[3px] object-cover shadow-sm" />
-                  <div className="leading-tight">
-                    <div className="font-impact text-xs font-extrabold text-white">{b.greeting}</div>
-                    <div className="text-[10px] font-medium text-slate-300">{b.label}</div>
+                  <div
+                    className={`glass-panel animate-water-float flex items-center rounded-full border border-white/14 bg-[#100c20]/82 shadow-xl shadow-black/55 backdrop-blur-xl ${
+                      isSmall ? 'gap-1.5 px-2.5 py-1' : 'gap-2 px-3 py-1.5'
+                    }`}
+                    style={{ animationDelay: b.delay, animationDuration: b.duration }}
+                  >
+                    <img
+                      src={flagUrl(b.country)}
+                      alt={`${b.label} flag`}
+                      className={isSmall ? 'h-3 w-4 rounded-[2px] object-cover shadow-sm' : 'h-3.5 w-5 rounded-[3px] object-cover shadow-sm'}
+                    />
+                    <div className="leading-none">
+                      <div className={isSmall ? 'font-impact text-[10px] font-bold text-white' : 'font-impact text-[11px] font-extrabold text-white'}>
+                        {b.greeting}
+                      </div>
+                      <div className={isSmall ? 'mt-0.5 text-[8.5px] font-medium text-slate-300/90' : 'mt-0.5 text-[9.5px] font-medium text-slate-300'}>
+                        {b.label}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* 3. Live Interactive Language Search Bar */}
