@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, Check, ChevronRight, Menu, Play, Search, Sparkles, Trophy, Volume2, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowRight, Check, ChevronRight, CreditCard, Globe, LogIn, Mail, MoreVertical, Play, Search, Shield, Sparkles, Trophy, Volume2, X,
+} from 'lucide-react';
 import { BRAND_NAME, BRAND_TAGLINE_AR, BRAND_TAGLINE_EN } from '@/config/constants';
 import { flagUrl, UI_LANGUAGES, useI18n } from '@/context/I18nContext';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -15,6 +17,9 @@ import { LingoVerseLogo3D } from '@/components/ui/LingoVerseLogo3D';
 const CosmicEarth3D = lazy(() =>
   import('@/components/ui/CosmicEarth3D').then((m) => ({ default: m.CosmicEarth3D })),
 );
+const ScrollDissolveReveal = lazy(() =>
+  import('@/components/ui/ScrollDissolveReveal').then((m) => ({ default: m.ScrollDissolveReveal })),
+);
 
 interface FloatingBubble {
   country: string;
@@ -26,7 +31,6 @@ interface FloatingBubble {
   duration: string;
 }
 
-// Carefully placed on the outer left & right flanks — zero overlap with center Earth or drag pill
 const FLOATING_BUBBLES: FloatingBubble[] = [
   { country: 'es', greeting: 'Hola', label: 'Spanish', pos: 'top-[4%] left-[2%]', depth: 18, delay: '0s', duration: '6.2s' },
   { country: 'fr', greeting: 'Bonjour', label: 'French', pos: 'top-[32%] left-[0%]', depth: 24, delay: '0.9s', duration: '6.8s' },
@@ -43,14 +47,39 @@ export default function Landing() {
   const navigate = useNavigate();
   const heroRef = useRef<HTMLDivElement>(null);
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [langQuery, setLangQuery] = useState('');
+  const [earthSize, setEarthSize] = useState(330);
 
   usePageMeta({
     title: `${BRAND_NAME} — ${isRTL ? BRAND_TAGLINE_AR : BRAND_TAGLINE_EN}`,
     description: t('landing.subtitle'),
     path: '/',
   });
+
+  // Responsive 3D Earth sizing for Android/iOS mobile, tablet, and desktop
+  useEffect(() => {
+    const updateSize = () => {
+      const w = window.innerWidth;
+      if (w < 420) setEarthSize(210);
+      else if (w < 640) setEarthSize(250);
+      else if (w < 1024) setEarthSize(295);
+      else setEarthSize(340);
+    };
+    updateSize();
+    window.addEventListener('resize', updateSize);
+    return () => window.removeEventListener('resize', updateSize);
+  }, []);
+
+  // Close 3-dot popup on Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   useEffect(() => {
     const el = heroRef.current;
@@ -86,8 +115,8 @@ export default function Landing() {
   }, [langQuery]);
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#090714] text-white">
-      {/* Subtle 3% cinematic film-grain texture for editorial motion-graphic depth */}
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#090714] text-white">
+      {/* Subtle 3% cinematic film-grain texture */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-30 opacity-[0.03] mix-blend-overlay"
@@ -97,94 +126,165 @@ export default function Landing() {
         }}
       />
 
-      {/* Sculpted radial studio lighting (refined, non-generic) */}
+      {/* Sculpted radial studio lighting */}
       <div className="pointer-events-none absolute -top-44 left-1/2 h-[560px] w-[1040px] -translate-x-1/2 rounded-full bg-violet-700/18 blur-[150px]" />
-      <div className="pointer-events-none absolute left-1/2 top-[34%] h-[380px] w-[380px] -translate-x-1/2 rounded-full bg-amber-500/10 blur-[120px]" />
+      <div className="pointer-events-none absolute left-1/2 top-[30%] h-[360px] w-[360px] -translate-x-1/2 rounded-full bg-amber-500/10 blur-[120px]" />
 
-      {/* Top Glass Header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0818]/85 backdrop-blur-xl">
-        <nav aria-label="Main Navigation" className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 lg:px-8">
-          <Link to="/" className="flex flex-shrink-0 items-center">
-            <LingoVerseLogo3D size="sm" hideWordmarkBelowSm />
+      {/* Minimal Floating Top Corners — ZERO thick header bar taking vertical height! */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-4 py-3 sm:px-6">
+        <nav aria-label="Main Navigation" className="mx-auto flex max-w-7xl items-center justify-between">
+          <Link to="/" className="pointer-events-auto inline-flex items-center">
+            <LingoVerseLogo3D size="sm" showWordmark={false} />
           </Link>
 
-          <div className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
-            <a href="#languages" className="hover:text-white">{t('nav.languages')}</a>
-            <a href="#preview" className="hover:text-white">{isRTL ? 'المميزات' : 'Features'}</a>
-            <Link to="/pricing" className="hover:text-white">{t('nav.pricing')}</Link>
-            <Link to="/contact" className="hover:text-white">{isRTL ? 'تواصل معنا' : 'Contact'}</Link>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <LanguagePopover />
-            <Link to="/auth" className="hidden md:block">
-              <Button variant="ghost" size="sm" className="whitespace-nowrap">{t('landing.signIn')}</Button>
-            </Link>
-            <Link to="/auth">
-              <Button size="sm" className="min-w-fit whitespace-nowrap px-3.5 sm:px-4">
-                <span className="sm:hidden">{isRTL ? 'ابدأ' : 'Start'}</span>
-                <span className="hidden sm:inline">{t('landing.startFree')}</span>
-                <ArrowRight size={14} />
-              </Button>
-            </Link>
-            <button
-              type="button"
-              aria-label={mobileMenuOpen ? (isRTL ? 'إغلاق القائمة' : 'Close menu') : (isRTL ? 'فتح القائمة' : 'Open menu')}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white md:hidden"
-            >
-              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-label={menuOpen ? (isRTL ? 'إغلاق القائمة' : 'Close menu') : (isRTL ? 'فتح القائمة والخيارات' : 'Open menu & plans')}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-[#120e26]/85 text-white shadow-xl shadow-black/40 backdrop-blur-xl transition-all hover:scale-105 hover:border-amber-400/60 hover:bg-violet-600/25 active:scale-95"
+          >
+            {menuOpen ? <X size={20} /> : <MoreVertical size={20} />}
+          </button>
         </nav>
-
-        {/* Mobile Drawer */}
-        {mobileMenuOpen && (
-          <div className="border-t border-white/10 bg-[#0d0a1c] px-5 py-4 md:hidden">
-            <div className="flex flex-col space-y-3 text-sm font-semibold text-slate-200">
-              <a href="#languages" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-2 py-1.5 hover:bg-white/5">
-                {t('nav.languages')}
-              </a>
-              <a href="#preview" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-2 py-1.5 hover:bg-white/5">
-                {isRTL ? 'المميزات' : 'Features'}
-              </a>
-              <Link to="/pricing" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-2 py-1.5 hover:bg-white/5">
-                {t('nav.pricing')}
-              </Link>
-              <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-2 py-1.5 hover:bg-white/5">
-                {isRTL ? 'تواصل معنا' : 'Contact'}
-              </Link>
-              <div className="flex gap-2 border-t border-white/10 pt-3">
-                <Link to="/auth" onClick={() => setMobileMenuOpen(false)} className="flex-1">
-                  <Button variant="secondary" size="sm" className="w-full">{t('landing.signIn')}</Button>
-                </Link>
-                <Link to="/auth" onClick={() => setMobileMenuOpen(false)} className="flex-1">
-                  <Button size="sm" className="w-full">{t('landing.startFree')}</Button>
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
       </header>
 
+      {/* Sleek 3-Dot Popup Modal (Contains Pricing, Features, Languages, Auth & Language Switcher) */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setMenuOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: -16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: -12 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-md rounded-3xl border border-violet-400/30 bg-[#120d26]/95 p-6 shadow-2xl shadow-violet-950/60 backdrop-blur-2xl"
+            >
+              <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
+                <LingoVerseLogo3D size="sm" subtitle={isRTL ? '12 لغة · عالم واحد' : '12 Languages · One World'} />
+                <button
+                  type="button"
+                  aria-label={isRTL ? 'إغلاق' : 'Close'}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <Link
+                  to="/pricing"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-500/15 to-violet-600/15 px-4 py-3 text-sm font-bold text-white transition hover:border-amber-400/60"
+                >
+                  <span className="flex items-center gap-3">
+                    <CreditCard size={17} className="text-amber-300" />
+                    {isRTL ? 'الباقات والأسعار والاشتراكات' : 'Pricing Plans & Subscriptions'}
+                  </span>
+                  <ChevronRight size={16} className="text-amber-300" />
+                </Link>
+
+                <a
+                  href="#languages"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-slate-100 transition hover:border-violet-400/40 hover:bg-white/[0.08]"
+                >
+                  <span className="flex items-center gap-3">
+                    <Globe size={17} className="text-violet-300" />
+                    {t('nav.languages')}
+                  </span>
+                  <ChevronRight size={16} className="text-slate-400" />
+                </a>
+
+                <a
+                  href="#showcase"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-slate-100 transition hover:border-violet-400/40 hover:bg-white/[0.08]"
+                >
+                  <span className="flex items-center gap-3">
+                    <Sparkles size={17} className="text-fuchsia-300" />
+                    {isRTL ? 'المميزات والتجربة التفاعلية' : 'Features & Immersion'}
+                  </span>
+                  <ChevronRight size={16} className="text-slate-400" />
+                </a>
+
+                <Link
+                  to="/contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-slate-100 transition hover:border-violet-400/40 hover:bg-white/[0.08]"
+                >
+                  <span className="flex items-center gap-3">
+                    <Mail size={17} className="text-teal-300" />
+                    {isRTL ? 'تواصل معنا' : 'Contact Us'}
+                  </span>
+                  <ChevronRight size={16} className="text-slate-400" />
+                </Link>
+
+                <Link
+                  to="/privacy"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-violet-400/40 hover:bg-white/[0.08] hover:text-white"
+                >
+                  <span className="flex items-center gap-3">
+                    <Shield size={17} className="text-slate-400" />
+                    {isRTL ? 'الخصوصية والشروط والاسترجاع' : 'Privacy, Terms & Refunds'}
+                  </span>
+                  <ChevronRight size={16} className="text-slate-500" />
+                </Link>
+              </div>
+
+              {/* Interface Language Switcher inside Popup */}
+              <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
+                <span className="text-xs font-semibold text-slate-300">
+                  {isRTL ? 'لغة الواجهة (12 لغة)' : 'Interface Language'}
+                </span>
+                <LanguagePopover />
+              </div>
+
+              {/* Auth Action Buttons */}
+              <div className="mt-5 grid grid-cols-2 gap-2.5">
+                <Link to="/auth" onClick={() => setMenuOpen(false)}>
+                  <Button variant="secondary" className="w-full py-2.5">
+                    <LogIn size={15} /> {t('landing.signIn')}
+                  </Button>
+                </Link>
+                <Link to="/auth" onClick={() => setMenuOpen(false)}>
+                  <Button className="w-full py-2.5">
+                    {isRTL ? 'ابدأ مجاناً' : 'Start Free'} <ArrowRight size={15} />
+                  </Button>
+                </Link>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <main className="flex-1">
-        {/* FULL-PAGE CENTERED CINEMA HERO STAGE */}
-        <section ref={heroRef} className="relative mx-auto max-w-7xl px-4 pb-12 pt-6 lg:px-8 lg:pt-8">
+        {/* FULL-PAGE CENTERED CINEMA HERO — Lifted high right to top of viewport */}
+        <section ref={heroRef} className="relative mx-auto max-w-7xl px-4 pb-10 pt-5 sm:pt-6 lg:px-8">
           {/* 1. Centered Monumental Title Lockup */}
           <div className="relative z-20 mx-auto max-w-3xl text-center">
             <motion.div
-              initial={{ opacity: 0, y: -10 }}
+              initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="font-editorial mb-2 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-4 py-1 text-[11px] font-bold uppercase tracking-widest text-violet-200 backdrop-blur-md"
+              transition={{ duration: 0.4 }}
+              className="font-editorial mb-1.5 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest text-violet-200 backdrop-blur-md sm:text-[11px]"
             >
               <Sparkles size={12} className="text-amber-300" />
               {t('landing.badge')}
             </motion.div>
 
             <h1 className="block">
-              <Animated3DText mouseX={mouse.x} mouseY={mouse.y} className="font-swash text-5xl leading-none sm:text-7xl">
+              <Animated3DText mouseX={mouse.x} mouseY={mouse.y} className="font-swash text-5xl leading-none sm:text-6xl lg:text-7xl">
                 <span className="text-white">Lingo</span>
                 <span className="bg-gradient-to-r from-violet-300 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">
                   Verse
@@ -192,9 +292,9 @@ export default function Landing() {
               </Animated3DText>
             </h1>
 
-            <div className="mt-2.5 flex items-center justify-center gap-3">
+            <div className="mt-2 flex items-center justify-center gap-3">
               <span className="hidden h-px w-12 bg-gradient-to-r from-transparent to-amber-400/70 sm:block" />
-              <h2 className="font-impact text-lg font-extrabold tracking-tight text-slate-100 sm:text-2xl">
+              <h2 className="font-impact text-base font-extrabold tracking-tight text-slate-100 sm:text-xl lg:text-2xl">
                 <span>{t('landing.titleLine1')} </span>
                 <span className="bg-gradient-to-r from-amber-300 via-amber-200 to-violet-300 bg-clip-text text-transparent">
                   {t('landing.titleLine2')}
@@ -204,10 +304,9 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* 2. Full-Width Centered Stage: Real-Human Learners + True 3D Physics Earth + Parallax Flank Greetings */}
-          <div className="relative mx-auto mt-3 max-w-6xl">
-            <div className="relative aspect-[16/9] max-h-[470px] w-full overflow-hidden rounded-[2rem]">
-              {/* Real-human DSLR studio learners backdrop seamlessly blended into #090714 */}
+          {/* 2. Full-Width Centered Cinema Stage (Responsive on Mobile, Android, Tablet & Desktop) */}
+          <div className="relative mx-auto mt-2 max-w-6xl">
+            <div className="relative aspect-[4/3] max-h-[450px] w-full overflow-hidden rounded-[1.75rem] sm:aspect-[16/9]">
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
@@ -224,12 +323,11 @@ export default function Landing() {
                     height={720}
                     fetchPriority="high"
                     decoding="async"
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-cover object-center opacity-80 sm:opacity-100"
                   />
                 </picture>
               </div>
 
-              {/* Subtle orbital energy arc sweeping behind the stage */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-[10%] bottom-[12%] h-24 rounded-full border-b border-amber-300/35 blur-[1px]"
@@ -239,29 +337,27 @@ export default function Landing() {
                 }}
               />
 
-              {/* Centerpiece: True 3D Photorealistic Physics-Spinning Earth & Orbiting Books */}
+              {/* Centerpiece: True 3D Photorealistic Physics-Spinning Earth */}
               <div className="absolute inset-0 z-10 flex items-center justify-center">
                 <Suspense
                   fallback={
                     <div
-                      className="h-[320px] w-[320px] animate-spin rounded-full border border-violet-400/30"
-                      style={{ animationDuration: '12s' }}
+                      style={{ width: earthSize, height: earthSize, animationDuration: '12s' }}
+                      className="animate-spin rounded-full border border-violet-400/30"
                     />
                   }
                 >
-                  <CosmicEarth3D size={340} />
+                  <CosmicEarth3D size={earthSize} />
                 </Suspense>
               </div>
 
-              {/* Crisp Drag Hint — centered cleanly at bottom with zero overlapping bubbles */}
               <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2">
-                <span className="font-editorial block whitespace-nowrap rounded-full border border-white/15 bg-[#090714]/85 px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-200 backdrop-blur-md">
+                <span className="font-editorial block whitespace-nowrap rounded-full border border-white/15 bg-[#090714]/85 px-3.5 py-1 text-[9px] font-bold uppercase tracking-wider text-violet-200 backdrop-blur-md sm:text-[10px]">
                   {isRTL ? 'اسحب الكوكب بيدك لتدويره 3D' : 'DRAG 3D EARTH TO ROTATE'}
                 </span>
               </div>
             </div>
 
-            {/* Clean non-overlapping parallax greeting cards on outer left & right flanks */}
             {FLOATING_BUBBLES.map((b) => (
               <div
                 key={b.label}
@@ -285,8 +381,8 @@ export default function Landing() {
             ))}
           </div>
 
-          {/* 3. Live Interactive Language Search Bar (centered, right below the Earth) */}
-          <div className="relative z-20 mx-auto -mt-2 max-w-2xl">
+          {/* 3. Live Interactive Language Search Bar */}
+          <div className="relative z-20 mx-auto -mt-1 max-w-2xl">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -297,13 +393,13 @@ export default function Landing() {
               <label htmlFor="hero-lang-search" className="sr-only">
                 {isRTL ? 'ابحث عن لغة تريد تعلمها' : 'Search a language you want to learn'}
               </label>
-              <Search size={18} className="ms-4 flex-shrink-0 text-slate-300" />
+              <Search size={18} className="ms-3.5 flex-shrink-0 text-slate-300" />
               <input
                 id="hero-lang-search"
                 type="text"
                 value={langQuery}
                 onChange={(e) => setLangQuery(e.target.value)}
-                placeholder={isRTL ? 'ابحث عن لغة تريد تعلمها... (الإسبانية، الإنجليزية، اليابانية...)' : 'Search a language to master... (Spanish, Arabic, Japanese...)'}
+                placeholder={isRTL ? 'ابحث عن لغة تريد تعلمها...' : 'Search a language to master...'}
                 className="w-full bg-transparent px-3 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none"
               />
               <button
@@ -316,20 +412,20 @@ export default function Landing() {
             </form>
           </div>
 
-          {/* 4. Clean 12-Language Glass Grid (filtered live by search) */}
-          <div id="languages" className="mx-auto mt-6 max-w-6xl">
+          {/* 4. Clean 12-Language Glass Grid */}
+          <div id="languages" className="mx-auto mt-5 max-w-6xl">
             <h2 className="sr-only">{t('nav.languages')}</h2>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {filteredLanguages.map((l, idx) => (
                 <Link
                   key={l.code}
                   to="/auth"
-                  className="glass-panel group flex items-center justify-between gap-2 rounded-2xl border border-white/12 bg-[#120e26]/75 px-3.5 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/55 hover:bg-violet-500/15"
+                  className="glass-panel group flex items-center justify-between gap-2 rounded-2xl border border-white/12 bg-[#120e26]/75 px-3 py-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/55 hover:bg-violet-500/15"
                   style={{
-                    transform: `translateY(${Math.sin(mouse.x * 2.2 + idx * 0.7) * 2.5}px)`,
+                    transform: `translateY(${Math.sin(mouse.x * 2.2 + idx * 0.7) * 2}px)`,
                   }}
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex min-w-0 items-center gap-2">
                     <img src={flagUrl(l.country)} alt={`${l.name} flag`} className="h-5 w-7 flex-shrink-0 rounded-[4px] object-cover shadow" />
                     <div className="min-w-0">
                       <div className="truncate text-xs font-bold text-white">{l.nativeName}</div>
@@ -342,27 +438,25 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* 5. Centered Flagship Sculpted Golden CTA Button (matching reference composition) */}
-          <div className="mt-9 flex flex-col items-center text-center">
+          {/* 5. Centered Flagship Sculpted Golden CTA Button */}
+          <div className="mt-8 flex flex-col items-center text-center">
             <div className="relative inline-flex items-center justify-center">
-              {/* Ambient warm golden halo beneath CTA */}
               <div className="pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-r from-amber-500/35 via-orange-400/35 to-violet-500/35 blur-xl" />
               <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 360, damping: 20 }}>
                 <Link
                   to="/auth"
-                  className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full border border-amber-200/60 bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 px-9 py-4 text-lg font-black text-[#120d22] shadow-[0_12px_36px_-6px_rgba(245,158,11,0.65)] transition-all"
+                  className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full border border-amber-200/60 bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 px-8 py-3.5 text-base font-black text-[#120d22] shadow-[0_12px_36px_-6px_rgba(245,158,11,0.65)] transition-all sm:px-9 sm:py-4 sm:text-lg"
                 >
-                  {/* Kinetic specular sweep on hover */}
                   <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/55 to-transparent transition-transform duration-700 group-hover:translate-x-[420%]" />
                   <span className="relative z-10">{t('landing.startFree')}</span>
                   <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#1a1130] text-amber-300 shadow-inner">
-                    <Play size={14} className="fill-amber-300 ms-0.5" />
+                    <Play size={14} className="ms-0.5 fill-amber-300" />
                   </span>
                 </Link>
               </motion.div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-300">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-300">
               <span className="flex items-center gap-1.5"><Check size={14} className="text-emerald-400" /> {t('landing.pill1')}</span>
               <span className="flex items-center gap-1.5"><Check size={14} className="text-emerald-400" /> {t('landing.pill2')}</span>
               <span className="flex items-center gap-1.5"><Check size={14} className="text-emerald-400" /> {t('landing.pill3')}</span>
@@ -371,9 +465,28 @@ export default function Landing() {
               </Link>
             </div>
           </div>
+        </section>
 
-          {/* Honest Preview Row */}
-          <div id="preview" className="mx-auto mt-12 grid max-w-6xl gap-5 md:grid-cols-2">
+        {/* SCROLL-DRIVEN SOBEL-EDGE & FBM PIXEL-DISSOLVE CINEMA TRANSITION */}
+        <section id="showcase" className="relative w-full">
+          <Suspense fallback={<div className="h-[60vh]" />}>
+            <ScrollDissolveReveal
+              imageFront="/hero-cosmic-clean.webp"
+              imageBack="/covers/the-cartographer-of-quiet-cities.webp"
+              titleFront={isRTL ? 'انغماس لغوي حقيقي · اسكرول للاستكشاف' : 'TRUE IMMERSION · SCROLL TO REVEAL'}
+              titleBack={isRTL ? 'من القصص الواقعية للبودكاست والمحادثات الذكية' : 'From Real Stories & Podcasts to Human AI Coaching'}
+              subtitleBack={
+                isRTL
+                  ? 'كل كلمة تقرأها أو تسمعها في LingoVerse تتحول فوراً لبطاقة مراجعة ذكية وتدريب نطق وكتابة متوافق مع CEFR.'
+                  : 'Every word you read or hear becomes an interactive SRS flashcard, speaking drill, and CEFR milestone.'
+              }
+            />
+          </Suspense>
+        </section>
+
+        {/* Honest Preview Row */}
+        <section id="preview" className="mx-auto max-w-6xl px-4 pb-14 pt-4 lg:px-8">
+          <div className="grid gap-5 md:grid-cols-2">
             <Card className="flex flex-col items-center justify-center p-6 text-center">
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-500/15 text-amber-300">
                 <Trophy size={22} />
