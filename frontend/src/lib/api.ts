@@ -205,8 +205,22 @@ export async function streamAITutorMessage(
 export async function startCheckout(
   plan: string,
   cycle: 'monthly' | 'yearly' = 'monthly',
-): Promise<{ url: string; mode: 'demo' | 'live'; provider?: string }> {
-  // Prefer Lemon Squeezy (supports Egypt creators globally), fall back to Stripe
+): Promise<{ url: string; mode: 'demo' | 'live'; provider?: string; transactionId?: string }> {
+  // 1. Prefer Paddle Billing v2 (global MoR supporting Egypt creators)
+  const paddle = await request<{ url: string; mode: 'demo' | 'live'; provider?: string; transactionId?: string }>(
+    '/api/paddle/checkout',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan, cycle }),
+    },
+  ).catch(() => null);
+
+  if (paddle && paddle.mode === 'live' && paddle.url) {
+    return paddle;
+  }
+
+  // 2. Fallback to Lemon Squeezy if configured
   const ls = await request<{ url: string; mode: 'demo' | 'live'; provider?: string }>('/api/lemonsqueezy/checkout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -217,6 +231,7 @@ export async function startCheckout(
     return ls;
   }
 
+  // 3. Fallback to Stripe
   return request('/api/stripe/checkout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
