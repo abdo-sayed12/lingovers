@@ -30,6 +30,16 @@ create table if not exists public.certificates (
   unique (user_id, language_code, level)
 );
 
+-- If an earlier draft of the schema already created this table, bring it up to
+-- the shape the API expects instead of failing.
+alter table public.certificates add column if not exists certificate_id text;
+alter table public.certificates add column if not exists holder_name text;
+alter table public.certificates add column if not exists progress_at_issue integer not null default 0;
+alter table public.certificates add column if not exists signature text;
+alter table public.certificates add column if not exists status text not null default 'valid';
+
+create unique index if not exists idx_certificates_certificate_id
+  on public.certificates (certificate_id);
 create index if not exists idx_certificates_user on public.certificates (user_id, issued_at desc);
 create index if not exists idx_certificates_lookup on public.certificates (certificate_id);
 
@@ -48,6 +58,7 @@ commit;
 --  Rollback:
 --    drop policy if exists "certificates_select_own" on public.certificates;
 --    drop index if exists public.idx_certificates_lookup;
+--    drop index if exists public.idx_certificates_certificate_id;
 --    drop index if exists public.idx_certificates_user;
 --    drop table if exists public.certificates;
 -- ============================================================
