@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  BookOpen, Bot, ClipboardList, Crown, Film, Globe, Headphones, Home, Map as MapIcon, Menu, Mic, PenLine, X,
+  BookOpen, Bot, ClipboardList, Crown, Film, Globe, Headphones, Home, Map as MapIcon, Menu, Mic, PenLine, Settings as SettingsIcon, X,
 } from 'lucide-react';
 import { useI18n } from '@/context/I18nContext';
 
@@ -21,6 +21,7 @@ export function Sidebar() {
     { to: '/app/clips', icon: Film, label: t('nav.clips') },
     { to: '/app/ai-tutor', icon: Bot, label: isRTL ? 'المعلّم الذكي AI' : 'AI Tutor' },
     { to: '/app/test', icon: ClipboardList, label: t('nav.test') },
+    { to: '/app/settings', icon: SettingsIcon, label: t('nav.settings') },
     { to: '/pricing', icon: Crown, label: t('nav.pricing') },
   ];
 
@@ -28,6 +29,7 @@ export function Sidebar() {
     <>
       <button
         type="button"
+        aria-label={open ? (isRTL ? 'إغلاق القائمة الجانبية' : 'Close sidebar') : (isRTL ? 'فتح القائمة الجانبية' : 'Open sidebar')}
         onClick={() => setOpen(!open)}
         className="fixed start-4 top-4 z-50 rounded-xl border border-white/15 bg-[#120f24]/90 p-2 text-white backdrop-blur lg:hidden"
       >
@@ -48,7 +50,7 @@ export function Sidebar() {
             </div>
             <div>
               <div className="text-lg font-black leading-tight text-white">
-                Ling<span className="bg-gradient-to-r from-violet-400 to-amber-300 bg-clip-text text-transparent">overs</span>
+                Lingo<span className="bg-gradient-to-r from-violet-400 to-amber-300 bg-clip-text text-transparent">Verse</span>
               </div>
               <div className="text-[10px] text-slate-400">12 Languages · One World</div>
             </div>

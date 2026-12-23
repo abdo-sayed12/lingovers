@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bot, Crown, Lock, Send, Sparkles, Square, Volume2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
+import { usePlan } from '@/context/PlanContext';
 import { getAIStatus, streamAITutorMessage, type AIStatus } from '@/lib/api';
 import { recordActivity } from '@/lib/learning';
 import { supabase } from '@/lib/supabase';
@@ -21,6 +22,7 @@ const MODES = [
 export default function AITutor() {
   const { profile, refreshProfile } = useAuth();
   const { isRTL } = useI18n();
+  const { plan, monthlyAILimit, isUnlimitedAI } = usePlan();
   const navigate = useNavigate();
 
   const [status, setStatus] = useState<AIStatus | null>(null);
@@ -30,7 +32,7 @@ export default function AITutor() {
     {
       role: 'assistant',
       content:
-        'Hello! I am your Lingovers AI Language Tutor. Ask me anything about grammar, practice a real conversation, or paste a sentence for instant coaching!',
+        'Hello! I am your LingoVerse AI Language Tutor. Ask me anything about grammar, practice a real conversation, or paste a sentence for instant coaching!',
     },
   ]);
   const [input, setInput] = useState('');
@@ -56,11 +58,10 @@ export default function AITutor() {
       });
   }, [profile]);
 
-  const plan = profile?.plan || 'spark';
-  const dailyLimit = status?.limits?.[plan] ?? (plan === 'spark' ? 5 : plan === 'flow' ? 50 : 999999);
-  const isUnlimited = dailyLimit >= 9999;
+  const dailyLimit = status?.limits?.[plan] ?? monthlyAILimit;
+  const isUnlimited = isUnlimitedAI || dailyLimit >= 9999;
   const quotaReached = !isUnlimited && usedToday >= dailyLimit;
-  const quotaPct = isUnlimited ? 0 : Math.min(100, Math.round((usedToday / dailyLimit) * 100));
+  const quotaPct = isUnlimited ? 0 : dailyLimit === 0 ? 100 : Math.min(100, Math.round((usedToday / dailyLimit) * 100));
 
   const speakReply = (text: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -136,7 +137,7 @@ export default function AITutor() {
             {isRTL ? 'مساعد الذكاء الاصطناعي الشخصي' : 'AI LANGUAGE MODEL HUB'}
           </div>
           <h1 className="text-2xl font-extrabold text-white">
-            {isRTL ? 'المعلّم الذكي (AI Tutor)' : 'Lingovers AI Tutor'}
+            {isRTL ? 'المعلّم الذكي (AI Tutor)' : 'LingoVerse AI Tutor'}
           </h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <CEFRBadge level={profile?.activeLanguage.level || 'A1'} />

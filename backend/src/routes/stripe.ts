@@ -26,7 +26,7 @@ router.post('/checkout', requireSupabaseAuth, async (req: Request, res: Response
     return;
   }
 
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
   const isLifetime = plan === 'guardian';
 
   try {
@@ -48,8 +48,45 @@ router.post('/checkout', requireSupabaseAuth, async (req: Request, res: Response
   }
 });
 
+router.post('/portal', requireSupabaseAuth, async (_req: Request, res: Response) => {
+  const user = getSupabaseUser(res);
+  if (!hasStripe || !stripe || !adminSupabase) {
+    res.status(503).json({ error: 'Billing portal is unavailable until Stripe is configured.' });
+    return;
+  }
+
+  try {
+    const { data } = await adminSupabase
+      .from('subscriptions')
+      .select('stripe_customer_id')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (!data?.stripe_customer_id) {
+      res.status(404).json({ error: 'No active Stripe customer found for this account.' });
+      return;
+    }
+
+    const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const portal = await stripe.billingPortal.sessions.create({
+      customer: data.stripe_customer_id,
+      return_url: `${frontendUrl}/app/settings`,
+    });
+    res.json({ url: portal.url });
+  } catch (error) {
+    console.error('Stripe portal error:', error);
+    res.status(502).json({ error: 'Could not open billing portal.' });
+  }
+});
+
 export async function handleStripeWebhook(req: Request, res: Response) {
   if (!hasStripe || !stripe) {
+    if (process.env.NODE_ENV === 'production') {
+      res.status(503).json({ error: 'Stripe is not configured.' });
+      return;
+    }
     res.json({ received: true, mode: 'demo' });
     return;
   }
@@ -91,6 +128,22 @@ export async function handleStripeWebhook(req: Request, res: Response) {
             .eq('stripe_subscription_id', subscription.id);
           if (!isActive) {
             await adminSupabase.from('profiles').update({ plan: 'spark' }).eq('id', userId);
+          }
+        }
+        break;
+      }
+      case 'invoice.payment_failed': {
+        const invoice = event.data.object as any;
+        const subId = invoice.subscription;
+        if (adminSupabase && subId) {
+          const { data: sub } = await adminSupabase
+            .from('subscriptions')
+            .update({ status: 'past_due' })
+            .eq('stripe_subscription_id', subId)
+            .select('user_id')
+            .maybeSingle();
+          if (sub?.user_id) {
+            await adminSupabase.from('profiles').update({ plan: 'spark' }).eq('id', sub.user_id);
           }
         }
         break;

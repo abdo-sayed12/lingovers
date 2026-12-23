@@ -1,8 +1,8 @@
 import { supabase } from './supabase';
 import type { CEFRLevel, WritingSuggestion } from '@/types';
 
-// Production API base URL (set via VITE_API_URL in Vercel env; empty uses Vite dev proxy)
-const API_BASE = import.meta.env.VITE_API_URL || '';
+// Production API base URL (stripped of trailing slash; empty uses Vite dev proxy)
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 export interface WritingAnalysis {
   score: number;
@@ -57,7 +57,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers || {}),
     },
   });
-  const data = await response.json().catch(() => ({}));
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      response.ok
+        ? 'Unexpected server response (received HTML instead of JSON). Please check your API connection.'
+        : `Server error (${response.status}). Please try again.`,
+    );
+  }
+  const data = await response.json();
   if (!response.ok) {
     throw new Error(data.error || `Request failed (${response.status})`);
   }

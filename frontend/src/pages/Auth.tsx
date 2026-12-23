@@ -1,9 +1,12 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Globe, Lock, Mail, Sparkles, User } from 'lucide-react';
+import { BRAND_NAME, LANGUAGES_COUNT } from '@/config/constants';
 import { useAuth } from '@/context/AuthContext';
 import { UI_LANGUAGES, useI18n } from '@/context/I18nContext';
+import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
+import { Footer } from '@/components/layout/Footer';
 import { LanguagePopover } from '@/components/ui/LanguagePopover';
 
 const BURST_PARTICLES = [
@@ -17,10 +20,24 @@ const BURST_PARTICLES = [
   { tx: '0px', ty: '28px' },
 ];
 
+function getPasswordStrength(pw: string): { score: number; labelEn: string; labelAr: string; color: string; width: string } {
+  let score = 0;
+  if (pw.length >= 6) score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score++;
+
+  if (score <= 1) return { score, labelEn: 'Weak', labelAr: 'ضعيفة', color: 'bg-rose-500', width: 'w-1/3' };
+  if (score === 2) return { score, labelEn: 'Fair', labelAr: 'متوسطة', color: 'bg-amber-400', width: 'w-2/3' };
+  return { score, labelEn: 'Strong', labelAr: 'قوية', color: 'bg-emerald-400', width: 'w-full' };
+}
+
 export default function Auth() {
   const { user, signIn, signUp } = useAuth();
-  const { lang, setLangCode, t, isRTL } = useI18n();
+  const { t, isRTL } = useI18n();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = searchParams.get('returnTo') || '/app';
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
@@ -33,13 +50,22 @@ export default function Auth() {
   const [info, setInfo] = useState<string | null>(null);
   const [sinkholeActive, setSinkholeActive] = useState(false);
 
+  usePageMeta({
+    title: mode === 'login'
+      ? (isRTL ? `تسجيل الدخول | ${BRAND_NAME}` : `Sign In | ${BRAND_NAME}`)
+      : (isRTL ? `إنشاء حساب | ${BRAND_NAME}` : `Create Account | ${BRAND_NAME}`),
+    description: `Sign in or create a free ${BRAND_NAME} account to start learning ${LANGUAGES_COUNT} languages.`,
+    path: '/auth',
+  });
+
   if (user) {
-    return <Navigate to="/app" replace />;
+    return <Navigate to={returnTo.startsWith('/') ? returnTo : '/app'} replace />;
   }
+
+  const strength = getPasswordStrength(password);
 
   const triggerPasswordSinkhole = (message: string) => {
     setSinkholeActive(true);
-    // Clear the wrong password right as the liquid droplet pops
     setTimeout(() => {
       setPassword('');
       setError(message);
@@ -57,7 +83,7 @@ export default function Auth() {
     try {
       if (mode === 'login') {
         await signIn(email, password);
-        navigate('/app', { replace: true });
+        navigate(returnTo.startsWith('/') ? returnTo : '/app', { replace: true });
       } else {
         if (name.trim().length < 2) {
           throw new Error(isRTL ? 'يرجى إدخال اسمك (حرفين على الأقل).' : 'Please enter your name (at least 2 characters).');
@@ -71,7 +97,7 @@ export default function Auth() {
         if (needsEmailConfirm) {
           setInfo(
             isRTL
-              ? 'تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب ثم سجل دخول.'
+              ? 'تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد الحساب ثم سجّل دخول.'
               : 'Account created! Please check your email inbox to confirm your address, then sign in.',
           );
           setMode('login');
@@ -80,11 +106,11 @@ export default function Auth() {
         }
       }
     } catch (err: any) {
-      const msg = err?.message || '';
-      if (mode === 'login' || msg.toLowerCase().includes('password') || msg.toLowerCase().includes('credentials')) {
+      if (mode === 'login') {
+        // Uniform message — never reveal whether an email exists
         triggerPasswordSinkhole(t('auth.wrongPassword'));
       } else {
-        setError(msg || 'Authentication failed.');
+        setError(err?.message || (isRTL ? 'تعذر إنشاء الحساب. حاول مرة أخرى.' : 'Authentication failed. Please try again.'));
       }
     } finally {
       setSubmitting(false);
@@ -92,26 +118,26 @@ export default function Auth() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#090714] px-4 py-10 flex flex-col justify-center">
-      {/* Ambient cosmic orbs */}
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#090714]">
       <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-violet-600/25 blur-[120px]" />
       <div className="pointer-events-none absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-fuchsia-600/20 blur-[120px]" />
 
-      {/* Top sleek 12-language popover */}
-      <div className="absolute end-5 top-5 z-20 flex items-center gap-2">
+      <header className="relative z-20 flex items-center justify-end px-5 py-4">
         <LanguagePopover />
-      </div>
+      </header>
 
-      <div className="relative z-10 mx-auto w-full max-w-md">
+      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-12">
         <Link to="/" className="mb-8 flex items-center justify-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 text-lg font-black text-white shadow-lg shadow-violet-500/30">
             LV
           </div>
           <div>
             <div className="text-2xl font-black tracking-tight text-white">
-              Ling<span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">overs</span>
+              Lingo<span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">Verse</span>
             </div>
-            <div className="text-[11px] font-medium text-slate-400">Learn 12 Languages · One World</div>
+            <div className="text-[11px] font-medium text-slate-300">
+              {isRTL ? `تعلّم ${LANGUAGES_COUNT} لغة · عالم واحد` : `Learn ${LANGUAGES_COUNT} Languages · One World`}
+            </div>
           </div>
         </Link>
 
@@ -126,7 +152,7 @@ export default function Auth() {
               className={`flex-1 rounded-xl py-2.5 text-sm font-bold transition-all ${
                 mode === 'login'
                   ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               {t('auth.signIn')}
@@ -140,7 +166,7 @@ export default function Auth() {
               className={`flex-1 rounded-xl py-2.5 text-sm font-bold transition-all ${
                 mode === 'register'
                   ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               {t('auth.createAccount')}
@@ -157,111 +183,134 @@ export default function Auth() {
           </div>
 
           {error && (
-            <div className="mb-5 rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm font-medium text-rose-200">
+            <div id="auth-error" role="alert" className="mb-5 rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm font-medium text-rose-200">
               {error}
             </div>
           )}
 
           {info && (
-            <div className="mb-5 flex items-start gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-200">
+            <div role="status" className="mb-5 flex items-start gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-200">
               <CheckCircle2 size={16} className="mt-0.5 flex-shrink-0" />
               <span>{info}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5" aria-describedby={error ? 'auth-error' : undefined}>
             {mode === 'register' && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t('auth.fullName')}</label>
+                <label htmlFor="auth-name" className="mb-1.5 block text-xs font-semibold text-slate-200">{t('auth.fullName')}</label>
                 <div className="relative">
                   <User size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
+                    id="auth-name"
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={isRTL ? 'أحمد محمد' : 'Alex Rivera'}
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.05] py-3 pe-4 ps-10 text-sm text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3 pe-4 ps-10 text-sm text-white placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t('auth.email')}</label>
+              <label htmlFor="auth-email" className="mb-1.5 block text-xs font-semibold text-slate-200">{t('auth.email')}</label>
               <div className="relative">
                 <Mail size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
+                  id="auth-email"
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError(null);
+                  }}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.05] py-3 pe-4 ps-10 text-sm text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                  className="w-full rounded-xl border border-white/15 bg-white/[0.06] py-3 pe-4 ps-10 text-sm text-white placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
                 />
               </div>
             </div>
 
-            {/* Password field with Signature Liquid Red Line -> Sinkhole Drop -> Burst Animation */}
-            <div className="relative pb-5">
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t('auth.password')}</label>
+            {/* Password field: hidden meter initially, strength bar while typing, sinkhole animation ONLY on error */}
+            <div className="relative">
+              <div className="mb-1.5 flex items-center justify-between">
+                <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-200">{t('auth.password')}</label>
+                {mode === 'login' && (
+                  <Link to="/forgot-password" className="text-xs font-semibold text-violet-300 hover:text-white">
+                    {isRTL ? 'نسيت كلمة المرور؟' : 'Forgot password?'}
+                  </Link>
+                )}
+              </div>
               <div className="relative">
                 <Lock size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
+                  id="auth-password"
                   type={showPass ? 'text' : 'password'}
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError(null);
+                  }}
                   placeholder="••••••••"
-                  className={`w-full rounded-xl border border-white/10 bg-white/[0.05] py-3 pe-11 ps-10 text-sm text-white placeholder:text-slate-500 focus:border-rose-400/70 focus:outline-none ${
+                  className={`w-full rounded-xl border border-white/15 bg-white/[0.06] py-3 pe-11 ps-10 text-sm text-white placeholder:text-slate-400 focus:border-violet-500 focus:outline-none ${
                     sinkholeActive ? 'animate-password-vanish' : ''
                   }`}
                 />
                 <button
                   type="button"
+                  aria-label={showPass ? (isRTL ? 'إخفاء كلمة المرور' : 'Hide password') : (isRTL ? 'إظهار كلمة المرور' : 'Show password')}
                   onClick={() => setShowPass((v) => !v)}
-                  className="absolute end-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute end-3.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white"
                 >
                   {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
 
-              {/* Liquid Red Underline + Sinkhole Droplet + Burst Particles */}
-              <div className="pointer-events-none relative mt-1 flex h-6 items-start justify-center overflow-visible">
-                <div
-                  className={`h-[3px] rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 shadow-[0_0_12px_rgba(244,63,94,0.75)] transition-all ${
-                    sinkholeActive ? 'animate-liquid-pool' : 'w-full opacity-90'
-                  }`}
-                />
-                {sinkholeActive && (
+              {/* Password Strength Meter (only shown when typing) OR Liquid Red Sinkhole (only on wrong-password error) */}
+              {sinkholeActive ? (
+                <div className="pointer-events-none relative mt-1 flex h-6 items-start justify-center overflow-visible">
+                  <div className="animate-liquid-pool h-[3px] rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 shadow-[0_0_12px_rgba(244,63,94,0.75)]" />
                   <div className="absolute top-3.5 left-1/2 -translate-x-1/2">
                     {BURST_PARTICLES.map((p, i) => (
                       <span
                         key={i}
                         style={{ '--tx': p.tx, '--ty': p.ty } as CSSProperties}
-                        className="animate-droplet-burst absolute h-2 w-2 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] opacity-0"
+                        className="animate-droplet-burst absolute h-2 w-2 rounded-full bg-rose-500 opacity-0 shadow-[0_0_10px_#f43f5e]"
                       />
                     ))}
                   </div>
-                )}
-              </div>
+                </div>
+              ) : password.length > 0 ? (
+                <div className="mt-2 space-y-1">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className={`h-full rounded-full transition-all duration-300 ${strength.color} ${strength.width}`} />
+                  </div>
+                  <div className="text-[11px] font-medium text-slate-300">
+                    {isRTL ? `قوة كلمة المرور: ${strength.labelAr}` : `Password strength: ${strength.labelEn}`}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             {mode === 'register' && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label htmlFor="auth-language" className="mb-1.5 block text-xs font-semibold text-slate-200">
                   {isRTL ? 'اللغة التي تريد تعلمها أولاً' : 'Language to learn first'}
                 </label>
                 <div className="relative">
                   <Globe size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <select
+                    id="auth-language"
                     value={learnLanguage}
                     onChange={(e) => setLearnLanguage(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#15112a] py-3 pe-4 ps-10 text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-white/15 bg-[#15112a] py-3 pe-4 ps-10 text-sm text-white focus:border-violet-500 focus:outline-none"
                   >
                     {UI_LANGUAGES.map((l) => (
                       <option key={l.code} value={l.code} className="bg-[#15112a]">
-                        {l.flag} {l.name} ({l.nativeName})
+                        {l.name} ({l.nativeName})
                       </option>
                     ))}
                   </select>
@@ -275,7 +324,9 @@ export default function Auth() {
             </Button>
           </form>
         </div>
-      </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }

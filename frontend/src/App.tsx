@@ -2,12 +2,14 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/context/AuthContext';
 import { I18nProvider } from '@/context/I18nContext';
+import { PlanProvider } from '@/context/PlanContext';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import Landing from '@/pages/Landing';
 
-// Lazy-load every non-landing route so initial JS only ships what the first screen needs
 const Auth = lazy(() => import('@/pages/Auth'));
+const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const Onboarding = lazy(() => import('@/pages/Onboarding'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const Roadmap = lazy(() => import('@/pages/Roadmap'));
@@ -21,15 +23,21 @@ const MovieClips = lazy(() => import('@/pages/MovieClips'));
 const PlacementTest = lazy(() => import('@/pages/PlacementTest'));
 const AITutor = lazy(() => import('@/pages/AITutor'));
 const Pricing = lazy(() => import('@/pages/Pricing'));
+const Settings = lazy(() => import('@/pages/Settings'));
+const NotFound = lazy(() => import('@/pages/NotFound'));
+const PrivacyPolicy = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.PrivacyPolicy })));
+const TermsOfService = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.TermsOfService })));
+const RefundPolicy = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.RefundPolicy })));
+const ContactPage = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.ContactPage })));
 
 function RouteSkeleton() {
   return (
     <div className="mx-auto max-w-7xl space-y-4 p-6 animate-pulse">
-      <div className="h-8 w-56 rounded bg-black/10" />
+      <div className="h-8 w-56 rounded bg-white/10" />
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="h-36 rounded bg-black/10" />
-        <div className="h-36 rounded bg-black/10" />
-        <div className="h-36 rounded bg-black/10" />
+        <div className="h-36 rounded bg-white/10" />
+        <div className="h-36 rounded bg-white/10" />
+        <div className="h-36 rounded bg-white/10" />
       </div>
     </div>
   );
@@ -39,13 +47,21 @@ export default function App() {
   return (
     <I18nProvider>
       <AuthProvider>
+        <PlanProvider>
         <Suspense fallback={<RouteSkeleton />}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/login" element={<Navigate to="/auth" replace />} />
+            <Route path="/signup" element={<Navigate to="/auth" replace />} />
             <Route path="/register" element={<Navigate to="/auth" replace />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
+            <Route path="/refund" element={<RefundPolicy />} />
+            <Route path="/contact" element={<ContactPage />} />
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
@@ -61,12 +77,14 @@ export default function App() {
                 <Route path="/app/clips" element={<MovieClips />} />
                 <Route path="/app/ai-tutor" element={<AITutor />} />
                 <Route path="/app/test" element={<PlacementTest />} />
+                <Route path="/app/settings" element={<Settings />} />
               </Route>
             </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </PlanProvider>
       </AuthProvider>
     </I18nProvider>
   );
