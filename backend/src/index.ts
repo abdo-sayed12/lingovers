@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { hasSupabase, hasSupabaseAdmin } from './lib/supabase.js';
 import { getAIProvidersStatus } from './lib/aiFailover.js';
 import aiRoutes from './routes/ai.js';
+import geoRoutes from './routes/geo.js';
 import stripeRoutes, { handleStripeWebhook } from './routes/stripe.js';
 
 const app = express();
@@ -83,6 +84,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/ai', aiLimiter, aiRoutes);
+app.use('/api/geo', geoRoutes);
 app.use('/api/stripe', billingLimiter, stripeRoutes);
 
 app.use('/api', (_req, res) => {

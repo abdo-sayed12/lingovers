@@ -213,6 +213,45 @@ export async function startCheckout(
   });
 }
 
+export interface GeoPricing {
+  country: string;
+  countryName: string;
+  currency: 'EGP' | 'EUR' | 'USD';
+  symbol: string;
+  isEgypt: boolean;
+  prices: {
+    spark: { monthly: number; yearly: number };
+    flow: { monthly: number; yearly: number };
+    fluent: { monthly: number; yearly: number };
+    guardian: { once: number };
+  };
+  egyptPaymentInfo?: {
+    instapay: string;
+    vodafoneCash: string;
+    fawry: string;
+    bankAccount: string;
+    whatsapp: string;
+  };
+}
+
+export async function getGeoPricing(): Promise<GeoPricing> {
+  return request<GeoPricing>('/api/geo/pricing');
+}
+
+export async function submitEgyptPayment(params: {
+  plan: string;
+  cycle: string;
+  method: string;
+  reference: string;
+  amountEgp: number;
+}): Promise<{ ok: boolean; status: string; message: string }> {
+  return request('/api/geo/egypt-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+}
+
 export async function getHealth(): Promise<{ ok: boolean; database: string; services: Record<string, boolean> }> {
   return request('/api/health');
 }

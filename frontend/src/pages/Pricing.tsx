@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Loader2, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Building2, Check, CheckCircle2, Globe, Loader2, Smartphone, Sparkles, Wallet, X } from 'lucide-react';
 import { BRAND_NAME, LANGUAGES_COUNT } from '@/config/constants';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
-import { startCheckout } from '@/lib/api';
+import { getGeoPricing, startCheckout, submitEgyptPayment, type GeoPricing } from '@/lib/api';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -14,8 +14,6 @@ import { LanguagePopover } from '@/components/ui/LanguagePopover';
 interface TierItem {
   id: 'spark' | 'flow' | 'fluent' | 'guardian';
   name: string;
-  priceMonthly: string;
-  priceYearly: string;
   isLifetime?: boolean;
   highlight?: boolean;
   badgeEn?: string;
@@ -28,12 +26,24 @@ interface TierItem {
   missingAr?: string[];
 }
 
+const DEFAULT_GEO: GeoPricing = {
+  country: 'US',
+  countryName: 'Global',
+  currency: 'USD',
+  symbol: '$',
+  isEgypt: false,
+  prices: {
+    spark: { monthly: 0, yearly: 0 },
+    flow: { monthly: 4.99, yearly: 2.99 },
+    fluent: { monthly: 9.99, yearly: 6.99 },
+    guardian: { once: 99 },
+  },
+};
+
 const TIERS: TierItem[] = [
   {
     id: 'spark',
     name: 'Spark',
-    priceMonthly: '$0',
-    priceYearly: '$0',
     ctaEn: 'Start Free',
     ctaAr: 'ابدأ مجاناً',
     featuresEn: ['A0–A1 CEFR-aligned lessons', '2 languages included', '5 min audio practice / day', 'Basic placement & quizzes'],
@@ -44,8 +54,6 @@ const TIERS: TierItem[] = [
   {
     id: 'flow',
     name: 'Flow',
-    priceMonthly: '$4.99',
-    priceYearly: '$2.99',
     ctaEn: 'Choose Flow',
     ctaAr: 'اختر باقة Flow',
     featuresEn: [`A0–B1 across all ${LANGUAGES_COUNT} languages`, '20 AI Writing & Speaking checks / mo', 'Unlimited Reading & Podcasts', 'Spaced repetition vocabulary deck'],
@@ -56,8 +64,6 @@ const TIERS: TierItem[] = [
   {
     id: 'fluent',
     name: 'Fluent',
-    priceMonthly: '$9.99',
-    priceYearly: '$6.99',
     highlight: true,
     badgeEn: 'MOST POPULAR',
     badgeAr: 'الأكثر اختياراً',
@@ -69,8 +75,6 @@ const TIERS: TierItem[] = [
   {
     id: 'guardian',
     name: 'Guardian',
-    priceMonthly: '$99',
-    priceYearly: '$99',
     isLifetime: true,
     ctaEn: 'Buy Lifetime',
     ctaAr: 'شراء مدى الحياة',
@@ -79,19 +83,54 @@ const TIERS: TierItem[] = [
   },
 ];
 
+function formatPrice(amount: number, geo: GeoPricing): string {
+  if (geo.currency === 'EGP') {
+    return `${amount.toLocaleString('en-US')} ${geo.symbol}`;
+  }
+  return `${geo.symbol}${amount}`;
+}
+
 export default function Pricing() {
   const { user, profile } = useAuth();
   const { isRTL } = useI18n();
   const navigate = useNavigate();
+
+  const [geo, setGeo] = useState<GeoPricing>(DEFAULT_GEO);
   const [cycle, setCycle] = useState<'yearly' | 'monthly'>('yearly');
   const [loading, setLoading] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ type: 'info' | 'error'; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ type: 'info' | 'error' | 'success'; text: string } | null>(null);
+
+  // Egypt 0%-commission local payment modal state
+  const [egyptModalTier, setEgyptModalTier] = useState<TierItem | null>(null);
+  const [egyptMethod, setEgyptMethod] = useState<'instapay' | 'fawry' | 'vodafone' | 'bank'>('instapay');
+  const [transferRef, setTransferRef] = useState('');
+  const [submittingEgypt, setSubmittingEgypt] = useState(false);
 
   usePageMeta({
     title: isRTL ? `الباقات والأسعار | ${BRAND_NAME}` : `Pricing Plans | ${BRAND_NAME}`,
-    description: `Simple, transparent pricing for ${BRAND_NAME}. Start free on Spark or upgrade for all ${LANGUAGES_COUNT} languages and AI coaching.`,
+    description: `Simple, transparent pricing for ${BRAND_NAME}. Auto-localized by IP (EGP, EUR, USD) across all ${LANGUAGES_COUNT} languages.`,
     path: '/pricing',
   });
+
+  useEffect(() => {
+    let active = true;
+    getGeoPricing()
+      .then((data) => {
+        if (active && data?.currency) setGeo(data);
+      })
+      .catch(() => {
+        // Keep default USD gracefully if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const getTierAmount = (tier: TierItem): number => {
+    if (tier.id === 'guardian') return geo.prices.guardian.once;
+    if (tier.id === 'spark') return 0;
+    return cycle === 'yearly' ? geo.prices[tier.id].yearly : geo.prices[tier.id].monthly;
+  };
 
   const handleCheckout = async (tier: TierItem) => {
     if (tier.id === 'spark') {
@@ -103,6 +142,14 @@ export default function Pricing() {
       return;
     }
 
+    // Egypt visitors: open 0%-commission InstaPay / Fawry / Vodafone Cash / Bank modal
+    if (geo.isEgypt) {
+      setEgyptModalTier(tier);
+      setTransferRef('');
+      setNotice(null);
+      return;
+    }
+
     setLoading(tier.id);
     setNotice(null);
     try {
@@ -111,8 +158,8 @@ export default function Pricing() {
         setNotice({
           type: 'info',
           text: isRTL
-            ? `وضع التجربة (Demo Mode): أضف مفاتيح Stripe و Price IDs في backend/.env لتفعيل الدفع الحقيقي لباقة ${tier.name}.`
-            : `Demo Mode: Add STRIPE_SECRET_KEY & Price IDs in backend/.env to launch real Stripe Checkout for ${tier.name}.`,
+            ? `وضع التجربة (Demo Mode): أضف مفاتيح Stripe أو Lemon Squeezy للدفع الدولي بعملة ${geo.currency}.`
+            : `Demo Mode: Configure international checkout keys in backend/.env to launch live ${geo.currency} checkout for ${tier.name}.`,
         });
       } else {
         window.location.href = result.url;
@@ -127,6 +174,48 @@ export default function Pricing() {
     }
   };
 
+  const handleEgyptPaymentSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!egyptModalTier) return;
+    const perMonth = getTierAmount(egyptModalTier);
+    const totalDue = egyptModalTier.isLifetime ? perMonth : cycle === 'yearly' ? perMonth * 12 : perMonth;
+
+    setSubmittingEgypt(true);
+    try {
+      await submitEgyptPayment({
+        plan: egyptModalTier.id,
+        cycle: egyptModalTier.isLifetime ? 'lifetime' : cycle,
+        method: egyptMethod,
+        reference: transferRef.trim(),
+        amountEgp: totalDue,
+      });
+      setEgyptModalTier(null);
+      setNotice({
+        type: 'success',
+        text: isRTL
+          ? `تم استلام طلب التحويل بنجاح (مرجع: ${transferRef.trim()})! سيتم تفعيل باقة ${egyptModalTier.name} على حسابك فور مراجعة التحويل.`
+          : `Transfer reference (${transferRef.trim()}) received! Your ${egyptModalTier.name} plan will be activated once verified.`,
+      });
+    } catch (err: any) {
+      setNotice({
+        type: 'error',
+        text: err?.message || (isRTL ? 'يرجى إدخال رقم العملية أو رقم الموبايل بشكل صحيح.' : 'Please enter a valid transfer reference.'),
+      });
+    } finally {
+      setSubmittingEgypt(false);
+    }
+  };
+
+  const egyptInfo = geo.egyptPaymentInfo;
+  const activeEgyptTarget =
+    egyptMethod === 'instapay'
+      ? egyptInfo?.instapay || 'your-handle@instapay'
+      : egyptMethod === 'fawry'
+      ? egyptInfo?.fawry || 'Fawry Account / Wallet'
+      : egyptMethod === 'vodafone'
+      ? egyptInfo?.vodafoneCash || '010XXXXXXXX'
+      : egyptInfo?.bankAccount || 'EGXX XXXX XXXX XXXX';
+
   return (
     <div className="flex min-h-screen flex-col bg-[#090714] text-slate-100">
       <header className="border-b border-white/10 bg-[#0b0818]/90 px-5 py-4 backdrop-blur-xl lg:px-8">
@@ -137,9 +226,13 @@ export default function Pricing() {
           >
             <ArrowLeft size={16} /> {user ? (isRTL ? 'العودة للوحة التحكم' : 'Back to Dashboard') : (isRTL ? 'العودة للرئيسية' : 'Back to Home')}
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-200">
+              <Globe size={12} />
+              <span dir="ltr">{geo.country} · {geo.currency}</span>
+            </span>
             {profile && (
-              <span className="rounded-full border border-violet-400/30 bg-violet-500/15 px-3 py-1 text-xs font-bold capitalize text-violet-200">
+              <span className="hidden rounded-full border border-violet-400/30 bg-violet-500/15 px-3 py-1 text-xs font-bold capitalize text-violet-200 sm:inline-block">
                 {isRTL ? `باقتك الحالية: ${profile.plan}` : `Current Plan: ${profile.plan}`}
               </span>
             )}
@@ -153,9 +246,14 @@ export default function Pricing() {
           <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3.5 py-1 text-xs font-bold text-amber-200">
             <Sparkles size={12} />
             {isRTL ? (
-              <span>اشتراك واحد · <span dir="ltr" className="inline-block">{LANGUAGES_COUNT}</span> لغة عالمية</span>
+              <span>
+                اشتراك واحد · <span dir="ltr" className="inline-block">{LANGUAGES_COUNT}</span> لغة
+                {geo.isEgypt ? ' · أسعار مخصصة لمصر بالجنيه المصري (إنستاباي / فوري / تحويل بنكي)' : ''}
+              </span>
             ) : (
-              <span>ONE SUBSCRIPTION · {LANGUAGES_COUNT} LANGUAGES</span>
+              <span>
+                ONE SUBSCRIPTION · {LANGUAGES_COUNT} LANGUAGES · AUTO-PRICED IN {geo.currency}
+              </span>
             )}
           </div>
           <h1 className="mb-3 text-4xl font-extrabold text-white lg:text-5xl">
@@ -163,8 +261,8 @@ export default function Pricing() {
           </h1>
           <p className="text-base text-slate-300 lg:text-lg">
             {isRTL
-              ? 'ابدأ مجاناً على باقة Spark، ورقّي في أي وقت لفتح كل اللغات والذكاء الاصطناعي.'
-              : 'Start free on Spark. Upgrade anytime when you are ready for all languages and AI coaching.'}
+              ? 'الأسعار تتحدث تلقائياً حسب موقعك الجغرافي (IP). ابدأ مجاناً على Spark ورقّي في أي وقت.'
+              : 'Prices automatically adapt to your region by IP. Start free on Spark and upgrade anytime.'}
           </p>
 
           {/* Billing Cycle Toggle */}
@@ -196,6 +294,8 @@ export default function Pricing() {
             className={`mx-auto max-w-2xl rounded-2xl border px-4 py-3 text-center text-sm font-medium ${
               notice.type === 'error'
                 ? 'border-rose-500/40 bg-rose-500/15 text-rose-200'
+                : notice.type === 'success'
+                ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
                 : 'border-amber-400/40 bg-amber-500/15 text-amber-100'
             }`}
           >
@@ -206,7 +306,8 @@ export default function Pricing() {
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {TIERS.map((tier) => {
             const isCurrent = profile?.plan === tier.id;
-            const displayPrice = cycle === 'yearly' ? tier.priceYearly : tier.priceMonthly;
+            const amount = getTierAmount(tier);
+            const displayPrice = formatPrice(amount, geo);
             const periodLabel = tier.isLifetime
               ? isRTL ? 'دفعة واحدة · مدى الحياة' : 'one-time · lifetime'
               : tier.id === 'spark'
@@ -234,7 +335,7 @@ export default function Pricing() {
                 <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-violet-300">{tier.name}</h2>
 
                 <div className="mb-1 flex items-baseline gap-1.5" dir="ltr">
-                  <span className="text-4xl font-extrabold text-white">{displayPrice}</span>
+                  <span className="text-3xl font-extrabold text-white xl:text-4xl">{displayPrice}</span>
                   <span className="text-sm text-slate-300">
                     /{tier.isLifetime ? (isRTL ? 'مرة واحدة' : 'once') : (isRTL ? 'شهر' : 'mo')}
                   </span>
@@ -278,6 +379,95 @@ export default function Pricing() {
           })}
         </div>
       </main>
+
+      {/* Egypt Local Payment Modal (InstaPay / Fawry / Vodafone Cash / Bank — 0% Commission) */}
+      {egyptModalTier && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="glass-panel relative w-full max-w-lg rounded-3xl border border-violet-400/30 bg-[#120e24] p-6 text-slate-100 shadow-2xl">
+            <button
+              type="button"
+              aria-label={isRTL ? 'إغلاق' : 'Close'}
+              onClick={() => setEgyptModalTier(null)}
+              className="absolute end-4 top-4 rounded-xl p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            >
+              <X size={18} />
+            </button>
+
+            <h2 className="text-xl font-extrabold text-white">
+              {isRTL ? `الدفع داخل مصر — باقة ${egyptModalTier.name}` : `Pay in Egypt — ${egyptModalTier.name}`}
+            </h2>
+            <p className="mt-1 text-xs text-slate-300">
+              {isRTL
+                ? 'دفع مباشر بالجنيه المصري بدون أي عمولات إضافية (إنستاباي / فوري / فودافون كاش / تحويل بنكي).'
+                : 'Direct EGP transfer with 0% extra fees (InstaPay, Fawry, Vodafone Cash, or Bank Transfer).'}
+            </p>
+
+            <div className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-3.5 text-center">
+              <div className="text-xs text-emerald-200">{isRTL ? 'المبلغ المطلوب تحويله' : 'Amount Due'}</div>
+              <div className="mt-1 text-2xl font-black text-white" dir="ltr">
+                {(egyptModalTier.isLifetime
+                  ? getTierAmount(egyptModalTier)
+                  : cycle === 'yearly'
+                  ? getTierAmount(egyptModalTier) * 12
+                  : getTierAmount(egyptModalTier)
+                ).toLocaleString('en-US')}{' '}
+                EGP
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {(
+                [
+                  ['instapay', 'InstaPay', Smartphone],
+                  ['fawry', isRTL ? 'فوري' : 'Fawry', Wallet],
+                  ['vodafone', isRTL ? 'فودافون كاش' : 'Vodafone', Smartphone],
+                  ['bank', isRTL ? 'تحويل بنكي' : 'Bank', Building2],
+                ] as const
+              ).map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setEgyptMethod(id)}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-bold transition-all ${
+                    egyptMethod === id
+                      ? 'border-violet-400 bg-violet-600/30 text-white'
+                      : 'border-white/10 bg-white/[0.05] text-slate-300 hover:bg-white/10'
+                  }`}
+                >
+                  <Icon size={13} /> {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-sm">
+              <div className="text-xs text-slate-400">{isRTL ? 'حوّل على الحساب / الرقم التالي:' : 'Transfer to:'}</div>
+              <div className="mt-1 font-mono text-base font-bold text-amber-300" dir="ltr">
+                {activeEgyptTarget}
+              </div>
+            </div>
+
+            <form onSubmit={handleEgyptPaymentSubmit} className="mt-4 space-y-3">
+              <div>
+                <label htmlFor="egypt-ref" className="mb-1 block text-xs font-semibold text-slate-200">
+                  {isRTL ? 'رقم العملية أو رقم الموبايل اللي حوّلت منه' : 'Transfer Reference / Sender Phone'}
+                </label>
+                <input
+                  id="egypt-ref"
+                  required
+                  value={transferRef}
+                  onChange={(e) => setTransferRef(e.target.value)}
+                  placeholder={isRTL ? 'مثال: 01012345678 أو رقم مرجع التحويل' : 'e.g. 01012345678 or Ref #12345'}
+                  className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                />
+              </div>
+              <Button type="submit" disabled={submittingEgypt} className="w-full py-3">
+                <CheckCircle2 size={15} />
+                {submittingEgypt ? '...' : isRTL ? 'تأكيد إرسال التحويل وتفعيل الباقة' : 'Submit Transfer & Activate Plan'}
+              </Button>
+            </form>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>
