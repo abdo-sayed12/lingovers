@@ -1,6 +1,9 @@
 {
   "framework": "vite",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/((?!robots\\.txt|sitemap\\.xml|favicon\\.svg|assets/|covers/|.*\\.(?:webp|jpg|jpeg|png|svg|ico|css|js|txt|xml|json)).*)",
+      "destination": "/index.html"
+    }
   ]
 }

@@ -30,7 +30,7 @@ export default function AITutor() {
     {
       role: 'assistant',
       content:
-        'Hello! I am your Lingovers AI Language Tutor. Ask me anything about grammar, practice a real conversation, or paste a sentence for instant coaching!',
+        'Hello! I am your LingoVerse AI Language Tutor. Ask me anything about grammar, practice a real conversation, or paste a sentence for instant coaching!',
     },
   ]);
   const [input, setInput] = useState('');
@@ -136,7 +136,7 @@ export default function AITutor() {
             {isRTL ? 'مساعد الذكاء الاصطناعي الشخصي' : 'AI LANGUAGE MODEL HUB'}
           </div>
           <h1 className="text-2xl font-extrabold text-white">
-            {isRTL ? 'المعلّم الذكي (AI Tutor)' : 'Lingovers AI Tutor'}
+            {isRTL ? 'المعلّم الذكي (AI Tutor)' : 'LingoVerse AI Tutor'}
           </h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <CEFRBadge level={profile?.activeLanguage.level || 'A1'} />

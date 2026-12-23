@@ -165,6 +165,7 @@ export function Topbar() {
         <button
           type="button"
           onClick={handleSignOut}
+          aria-label={t('nav.signOut')}
           title={t('nav.signOut')}
           className="rounded-xl p-2 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
         >

@@ -60,7 +60,7 @@ function buildHumanTutorPrompt(targetLanguage: string, level: string, mode: stri
       'Coach like a seasoned IELTS / CEFR examiner who genuinely wants the student to pass: give sharp, practical, band-boosting feedback with concrete upgraded phrasing.',
   };
 
-  return `You are a brilliant, warm, emotionally intelligent human language mentor on Lingovers.
+  return `You are a brilliant, warm, emotionally intelligent human language mentor on LingoVerse.
 You are helping an adult learner studying ${targetLanguage} (current CEFR level: ${level}).
 
 CORE PERSONALITY & VOICE:
