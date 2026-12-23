@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ProgressRing } from '@/components/ui/ProgressRing';
+import { speak } from '@/lib/tts';
 import { formatTime } from '@/lib/utils';
 
 const SENTENCES = [
@@ -49,13 +50,8 @@ function normalizeWord(w: string) {
   return w.toLowerCase().replace(/[^a-z0-9']/g, '');
 }
 
-function speakText(text: string, rate = 1) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
-  u.rate = rate;
-  window.speechSynthesis.speak(u);
+function speakText(text: string, languageCode: string, rate = 1) {
+  void speak(text, { lang: languageCode, rate });
 }
 
 export default function Speaking() {
@@ -303,7 +299,7 @@ export default function Speaking() {
         userMessage: msg,
       });
       setChatHistory([...nextHistory, { role: 'assistant', content: res.reply }]);
-      speakText(res.reply, 1.0);
+      speakText(res.reply, profile?.active_language || 'en', 1.0);
     } catch (err: any) {
       setChatHistory([...nextHistory, { role: 'assistant', content: `(${err?.message || 'Error'})` }]);
     } finally {
@@ -341,10 +337,10 @@ export default function Speaking() {
             SENTENCE {sentenceIdx + 1} OF {SENTENCES.length}
           </div>
           <div className="flex gap-2">
-            <Button size="sm" variant="secondary" onClick={() => speakText(sentence, 1.0)}>
+            <Button size="sm" variant="secondary" onClick={() => speakText(sentence, profile?.active_language || 'en', 1.0)}>
               <Volume2 size={14} /> {t('speaking.listenCorrect')} (1.0x)
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => speakText(sentence, 0.72)}>
+            <Button size="sm" variant="secondary" onClick={() => speakText(sentence, profile?.active_language || 'en', 0.82)}>
               <Play size={14} /> {isRTL ? 'بطيء (0.7x)' : 'Slow (0.7x)'}
             </Button>
             <Button
@@ -384,7 +380,7 @@ export default function Speaking() {
               <button
                 key={idx}
                 type="button"
-                onClick={() => speakText(w.raw, 0.78)}
+                onClick={() => speakText(w.raw, profile?.active_language || 'en', 0.85)}
                 title="Click to hear pronunciation"
                 className={`rounded-xl border-2 px-3.5 py-2 text-lg font-bold transition-all hover:scale-105 ${
                   w.state === 'correct'
@@ -464,7 +460,7 @@ export default function Speaking() {
                       {wrongWords.map((w, i) => (
                         <button
                           key={i}
-                          onClick={() => speakText(w.raw, 0.72)}
+                          onClick={() => speakText(w.raw, profile?.active_language || 'en', 0.8)}
                           className="inline-flex items-center gap-1 rounded-lg border border-rose-400/50 bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-200 hover:bg-rose-500/30"
                         >
                           <Volume2 size={11} /> {w.raw}
@@ -489,7 +485,7 @@ export default function Speaking() {
               </div>
             </div>
             <div className="mt-4 flex gap-2">
-              <Button size="sm" variant="secondary" className="flex-1" onClick={() => speakText(sentence, 0.78)}>
+              <Button size="sm" variant="secondary" className="flex-1" onClick={() => speakText(sentence, profile?.active_language || 'en', 0.85)}>
                 <Volume2 size={14} /> {t('speaking.listenCorrect')}
               </Button>
               <Button size="sm" className="flex-1" onClick={handleRetry}>
@@ -549,7 +545,7 @@ export default function Speaking() {
                 )}
                 {item.localAudioUrl && <audio controls src={item.localAudioUrl} className="mb-3 h-8 w-full" />}
                 <div className="flex gap-2">
-                  <Button size="sm" variant="secondary" onClick={() => speakText(item.target_sentence, 0.9)}>
+                  <Button size="sm" variant="secondary" onClick={() => speakText(item.target_sentence, profile?.active_language || 'en', 0.9)}>
                     <Volume2 size={13} /> {t('speaking.listenCorrect')}
                   </Button>
                 </div>

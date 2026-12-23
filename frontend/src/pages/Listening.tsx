@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Plus, Sparkles, Volume2, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
+import { speak, stopSpeech } from '@/lib/tts';
 import { supabase } from '@/lib/supabase';
 import { bumpSkill, recalculateLanguageProgress, recordActivity } from '@/lib/learning';
 import { Button } from '@/components/ui/Button';
@@ -31,35 +32,6 @@ function getSpeakerGender(speaker: string): 'male' | 'female' {
   return FEMALE_NAMES.has(first) ? 'female' : 'male';
 }
 
-function pickVoiceForSpeaker(
-  voices: SpeechSynthesisVoice[],
-  gender: 'male' | 'female',
-  episodeIdx: number,
-): { voice: SpeechSynthesisVoice | null; pitch: number; rateOffset: number } {
-  const enVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
-  const pool = enVoices.length ? enVoices : voices;
-
-  const maleRegex = /(male|david|mark|george|daniel|ryan|guy|alex|james|christopher|andrew|richard|thomas)/i;
-  const femaleRegex = /(female|zira|hazel|susan|samantha|victoria|sonia|aria|jenny|libby|emma|karen|moira)/i;
-
-  const maleVoices = pool.filter((v) => maleRegex.test(v.name));
-  const femaleVoices = pool.filter((v) => femaleRegex.test(v.name) && !maleRegex.test(v.name));
-
-  if (gender === 'male') {
-    const candidates = maleVoices.length ? maleVoices : pool;
-    const voice = candidates.length ? candidates[episodeIdx % candidates.length] : null;
-    // Distinct warm male pitch + slight variation per episode so episodes sound fresh
-    const pitch = maleVoices.length ? 0.94 - (episodeIdx % 3) * 0.04 : 0.78 - (episodeIdx % 2) * 0.05;
-    return { voice, pitch, rateOffset: -0.03 };
-  }
-
-  const candidates = femaleVoices.length ? femaleVoices : pool;
-  const voice = candidates.length ? candidates[(episodeIdx + 1) % candidates.length] : null;
-  // Distinct natural female pitch + slight variation per episode
-  const pitch = femaleVoices.length ? 1.06 + (episodeIdx % 3) * 0.04 : 1.24 + (episodeIdx % 2) * 0.05;
-  return { voice, pitch, rateOffset: 0.02 };
-}
-
 export default function Listening() {
   const { profile, refreshProfile } = useAuth();
   const { isRTL } = useI18n();
@@ -69,7 +41,6 @@ export default function Listening() {
   const [playing, setPlaying] = useState(false);
   const [currentLineIdx, setCurrentLineIdx] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [transcriptOn, setTranscriptOn] = useState(true);
   const [blurTranslation, setBlurTranslation] = useState(false);
   const [popup, setPopup] = useState<(WordDef & { word: string }) | null>(null);
@@ -78,20 +49,6 @@ export default function Listening() {
   const [showFeedback, setShowFeedback] = useState(false);
 
   const pauseTimerRef = useRef<number | null>(null);
-
-  // Load browser voices reliably (handles async Chrome voice list)
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const loadVoices = () => {
-      const list = window.speechSynthesis.getVoices();
-      if (list.length) setVoices(list);
-    };
-    loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    return () => {
-      window.speechSynthesis.onvoiceschanged = null;
-    };
-  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -125,38 +82,34 @@ export default function Listening() {
   const transcript = episode?.transcript || [];
   const wordsMap = episode?.words || {};
 
-  // Speak each line with its speaker's gender-matched voice & natural human pause between turns
+  // Play each turn with the neural voice of the episode's own language.
+  // Male and female speakers get different voices, with a natural pause
+  // between turns.
   useEffect(() => {
     if (pauseTimerRef.current) {
       window.clearTimeout(pauseTimerRef.current);
       pauseTimerRef.current = null;
     }
 
-    if (!playing || !transcript.length) {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (!playing || !transcript.length || !episode) {
+      stopSpeech();
       return;
     }
 
     const line = transcript[currentLineIdx];
-    if (!line || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (!line) {
       setPlaying(false);
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const gender = getSpeakerGender(line.speaker);
-    const { voice, pitch, rateOffset } = pickVoiceForSpeaker(voices, gender, episodeIdx);
-
-    const utter = new SpeechSynthesisUtterance(line.text);
-    utter.lang = 'en-US';
-    if (voice) utter.voice = voice;
-    // Expressive inflection on exclamations/questions
-    const expressiveBoost = line.text.includes('!') ? 0.05 : line.text.includes('?') ? 0.03 : 0;
-    utter.pitch = Math.max(0.6, Math.min(1.6, pitch + expressiveBoost));
-    utter.rate = Math.max(0.65, Math.min(1.8, speed + rateOffset));
-
-    utter.onend = () => {
-      // Natural human conversational breath/pause (380ms) before the next speaker replies
+    let cancelled = false;
+    void speak(line.text, {
+      lang: episode.language_code,
+      role: getSpeakerGender(line.speaker),
+      rate: speed,
+      lesson: true,
+    }).then(() => {
+      if (cancelled) return;
       pauseTimerRef.current = window.setTimeout(() => {
         setCurrentLineIdx((prev) => {
           if (prev + 1 < transcript.length) return prev + 1;
@@ -164,22 +117,21 @@ export default function Listening() {
           return 0;
         });
       }, 380);
-    };
+    });
 
-    window.speechSynthesis.speak(utter);
-  }, [playing, currentLineIdx, speed, episodeIdx, voices]);
+    return () => {
+      cancelled = true;
+      stopSpeech();
+    };
+  }, [playing, currentLineIdx, speed, episodeIdx, episode]);
 
   const progress = transcript.length ? Math.round(((currentLineIdx + (playing ? 0.5 : 0)) / transcript.length) * 100) : 0;
   const activeLine = transcript[currentLineIdx];
   const activeGender = activeLine ? getSpeakerGender(activeLine.speaker) : 'male';
 
   const speakSingleWord = (word: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(word);
-    u.lang = 'en-US';
-    u.rate = 0.85;
-    window.speechSynthesis.speak(u);
+    if (!episode) return;
+    void speak(word, { lang: episode.language_code, rate: 0.9 });
   };
 
   const addWord = async (w: string, def: WordDef) => {
