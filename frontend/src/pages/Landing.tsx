@@ -7,12 +7,12 @@ import {
 import { BRAND_NAME, BRAND_TAGLINE_AR, BRAND_TAGLINE_EN } from '@/config/constants';
 import { flagUrl, UI_LANGUAGES, useI18n } from '@/context/I18nContext';
 import { usePageMeta } from '@/lib/usePageMeta';
-import { Animated3DText } from '@/components/ui/Animated3DText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Footer } from '@/components/layout/Footer';
 import { LanguagePopover } from '@/components/ui/LanguagePopover';
 import { LingoVerseLogo3D } from '@/components/ui/LingoVerseLogo3D';
+import { MorphText } from '@/components/ui/MorphText';
 
 const CosmicEarth3D = lazy(() =>
   import('@/components/ui/CosmicEarth3D').then((m) => ({ default: m.CosmicEarth3D })),
@@ -285,13 +285,48 @@ export default function Landing() {
               {t('landing.badge')}
             </motion.div>
 
-            <h1 className="block">
-              <Animated3DText mouseX={mouse.x} mouseY={mouse.y} className="font-swash text-5xl leading-none sm:text-6xl lg:text-7xl">
-                <span className="text-white">Lingo</span>
-                <span className="bg-gradient-to-r from-violet-300 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">
-                  Verse
-                </span>
-              </Animated3DText>
+            <h1 className="relative flex items-center justify-center">
+              <span className="sr-only">LingoVerse</span>
+              {/* Subtle cosmic decorative glow + golden filigree accents */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-6 top-1/2 h-16 -translate-y-1/2 rounded-full bg-gradient-to-r from-violet-600/20 via-fuchsia-500/25 to-amber-400/20 blur-2xl"
+              />
+              <MorphText
+                interval={3200}
+                fontSize="clamp(2.75rem, 6.8vw, 4.75rem)"
+                fontFamily='"Space Grotesk", sans-serif'
+                textClassName="drop-shadow-[0_6px_22px_rgba(139,92,246,0.45)]"
+                words={[
+                  {
+                    text: 'LingoVerse',
+                    render: (
+                      <span className="inline-flex items-baseline">
+                        <span className="text-white">Lingo</span>
+                        <span className="bg-gradient-to-r from-violet-300 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">
+                          Verse
+                        </span>
+                      </span>
+                    ),
+                  },
+                  {
+                    text: 'SPEAK',
+                    render: (
+                      <span className="bg-gradient-to-r from-amber-200 via-white to-violet-300 bg-clip-text text-transparent">
+                        SPEAK
+                      </span>
+                    ),
+                  },
+                  {
+                    text: 'MASTER',
+                    render: (
+                      <span className="bg-gradient-to-r from-violet-300 via-fuchsia-300 to-amber-300 bg-clip-text text-transparent">
+                        MASTER
+                      </span>
+                    ),
+                  },
+                ]}
+              />
             </h1>
 
             <div className="mt-2 flex items-center justify-center gap-3">
