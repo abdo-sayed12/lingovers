@@ -53,21 +53,53 @@ export default function Dashboard() {
       const todayIso = new Date().toISOString().slice(0, 10);
       const langCode = profile!.active_language;
 
-      const [{ data: activityRows }, { data: progressRows }, { data: stories }, { data: vocabRows }] = await Promise.all([
+      const [activityResult, progressResult, { data: stories }, { data: vocabRows }] = await Promise.all([
+        // Language-aware queries; the fallback keeps the dashboard working on a
+        // database where migration 005 has not been applied yet.
         supabase
           .from('activity_log')
-          .select('action, xp, created_at')
+          .select('action, xp, created_at, language_code')
           .eq('user_id', profile!.id)
-          .gte('created_at', `${todayIso}T00:00:00Z`),
-        supabase.from('user_progress').select('content_type, content_id, status, time_spent_seconds').eq('user_id', profile!.id),
+          .gte('created_at', `${todayIso}T00:00:00Z`)
+          .then((res) =>
+            res.error
+              ? supabase
+                  .from('activity_log')
+                  .select('action, xp, created_at')
+                  .eq('user_id', profile!.id)
+                  .gte('created_at', `${todayIso}T00:00:00Z`)
+                  .then((fallback) => ({ rows: fallback.data || [], scoped: false }))
+              : { rows: res.data || [], scoped: true },
+          ),
+        supabase
+          .from('user_progress')
+          .select('content_type, content_id, status, time_spent_seconds, language_code')
+          .eq('user_id', profile!.id)
+          .then((res) =>
+            res.error
+              ? supabase
+                  .from('user_progress')
+                  .select('content_type, content_id, status, time_spent_seconds')
+                  .eq('user_id', profile!.id)
+                  .then((fallback) => ({ rows: fallback.data || [], scoped: false }))
+              : { rows: res.data || [], scoped: true },
+          ),
         supabase.from('stories').select('id, title, level, genre, audio_minutes').eq('language_code', langCode),
         supabase.from('vocabulary').select('*').eq('user_id', profile!.id).eq('language_code', langCode),
       ]);
 
       if (!mounted) return;
 
-      const xpToday = (activityRows || []).reduce((s: number, r: any) => s + (r.xp || 0), 0);
-      const actions = new Set((activityRows || []).map((r: any) => r.action));
+      // Only this language's practice counts on this language's dashboard.
+      const activityRows = activityResult.scoped
+        ? activityResult.rows.filter((r: any) => r.language_code === langCode)
+        : activityResult.rows;
+      const progressRows = progressResult.scoped
+        ? progressResult.rows.filter((r: any) => r.language_code === langCode)
+        : progressResult.rows;
+
+      const xpToday = activityRows.reduce((s: number, r: any) => s + (r.xp || 0), 0);
+      const actions = new Set(activityRows.map((r: any) => r.action));
       const completedStoryIds = new Set(
         (progressRows || []).filter((p: any) => p.content_type === 'story' && p.status === 'completed').map((p: any) => p.content_id),
       );
@@ -77,14 +109,13 @@ export default function Dashboard() {
       const listeningSeconds = (progressRows || [])
         .filter((p: any) => p.content_type === 'podcast')
         .reduce((s: number, p: any) => s + (p.time_spent_seconds || 0), 0);
-
       const nowIso = new Date().toISOString();
       const dueCards = (vocabRows || []).filter((v: any) => !v.next_review_at || v.next_review_at <= nowIso) as VocabCard[];
       const nextStory = (stories || []).find((s: any) => !completedStoryIds.has(s.id)) || (stories || [])[0] || null;
 
       setStats({
         xpToday,
-        activitiesToday: (activityRows || []).length,
+        activitiesToday: activityRows.length,
         storiesCompleted,
         listeningMinutes: Math.round(listeningSeconds / 60),
         vocabularyCount: (vocabRows || []).length,
@@ -131,7 +162,7 @@ export default function Dashboard() {
 
     setRevealed(false);
     if (cardIdx + 1 >= (stats?.dueCards.length || 0)) {
-      await recordActivity('vocab_review', 10, 'Reviewed flashcards');
+      await recordActivity('vocab_review', 10, 'Reviewed flashcards', profile?.active_language);
       await refreshProfile();
       setReviewOpen(false);
       setCardIdx(0);
@@ -183,7 +214,7 @@ export default function Dashboard() {
             <RefreshCw size={14} /> {t('dash.changeLevel')}
           </Button>
           <div className="flex items-center gap-1.5 rounded-xl border border-amber-400/25 bg-amber-500/15 px-3.5 py-2 text-sm font-bold text-amber-300">
-            <Flame size={14} className="fill-amber-400" /> {profile?.streak_days ?? 0} {t('dash.dayStreak')}
+            <Flame size={14} className="fill-amber-400" /> {activeLang?.streakDays ?? 0} {t('dash.dayStreak')}
           </div>
         </div>
       </div>
@@ -267,7 +298,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard icon={BookOpen} label={t('dash.storiesCompleted')} value={String(stats?.storiesCompleted ?? 0)} sub={activeLang?.name} />
         <StatCard icon={Headphones} label={t('dash.listeningTime')} value={`${stats?.listeningMinutes ?? 0}m`} sub={t('dash.synced')} />
-        <StatCard icon={Zap} label={t('dash.totalXp')} value={(profile?.totalXp ?? 0).toLocaleString()} sub={t('dash.allTime')} />
+        <StatCard icon={Zap} label={t('dash.totalXp')} value={(activeLang?.xpTotal ?? 0).toLocaleString()} sub={activeLang?.name || t('dash.allTime')} />
         <StatCard icon={GraduationCap} label={t('dash.savedWords')} value={String(stats?.vocabularyCount ?? 0)} sub={`${stats?.dueCards.length ?? 0} ${t('dash.dueReview')}`} />
       </div>
 

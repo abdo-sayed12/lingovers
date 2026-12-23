@@ -97,11 +97,11 @@ export function Topbar() {
       </div>
 
       <div className="ms-auto flex items-center gap-2">
-        <div className="hidden items-center gap-1.5 rounded-xl border border-amber-400/20 bg-amber-500/10 px-3 py-1.5 text-sm font-bold text-amber-300 md:flex">
-          <Flame size={14} className="fill-amber-400" /> {profile?.streak_days ?? 0}
+        <div className="hidden items-center gap-1.5 rounded-xl border border-amber-400/20 bg-amber-500/10 px-3 py-1.5 text-sm font-bold text-amber-300 md:flex" title={activeLang?.name}>
+          <Flame size={14} className="fill-amber-400" /> {activeLang?.streakDays ?? 0}
         </div>
-        <div className="hidden items-center gap-1.5 rounded-xl border border-violet-400/20 bg-violet-500/15 px-3 py-1.5 text-sm font-bold text-violet-200 md:flex">
-          <Zap size={14} className="fill-violet-400" /> {(profile?.totalXp ?? 0).toLocaleString()}
+        <div className="hidden items-center gap-1.5 rounded-xl border border-violet-400/20 bg-violet-500/15 px-3 py-1.5 text-sm font-bold text-violet-200 md:flex" title={activeLang?.name}>
+          <Zap size={14} className="fill-violet-400" /> {(activeLang?.xpTotal ?? 0).toLocaleString()}
         </div>
 
         {/* Learning Language Switcher */}

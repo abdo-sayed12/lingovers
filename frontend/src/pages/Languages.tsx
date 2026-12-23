@@ -18,6 +18,9 @@ interface LanguageRow {
   level: CEFRLevel;
   progress: number;
   minutesStudied: number;
+  xpTotal: number;
+  streakDays: number;
+  lessonsCompleted: number;
   enrolled: boolean;
   isCurrent: boolean;
   storyCount: number;
@@ -59,6 +62,9 @@ export default function Languages() {
           level: (ul?.level || 'A0') as CEFRLevel,
           progress: ul?.progress || 0,
           minutesStudied: ul?.minutes_studied || 0,
+          xpTotal: Number(ul?.xp_total) || 0,
+          streakDays: Number(ul?.streak_days) || 0,
+          lessonsCompleted: Number(ul?.lessons_completed) || 0,
           enrolled: Boolean(ul),
           isCurrent: profile!.active_language === l.code,
           storyCount: storyCounts.get(l.code) || 0,
@@ -125,6 +131,7 @@ export default function Languages() {
         <ProgressBar value={l.progress} />
         <div className="mt-3 space-y-0.5 text-xs text-slate-300">
           <div>{l.storyCount} {t('roadmap.stories')}</div>
+          <div>{l.xpTotal.toLocaleString()} XP · {l.streakDays} {isRTL ? 'يوم' : l.streakDays === 1 ? 'day' : 'days'}</div>
           <div>{Math.round(l.minutesStudied)} min</div>
         </div>
         <Button

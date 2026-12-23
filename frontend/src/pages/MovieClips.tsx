@@ -112,7 +112,7 @@ export default function MovieClips() {
       { onConflict: 'user_id,content_type,content_id' },
     );
     if (!completedIds.has(clip.id)) {
-      await recordActivity('clip_completed', 15, clip.title);
+      await recordActivity('clip_completed', 15, clip.title, clip.language_code);
       setCompletedIds((prev) => new Set(prev).add(clip.id));
       await refreshProfile();
     }

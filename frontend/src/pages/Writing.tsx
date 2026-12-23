@@ -83,7 +83,7 @@ export default function Writing() {
         suggestions: result.suggestions,
         engine: result.engine,
       });
-      await recordActivity('writing_analysis', 10, title);
+      await recordActivity('writing_analysis', 10, title, profile.active_language);
       await bumpSkill(profile.id, profile.active_language, profile.activeLanguage.level, 'writing', 4);
       await refreshProfile();
     } catch (err: any) {

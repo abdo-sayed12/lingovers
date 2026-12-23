@@ -11,6 +11,14 @@ export interface ActiveLanguageInfo {
   flag: string;
   level: CEFRLevel;
   progress: number;
+  /** All-time XP earned in this language only. */
+  xpTotal: number;
+  /** XP earned in this language today. */
+  xpToday: number;
+  /** Consecutive practice days in this language only. */
+  streakDays: number;
+  /** Completed stories, podcasts, units and lessons in this language only. */
+  lessonsCompleted: number;
 }
 
 export interface UserProfile {
@@ -59,34 +67,58 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!force && lastLoadedUidRef.current === user.id) return;
     lastLoadedUidRef.current = user.id;
 
-    const [{ data: prof }, { data: userLangs }, langs, { data: xpRows }] = await Promise.all([
+    const [{ data: prof }, { data: userLangs }, langs, activityResult] = await Promise.all([
       supabase
         .from('profiles')
         .select('id, email, name, native_language, active_language, daily_goal_xp, streak_days, plan, onboarding_completed, learning_goal, study_plan')
         .eq('id', user.id)
         .maybeSingle(),
-      supabase
-        .from('user_languages')
-        .select('language_code, level, progress')
-        .eq('user_id', user.id),
+      supabase.from('user_languages').select('*').eq('user_id', user.id),
       cachedQuery('public:languages', 15 * 60 * 1000, async () => {
         const { data } = await supabase.from('languages').select('code, name, flag').order('name');
         return data || [];
       }),
-      supabase.from('activity_log').select('xp').eq('user_id', user.id),
+      // Per-language XP needs activity_log.language_code (migration 005).
+      // Without it we still load the rows and fall back to the per-language
+      // counters stored on user_languages.
+      supabase
+        .from('activity_log')
+        .select('action, xp, created_at, language_code')
+        .eq('user_id', user.id)
+        .then((res) =>
+          res.error
+            ? supabase
+                .from('activity_log')
+                .select('action, xp, created_at')
+                .eq('user_id', user.id)
+                .then((fallback) => ({ rows: fallback.data || [], hasLanguage: false }))
+            : { rows: res.data || [], hasLanguage: true },
+        ),
     ]);
 
     const langMap = new Map((langs || []).map((l: any) => [l.code, l]));
     const activeCode = prof?.active_language || 'en';
+    const xpRows: any[] = activityResult.rows;
+    const todayIso = new Date().toISOString().slice(0, 10);
 
     const enrolledLanguages: ActiveLanguageInfo[] = (userLangs || []).map((ul: any) => {
       const meta = langMap.get(ul.language_code);
+      const rowsForLanguage = activityResult.hasLanguage
+        ? xpRows.filter((r: any) => r.language_code === ul.language_code)
+        : [];
+      const xpFromLog = rowsForLanguage.reduce((sum: number, r: any) => sum + (Number(r.xp) || 0), 0);
       return {
         code: ul.language_code,
         name: meta?.name || ul.language_code.toUpperCase(),
         flag: meta?.flag || '🌐',
         level: (ul.level || 'A0') as CEFRLevel,
         progress: ul.progress || 0,
+        xpTotal: activityResult.hasLanguage ? xpFromLog : Number(ul.xp_total) || 0,
+        xpToday: rowsForLanguage
+          .filter((r: any) => String(r.created_at || '').slice(0, 10) === todayIso)
+          .reduce((sum: number, r: any) => sum + (Number(r.xp) || 0), 0),
+        streakDays: Number(ul.streak_days) || 0,
+        lessonsCompleted: Number(ul.lessons_completed) || 0,
       };
     });
 
@@ -97,9 +129,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         flag: langMap.get(activeCode)?.flag || '🇬🇧',
         level: 'A0' as CEFRLevel,
         progress: 0,
+        xpTotal: 0,
+        xpToday: 0,
+        streakDays: 0,
+        lessonsCompleted: 0,
       };
 
-    const totalXp = (xpRows || []).reduce((sum: number, r: any) => sum + (Number(r.xp) || 0), 0);
+    const totalXp = xpRows.reduce((sum: number, r: any) => sum + (Number(r.xp) || 0), 0);
 
     setProfile({
       id: user.id,

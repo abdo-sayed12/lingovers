@@ -115,7 +115,7 @@ export default function AITutor() {
       );
 
       setUsedToday((u) => u + 1);
-      await recordActivity('ai_tutor_chat', 5, `AI Tutor (${mode})`);
+      await recordActivity('ai_tutor_chat', 5, `AI Tutor (${mode})`, profile.active_language);
       await refreshProfile();
     } catch (err: any) {
       if (err?.name !== 'AbortError') {

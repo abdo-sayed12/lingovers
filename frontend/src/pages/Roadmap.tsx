@@ -70,7 +70,23 @@ export default function Roadmap() {
           }),
           supabase.from('stories').select('id, level').eq('language_code', langCode),
           supabase.from('podcasts').select('id, level').eq('language_code', langCode),
-          supabase.from('user_progress').select('content_id, status').eq('user_id', profile!.id).eq('status', 'completed'),
+          // Units are shared across languages, so the completion that counts
+          // here is the one recorded for this language.
+          supabase
+            .from('user_progress')
+            .select('content_id, status, language_code')
+            .eq('user_id', profile!.id)
+            .eq('status', 'completed')
+            .then((res) =>
+              res.error
+                ? supabase
+                    .from('user_progress')
+                    .select('content_id, status')
+                    .eq('user_id', profile!.id)
+                    .eq('status', 'completed')
+                    .then((fallback) => ({ data: fallback.data || [] }))
+                : { data: (res.data || []).filter((p: any) => !p.language_code || p.language_code === langCode) },
+            ),
         ]);
 
       if (!mounted) return;
@@ -136,7 +152,7 @@ export default function Roadmap() {
 
       if (!wasDone) {
         await Promise.allSettled([
-          recordActivity('cefr_unit_completed', unit.xp_reward, `${unit.level} Unit ${unit.unit_number}: ${unit.title}`),
+          recordActivity('cefr_unit_completed', unit.xp_reward, `${unit.level} Unit ${unit.unit_number}: ${unit.title}`, profile.active_language),
           bumpSkill(profile.id, profile.active_language, unit.level, 'reading', 6),
         ]);
         await refreshProfile();

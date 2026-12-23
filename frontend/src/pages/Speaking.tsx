@@ -234,7 +234,7 @@ export default function Speaking() {
         if (inserted) {
           setHistory((prev) => [{ ...(inserted as SavedAttempt), localAudioUrl: audioUrl || undefined }, ...prev]);
         }
-        await recordActivity('speaking_practice', 15, 'Pronunciation check');
+        await recordActivity('speaking_practice', 15, 'Pronunciation check', profile.active_language);
         await bumpSkill(profile.id, profile.active_language, profile.activeLanguage.level, 'speaking', 5);
         await refreshProfile();
       }

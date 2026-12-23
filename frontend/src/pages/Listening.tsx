@@ -225,7 +225,7 @@ export default function Listening() {
     );
 
     if (isCorrect) {
-      await recordActivity('listening_quiz', 15, episode.title);
+      await recordActivity('listening_quiz', 15, episode.title, episode.language_code);
       await bumpSkill(profile.id, episode.language_code, episode.level, 'listening', 8);
       await recalculateLanguageProgress(profile.id, episode.language_code);
       await refreshProfile();
