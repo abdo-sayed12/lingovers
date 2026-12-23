@@ -154,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: email.trim(),
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}/app`,
         data: {
           name: name.trim(),
           active_language: activeLanguage,

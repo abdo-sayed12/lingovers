@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Eye, EyeOff, Globe, Lock, Mail, Sparkles, Use
 import { BRAND_NAME, LANGUAGES_COUNT } from '@/config/constants';
 import { useAuth } from '@/context/AuthContext';
 import { UI_LANGUAGES, useI18n } from '@/context/I18nContext';
+import { supabase } from '@/lib/supabase';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
 import { Footer } from '@/components/layout/Footer';
@@ -48,6 +49,8 @@ export default function Auth() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [needsResend, setNeedsResend] = useState(false);
+  const [resending, setResending] = useState(false);
   const [sinkholeActive, setSinkholeActive] = useState(false);
 
   usePageMeta({
@@ -75,10 +78,35 @@ export default function Auth() {
     }, 1250);
   };
 
+  const handleResendConfirmation = async () => {
+    if (!email.trim() || resending) return;
+    setResending(true);
+    try {
+      const { error: resendErr } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: { emailRedirectTo: `${window.location.origin}/app` },
+      });
+      if (resendErr) throw resendErr;
+      setError(null);
+      setNeedsResend(false);
+      setInfo(
+        isRTL
+          ? 'تم إعادة إرسال رابط التفعيل إلى بريدك الإلكتروني. افحص البريد الوارد أو الرسائل غير المرغوب فيها (Spam).'
+          : 'Confirmation email resent! Please check your inbox or spam folder.',
+      );
+    } catch (e: any) {
+      setError(e?.message || (isRTL ? 'تعذر إعادة الإرسال، حاول بعد دقيقة.' : 'Could not resend email. Please try again in a minute.'));
+    } finally {
+      setResending(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    setNeedsResend(false);
     setSubmitting(true);
     try {
       if (mode === 'login') {
@@ -106,7 +134,15 @@ export default function Auth() {
         }
       }
     } catch (err: any) {
-      if (mode === 'login') {
+      const rawMsg = String(err?.message || '').toLowerCase();
+      if (rawMsg.includes('email not confirmed')) {
+        setNeedsResend(true);
+        setError(
+          isRTL
+            ? 'حسابك موجود لكن يحتاج تأكيد البريد الإلكتروني أولاً. افتح رابط التفعيل في إيميلك أو اضغط إعادة إرسال أدناه.'
+            : 'Your account exists, but your email is not confirmed yet. Click the link in your inbox or resend below.',
+        );
+      } else if (mode === 'login') {
         // Uniform message — never reveal whether an email exists
         triggerPasswordSinkhole(t('auth.wrongPassword'));
       } else {
@@ -183,8 +219,18 @@ export default function Auth() {
           </div>
 
           {error && (
-            <div id="auth-error" role="alert" className="mb-5 rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm font-medium text-rose-200">
-              {error}
+            <div id="auth-error" role="alert" className="mb-5 space-y-2 rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm font-medium text-rose-200">
+              <div>{error}</div>
+              {needsResend && (
+                <button
+                  type="button"
+                  onClick={() => void handleResendConfirmation()}
+                  disabled={resending}
+                  className="inline-flex items-center rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/30"
+                >
+                  {resending ? '...' : isRTL ? 'إعادة إرسال رابط التفعيل' : 'Resend confirmation email'}
+                </button>
+              )}
             </div>
           )}
 
