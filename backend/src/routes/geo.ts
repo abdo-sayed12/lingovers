@@ -47,10 +47,10 @@ function buildPricingForCountry(countryCode: string, countryName?: string): GeoP
         guardian: { once: 2499 },
       },
       egyptPaymentInfo: {
-        instapay: process.env.EGYPT_INSTAPAY || 'your-handle@instapay',
+        instapay: '',
         vodafoneCash: process.env.EGYPT_VODAFONE_CASH || '010XXXXXXXX',
-        fawry: process.env.EGYPT_FAWRY || 'Fawry Account / Wallet',
-        bankAccount: process.env.EGYPT_BANK_IBAN || 'EGXX XXXX XXXX XXXX',
+        fawry: process.env.EGYPT_FAWRY || '5078 0867 1810 6417',
+        bankAccount: process.env.EGYPT_BANK_IBAN || '5078 0867 1810 6417',
         whatsapp: process.env.EGYPT_WHATSAPP || '',
       },
     };

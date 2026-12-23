@@ -7,7 +7,9 @@ import {
   Award,
   BookOpen,
   Building2,
+  Check,
   CheckCircle2,
+  Copy,
   Crown,
   Globe,
   Headphones,
@@ -187,6 +189,7 @@ export default function Pricing() {
   const [egyptMethod, setEgyptMethod] = useState<'instapay' | 'fawry' | 'vodafone' | 'bank'>('instapay');
   const [transferRef, setTransferRef] = useState('');
   const [submittingEgypt, setSubmittingEgypt] = useState(false);
+  const [copiedTarget, setCopiedTarget] = useState(false);
 
   usePageMeta({
     title: isRTL ? `الباقات والأسعار | ${BRAND_NAME}` : `Pricing Plans | ${BRAND_NAME}`,
@@ -290,13 +293,19 @@ export default function Pricing() {
 
   const egyptInfo = geo.egyptPaymentInfo;
   const activeEgyptTarget =
-    egyptMethod === 'instapay'
-      ? egyptInfo?.instapay || 'your-handle@instapay'
-      : egyptMethod === 'fawry'
-      ? egyptInfo?.fawry || 'Fawry Account / Wallet'
+    egyptMethod === 'fawry'
+      ? egyptInfo?.fawry || '5078 0867 1810 6417'
       : egyptMethod === 'vodafone'
       ? egyptInfo?.vodafoneCash || '010XXXXXXXX'
-      : egyptInfo?.bankAccount || 'EGXX XXXX XXXX XXXX';
+      : egyptInfo?.bankAccount || '5078 0867 1810 6417';
+
+  const handleCopyTarget = () => {
+    const clean = activeEgyptTarget.replace(/\s+/g, '');
+    navigator.clipboard?.writeText(clean).then(() => {
+      setCopiedTarget(true);
+      setTimeout(() => setCopiedTarget(false), 1800);
+    }).catch(() => {});
+  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -509,12 +518,52 @@ export default function Pricing() {
                   ))}
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-sm">
-                  <div className="text-xs text-slate-400">{isRTL ? 'حوّل على الحساب / الرقم التالي:' : 'Transfer to:'}</div>
-                  <div className="mt-1 font-mono text-base font-bold text-amber-300" dir="ltr">
-                    {activeEgyptTarget}
+                {egyptMethod === 'instapay' ? (
+                  <div className="mt-4 flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-center">
+                    <div className="mb-2.5 text-xs font-semibold text-violet-200">
+                      {isRTL
+                        ? 'افتح تطبيق InstaPay وامسح الـ QR Code مباشرة للتحويل'
+                        : 'Open InstaPay app & scan this QR Code directly to pay'}
+                    </div>
+                    <div className="overflow-hidden rounded-2xl bg-white p-2.5 shadow-xl shadow-black/40">
+                      <img
+                        src="/instapay-qr.webp"
+                        alt="InstaPay QR Code"
+                        width={184}
+                        height={184}
+                        className="h-44 w-44 object-contain sm:h-48 sm:w-48"
+                      />
+                    </div>
+                    <div className="mt-2.5 text-[11px] text-slate-400">
+                      {isRTL ? 'بدون أي عمولات إضافية · شبكة المدفوعات اللحظية (IPN)' : '0% extra fees · Instant Payment Network (IPN)'}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-sm">
+                    <div className="text-xs text-slate-400">
+                      {egyptMethod === 'fawry' || egyptMethod === 'bank'
+                        ? isRTL
+                          ? 'حوّل على رقم كارت فوري / التحويل البنكي:'
+                          : 'Transfer to Fawry / Bank Card Number:'
+                        : isRTL
+                        ? 'حوّل على رقم فودافون كاش:'
+                        : 'Transfer to Vodafone Cash:'}
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      <div className="font-mono text-base font-bold tracking-wider text-amber-300" dir="ltr">
+                        {activeEgyptTarget}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyTarget}
+                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-white/20"
+                      >
+                        {copiedTarget ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                        <span>{copiedTarget ? (isRTL ? 'تم النسخ' : 'Copied') : (isRTL ? 'نسخ' : 'Copy')}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 <form onSubmit={handleEgyptPaymentSubmit} className="mt-4 space-y-3">
                   <div>
