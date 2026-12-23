@@ -48,10 +48,11 @@ export default function Landing() {
   const { t, isRTL } = useI18n();
   const navigate = useNavigate();
   const heroRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
   const [menuOpen, setMenuOpen] = useState(false);
   const [langQuery, setLangQuery] = useState('');
-  const [earthSize, setEarthSize] = useState(330);
+  const [earthSize, setEarthSize] = useState(260);
 
   usePageMeta({
     title: `${BRAND_NAME} — ${isRTL ? BRAND_TAGLINE_AR : BRAND_TAGLINE_EN}`,
@@ -59,18 +60,30 @@ export default function Landing() {
     path: '/',
   });
 
-  // Responsive 3D Earth sizing for Android/iOS mobile, tablet, and desktop
+  // Auto-detect exact hero stage width across Mobile, Tablet, Laptop, Desktop & Ultrawide monitors
+  // so the 16:9 cinema image NEVER crops any person's face and the 3D Earth scales proportionally!
   useEffect(() => {
-    const updateSize = () => {
-      const w = window.innerWidth;
-      if (w < 420) setEarthSize(210);
-      else if (w < 640) setEarthSize(250);
-      else if (w < 1024) setEarthSize(295);
-      else setEarthSize(340);
+    const el = stageRef.current;
+    const computeEarth = (width: number) => {
+      const proportional = Math.round(width * 0.285);
+      setEarthSize(Math.max(106, Math.min(340, proportional)));
     };
-    updateSize();
-    window.addEventListener('resize', updateSize);
-    return () => window.removeEventListener('resize', updateSize);
+    if (!el) {
+      computeEarth(Math.min(window.innerWidth - 32, 1152));
+      return;
+    }
+    computeEarth(el.clientWidth);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect.width;
+        if (w && w > 0) computeEarth(w);
+      });
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    const onResize = () => computeEarth(el.clientWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   // Close 3-dot popup on Escape
@@ -84,6 +97,8 @@ export default function Landing() {
   }, [menuOpen]);
 
   useEffect(() => {
+    // Only run mouse parallax on fine-pointer desktop devices (zero touch scroll overhead on mobile)
+    if (typeof window !== 'undefined' && !window.matchMedia('(pointer: fine)').matches) return;
     const el = heroRef.current;
     if (!el) return;
     let raf = 0;
@@ -95,7 +110,7 @@ export default function Landing() {
       raf = requestAnimationFrame(() => setMouse({ x: nx, y: ny }));
     };
     const onLeave = () => setMouse({ x: 0, y: 0 });
-    el.addEventListener('mousemove', onMove);
+    el.addEventListener('mousemove', onMove, { passive: true });
     el.addEventListener('mouseleave', onLeave);
     return () => {
       cancelAnimationFrame(raf);
@@ -118,19 +133,11 @@ export default function Landing() {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#090714] text-white">
-      {/* Subtle 3% cinematic film-grain texture */}
+      {/* Lightweight GPU radial studio lighting (no expensive full-screen feTurbulence or 150px blur compositing) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-30 opacity-[0.03] mix-blend-overlay"
-        style={{
-          backgroundImage:
-            'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.85\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")',
-        }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(60%_70%_at_50%_0%,rgba(124,58,237,0.22),rgba(245,158,11,0.06)_48%,transparent_78%)]"
       />
-
-      {/* Sculpted radial studio lighting */}
-      <div className="pointer-events-none absolute -top-44 left-1/2 h-[560px] w-[1040px] -translate-x-1/2 rounded-full bg-violet-700/18 blur-[150px]" />
-      <div className="pointer-events-none absolute left-1/2 top-[30%] h-[360px] w-[360px] -translate-x-1/2 rounded-full bg-amber-500/10 blur-[120px]" />
 
       {/* Minimal Floating Top Corners — ZERO thick header bar taking vertical height! */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-4 py-3 sm:px-6">
@@ -341,26 +348,30 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* 2. Full-Width Centered Cinema Stage (Responsive on Mobile, Android, Tablet & Desktop) */}
+          {/* 2. Auto-Adaptive 16:9 Cinema Stage (Mobile, Tablet, Laptop, Desktop & Monitor — ZERO face cropping) */}
           <div className="relative mx-auto mt-2 max-w-6xl">
-            <div className="relative aspect-[4/3] max-h-[450px] w-full overflow-hidden rounded-[1.75rem] sm:aspect-[16/9]">
+            <div ref={stageRef} className="relative aspect-[16/9] max-h-[460px] w-full overflow-hidden rounded-2xl sm:rounded-[1.75rem]">
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
-                  maskImage: 'radial-gradient(ellipse 92% 90% at 50% 50%, black 60%, transparent 100%)',
-                  WebkitMaskImage: 'radial-gradient(ellipse 92% 90% at 50% 50%, black 60%, transparent 100%)',
+                  maskImage: 'radial-gradient(ellipse 95% 92% at 50% 50%, black 66%, transparent 100%)',
+                  WebkitMaskImage: 'radial-gradient(ellipse 95% 92% at 50% 50%, black 66%, transparent 100%)',
                 }}
               >
                 <picture>
-                  <source srcSet="/hero-cosmic-clean.webp" type="image/webp" />
+                  <source
+                    srcSet="/hero-cosmic-clean-640.webp 640w, /hero-cosmic-clean.webp 1280w"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1152px"
+                    type="image/webp"
+                  />
                   <img
-                    src="/hero-cosmic-clean.jpg"
+                    src="/hero-cosmic-clean.webp"
                     alt="LingoVerse learners around the 3D photorealistic Earth"
                     width={1280}
                     height={720}
                     fetchPriority="high"
                     decoding="async"
-                    className="h-full w-full object-cover object-center opacity-80 sm:opacity-100"
+                    className="h-full w-full object-contain object-center sm:object-cover"
                   />
                 </picture>
               </div>

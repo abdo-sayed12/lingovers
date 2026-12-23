@@ -3,23 +3,14 @@ import { cn } from '@/lib/utils';
 
 export interface MorphWordItem {
   text: string;
-  /** Optional custom render for preserving brand color decoration (e.g. Lingo + Verse) */
   render?: React.ReactNode;
 }
 
 export interface MorphTextProps {
-  /**
-   * Array of words or decorated word items to morph through.
-   * Best with 3 items to match the 0-35-50% gooey threshold cycle cleanly.
-   */
   words?: Array<string | MorphWordItem>;
-  /** Duration (ms) each word is displayed before morphing. Default: 3000 */
   interval?: number;
-  /** Optional subtext rendered beneath the morphing word. */
   subtext?: string;
-  /** CSS font-size value. */
   fontSize?: string;
-  /** Font family. Defaults to `"Space Grotesk", sans-serif`. */
   fontFamily?: string;
   className?: string;
   textClassName?: string;
@@ -30,7 +21,7 @@ export function MorphText({
   words = ['LingoVerse', 'SPEAK', 'MASTER'],
   interval = 3000,
   subtext,
-  fontSize = 'clamp(2.75rem, 7vw, 4.85rem)',
+  fontSize = 'clamp(2.5rem, 6.8vw, 4.75rem)',
   fontFamily = '"Space Grotesk", sans-serif',
   className,
   textClassName,
@@ -44,7 +35,7 @@ export function MorphText({
 
   return (
     <div className={cn('morph-text-root relative flex flex-col items-center', className)}>
-      {/* Threshold SVG filter (hidden) */}
+      {/* Threshold SVG filter (applied on desktop >=768px for 120Hz mobile smoothness) */}
       <svg
         aria-hidden="true"
         focusable="false"
@@ -63,14 +54,13 @@ export function MorphText({
         </defs>
       </svg>
 
-      {/* Morphing word container */}
       <div
         className={cn('morph-text-container relative select-none tracking-tight', textClassName)}
         style={{
           fontSize,
           fontWeight: 700,
-          filter: `url(#${filterId})`,
           fontFamily,
+          ['--morph-filter' as string]: `url(#${filterId})`,
         }}
       >
         <div
@@ -83,7 +73,7 @@ export function MorphText({
             return (
               <span
                 key={key}
-                className="morph-word absolute"
+                className="morph-word absolute will-change-[transform,opacity]"
                 style={{
                   top: '50%',
                   left: '50%',
@@ -120,29 +110,51 @@ export function MorphText({
       )}
 
       <style>{`
-        @keyframes morph-word-rotate {
-          0% {
-            opacity: 0;
-            filter: blur(20px);
-            transform: translate(-50%, -50%) scale(0.8);
+        @media (min-width: 768px) {
+          .morph-text-container {
+            filter: var(--morph-filter);
           }
-          5% {
-            opacity: 0.5;
-            filter: blur(10px);
+          @keyframes morph-word-rotate {
+            0% {
+              opacity: 0;
+              filter: blur(18px);
+              transform: translate(-50%, -50%) scale(0.82);
+            }
+            5% {
+              opacity: 0.5;
+              filter: blur(8px);
+            }
+            15%, 35% {
+              opacity: 1;
+              filter: blur(0px);
+              transform: translate(-50%, -50%) scale(1);
+            }
+            45% {
+              opacity: 0.5;
+              filter: blur(8px);
+            }
+            50%, 100% {
+              opacity: 0;
+              filter: blur(18px);
+              transform: translate(-50%, -50%) scale(1.18);
+            }
           }
-          15%, 35% {
-            opacity: 1;
-            filter: blur(0px);
-            transform: translate(-50%, -50%) scale(1);
-          }
-          45% {
-            opacity: 0.5;
-            filter: blur(10px);
-          }
-          50%, 100% {
-            opacity: 0;
-            filter: blur(20px);
-            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        @media (max-width: 767px) {
+          @keyframes morph-word-rotate {
+            0% {
+              opacity: 0;
+              transform: translate(-50%, -50%) scale(0.86);
+            }
+            12%, 34% {
+              opacity: 1;
+              transform: translate(-50%, -50%) scale(1);
+            }
+            48%, 100% {
+              opacity: 0;
+              transform: translate(-50%, -50%) scale(1.12);
+            }
           }
         }
 

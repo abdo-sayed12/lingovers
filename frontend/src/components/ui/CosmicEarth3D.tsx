@@ -1,95 +1,92 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-function createPaperEdgesTexture(): THREE.CanvasTexture {
+function createPaperEdgesTexture(compact: boolean): THREE.CanvasTexture {
+  const w = compact ? 128 : 256;
+  const h = compact ? 64 : 128;
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 128;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.fillStyle = '#e7decb';
-    ctx.fillRect(0, 0, 256, 128);
-    // Fine horizontal stacked paper sheets
-    for (let y = 0; y < 128; y += 2) {
-      const shade = 212 + Math.floor(Math.sin(y * 1.7) * 14 + (Math.random() - 0.5) * 10);
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 2) {
+      const shade = 212 + Math.floor(Math.sin(y * 1.7) * 14);
       ctx.fillStyle = `rgb(${shade}, ${shade - 8}, ${shade - 22})`;
-      ctx.fillRect(0, y, 256, 1);
+      ctx.fillRect(0, y, w, 1);
     }
-    // Subtle aged edge vignette
-    const grad = ctx.createLinearGradient(0, 0, 0, 128);
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, 'rgba(60,42,24,0.22)');
     grad.addColorStop(0.15, 'rgba(60,42,24,0)');
     grad.addColorStop(0.85, 'rgba(60,42,24,0)');
     grad.addColorStop(1, 'rgba(60,42,24,0.22)');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 128);
+    ctx.fillRect(0, 0, w, h);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function createLeatherCoverTextures(baseHex: string, goldHex = '#d4af37'): {
+function createLeatherCoverTextures(baseHex: string, compact: boolean, goldHex = '#d4af37'): {
   map: THREE.CanvasTexture;
   bumpMap: THREE.CanvasTexture;
 } {
+  const s = compact ? 128 : 256;
+  const sc = s / 256;
   const mapCanvas = document.createElement('canvas');
-  mapCanvas.width = 256;
-  mapCanvas.height = 256;
+  mapCanvas.width = s;
+  mapCanvas.height = s;
   const mctx = mapCanvas.getContext('2d');
 
   const bumpCanvas = document.createElement('canvas');
-  bumpCanvas.width = 256;
-  bumpCanvas.height = 256;
+  bumpCanvas.width = s;
+  bumpCanvas.height = s;
   const bctx = bumpCanvas.getContext('2d');
 
   if (mctx && bctx) {
     mctx.fillStyle = baseHex;
-    mctx.fillRect(0, 0, 256, 256);
-
+    mctx.fillRect(0, 0, s, s);
     bctx.fillStyle = '#808080';
-    bctx.fillRect(0, 0, 256, 256);
+    bctx.fillRect(0, 0, s, s);
 
-    // Tactile leather/linen micro-grain
-    for (let i = 0; i < 4200; i += 1) {
-      const x = Math.random() * 256;
-      const y = Math.random() * 256;
-      const s = 1 + Math.random() * 1.6;
+    const dots = compact ? 1100 : 3200;
+    for (let i = 0; i < dots; i += 1) {
+      const x = Math.random() * s;
+      const y = Math.random() * s;
+      const sz = 1 + Math.random() * 1.5;
       const bright = Math.random() > 0.5;
       mctx.fillStyle = bright ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.08)';
-      mctx.fillRect(x, y, s, s);
+      mctx.fillRect(x, y, sz, sz);
       bctx.fillStyle = bright ? '#9a9a9a' : '#646464';
-      bctx.fillRect(x, y, s, s);
+      bctx.fillRect(x, y, sz, sz);
     }
 
-    // Subtle darkened spine-side crease
-    const crease = mctx.createLinearGradient(0, 0, 32, 0);
+    const crease = mctx.createLinearGradient(0, 0, 32 * sc, 0);
     crease.addColorStop(0, 'rgba(0,0,0,0.35)');
     crease.addColorStop(0.55, 'rgba(0,0,0,0.12)');
     crease.addColorStop(1, 'rgba(0,0,0,0)');
     mctx.fillStyle = crease;
-    mctx.fillRect(0, 0, 32, 256);
+    mctx.fillRect(0, 0, 32 * sc, s);
 
-    // Classic debossed gold-foil framing border & emblem line
     mctx.strokeStyle = goldHex;
     mctx.globalAlpha = 0.65;
-    mctx.lineWidth = 3;
-    mctx.strokeRect(22, 18, 212, 220);
-    mctx.lineWidth = 1.5;
-    mctx.strokeRect(30, 26, 196, 204);
+    mctx.lineWidth = Math.max(1.5, 3 * sc);
+    mctx.strokeRect(22 * sc, 18 * sc, 212 * sc, 220 * sc);
+    mctx.lineWidth = Math.max(1, 1.5 * sc);
+    mctx.strokeRect(30 * sc, 26 * sc, 196 * sc, 204 * sc);
 
-    // Subtle embossed title bars in upper center
     mctx.fillStyle = goldHex;
     mctx.globalAlpha = 0.72;
-    mctx.fillRect(72, 74, 112, 5);
+    mctx.fillRect(72 * sc, 74 * sc, 112 * sc, Math.max(2, 5 * sc));
     mctx.globalAlpha = 0.48;
-    mctx.fillRect(92, 90, 72, 3);
+    mctx.fillRect(92 * sc, 90 * sc, 72 * sc, Math.max(1.5, 3 * sc));
     mctx.globalAlpha = 1;
 
-    // Matching bump emboss for border
     bctx.strokeStyle = '#383838';
-    bctx.lineWidth = 3;
-    bctx.strokeRect(22, 18, 212, 220);
+    bctx.lineWidth = Math.max(1.5, 3 * sc);
+    bctx.strokeRect(22 * sc, 18 * sc, 212 * sc, 220 * sc);
   }
 
   const map = new THREE.CanvasTexture(mapCanvas);
@@ -98,8 +95,8 @@ function createLeatherCoverTextures(baseHex: string, goldHex = '#d4af37'): {
   return { map, bumpMap };
 }
 
-function createPlanetaryRingTexture(): THREE.CanvasTexture {
-  const size = 512;
+function createPlanetaryRingTexture(compact: boolean): THREE.CanvasTexture {
+  const size = compact ? 256 : 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -110,18 +107,14 @@ function createPlanetaryRingTexture(): THREE.CanvasTexture {
     const maxR = size / 2;
     ctx.clearRect(0, 0, size, size);
 
-    // Concentric natural planetary dust bands with organic density & Cassini-style divisions
     for (let r = Math.floor(maxR * 0.68); r < maxR; r += 1) {
-      const t = (r - maxR * 0.68) / (maxR * 0.32); // 0 inner -> 1 outer
-      // Feathered inner/outer envelope
+      const t = (r - maxR * 0.68) / (maxR * 0.32);
       const edgeFade = Math.sin(t * Math.PI);
-      // Organic harmonic dust bands + Cassini gap around t ~ 0.62
       const gap = Math.abs(t - 0.62) < 0.045 ? 0.14 : 1.0;
       const subGap = Math.abs(t - 0.31) < 0.02 ? 0.35 : 1.0;
       const ripple = 0.55 + 0.3 * Math.sin(t * 42) + 0.15 * Math.cos(t * 95);
       const alpha = Math.max(0, Math.min(0.46, edgeFade * ripple * gap * subGap * 0.42));
 
-      // Warm champagne/silvery stardust color shift across ring radius
       const red = Math.round(196 + t * 38);
       const green = Math.round(186 + t * 24);
       const blue = Math.round(176 + (1 - t) * 42);
@@ -142,14 +135,14 @@ function createRealistic3DBook(
   coverColorHex: string,
   paperTex: THREE.CanvasTexture,
   ribbonHex: number,
+  compact: boolean,
   disposables: { dispose: () => void }[],
 ): THREE.Group {
   const book = new THREE.Group();
 
-  const { map: coverMap, bumpMap: coverBump } = createLeatherCoverTextures(coverColorHex);
+  const { map: coverMap, bumpMap: coverBump } = createLeatherCoverTextures(coverColorHex, compact);
   disposables.push(coverMap, coverBump);
 
-  // 1. Recessed realistic stacked paper page-block
   const pageMat = new THREE.MeshStandardMaterial({
     map: paperTex,
     roughness: 0.9,
@@ -159,7 +152,6 @@ function createRealistic3DBook(
   pages.position.x = 0.004;
   book.add(pages);
 
-  // 2. Matte leather/cloth hardcover boards with subtle overhang lip
   const coverMat = new THREE.MeshStandardMaterial({
     map: coverMap,
     bumpMap: coverBump,
@@ -176,8 +168,8 @@ function createRealistic3DBook(
   bottomBoard.position.y = -0.021;
   book.add(bottomBoard);
 
-  // 3. Curved bound spine with raised gold-foil ribs
-  const spineGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.22, 16, 1, false, Math.PI * 0.5, Math.PI);
+  const spineSegs = compact ? 10 : 16;
+  const spineGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.22, spineSegs, 1, false, Math.PI * 0.5, Math.PI);
   spineGeo.rotateX(Math.PI / 2);
   const spine = new THREE.Mesh(spineGeo, coverMat);
   spine.position.x = -0.084;
@@ -189,7 +181,7 @@ function createRealistic3DBook(
     metalness: 0.88,
   });
   [-0.072, 0, 0.072].forEach((zPos) => {
-    const ribGeo = new THREE.CylinderGeometry(0.0265, 0.0265, 0.007, 14, 1, false, Math.PI * 0.55, Math.PI * 0.9);
+    const ribGeo = new THREE.CylinderGeometry(0.0265, 0.0265, 0.007, 10, 1, false, Math.PI * 0.55, Math.PI * 0.9);
     ribGeo.rotateX(Math.PI / 2);
     const rib = new THREE.Mesh(ribGeo, goldMat);
     rib.position.set(-0.084, 0, zPos);
@@ -197,7 +189,6 @@ function createRealistic3DBook(
     disposables.push(ribGeo);
   });
 
-  // 4. Silk bookmark ribbon peeking out the bottom edge
   const ribbonMat = new THREE.MeshStandardMaterial({
     color: ribbonHex,
     roughness: 0.6,
@@ -215,9 +206,9 @@ function createRealistic3DBook(
 }
 
 /**
- * Photorealistic Three.js 3D Volumetric Planet Earth with Rayleigh Fresnel
- * atmospheric rim shader, surface relief bump mapping, natural planetary
- * dust rings, 6 photorealistic leather-bound hardcover books, and drag inertia.
+ * High-Refresh-Rate (60Hz–144Hz delta-time) 3D Photorealistic Earth with
+ * adaptive mobile/desktop LOD, IntersectionObserver auto-pause, natural
+ * planetary dust rings, and 6 leather-bound hardcover books.
  */
 export function CosmicEarth3D({ size = 340 }: { size?: number }) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -226,14 +217,19 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
     const container = mountRef.current;
     if (!container) return;
 
+    const compact = size < 210 || window.innerWidth < 768;
     const disposables: { dispose: () => void }[] = [];
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
     camera.position.set(0, 0.32, 5.08);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: !compact,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.5));
     renderer.setSize(size, size);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -241,7 +237,6 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Realistic orbital studio sunlight + earthshine fill
     scene.add(new THREE.AmbientLight(0xdbeafe, 0.78));
 
     const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.75);
@@ -260,19 +255,19 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
     system.rotation.z = -0.17;
     scene.add(system);
 
-    // 1. Photorealistic 3D Earth Sphere with relief bump & subtle night city glow
     const loader = new THREE.TextureLoader();
-    const earthTex = loader.load('/earth-texture.webp');
+    const earthTex = loader.load(compact ? '/earth-texture-512.webp' : '/earth-texture.webp');
     earthTex.colorSpace = THREE.SRGBColorSpace;
-    earthTex.anisotropy = 8;
+    earthTex.anisotropy = compact ? 2 : 6;
     disposables.push(earthTex);
 
+    const sphereSegs = compact ? 36 : 56;
     const earth = new THREE.Mesh(
-      new THREE.SphereGeometry(1.04, 72, 72),
+      new THREE.SphereGeometry(1.04, sphereSegs, sphereSegs),
       new THREE.MeshStandardMaterial({
         map: earthTex,
         bumpMap: earthTex,
-        bumpScale: 0.034,
+        bumpScale: 0.032,
         emissiveMap: earthTex,
         emissive: new THREE.Color(0xfde68a),
         emissiveIntensity: 0.24,
@@ -282,7 +277,6 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
     );
     system.add(earth);
 
-    // 2. Real Fresnel Atmospheric Rim Glow Shader
     const atmoMaterial = new THREE.ShaderMaterial({
       uniforms: {
         c: { value: 0.48 },
@@ -319,12 +313,11 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
       depthWrite: false,
     });
     disposables.push(atmoMaterial);
-    const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.135, 64, 64), atmoMaterial);
+    const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.135, compact ? 28 : 48, compact ? 28 : 48), atmoMaterial);
     system.add(atmo);
 
-    // Thin atmospheric cloud haze rotating independently
     const haze = new THREE.Mesh(
-      new THREE.SphereGeometry(1.056, 48, 48),
+      new THREE.SphereGeometry(1.056, compact ? 24 : 40, compact ? 24 : 40),
       new THREE.MeshPhongMaterial({
         color: 0xe0f2fe,
         transparent: true,
@@ -335,16 +328,14 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
     );
     system.add(haze);
 
-    // 3. Photorealistic Planetary Dust Ring + Fine Brushed-Brass Filaments
     const ringSystem = new THREE.Group();
     ringSystem.rotation.x = 1.24;
     ringSystem.rotation.y = 0.2;
     system.add(ringSystem);
 
-    const ringTex = createPlanetaryRingTexture();
+    const ringTex = createPlanetaryRingTexture(compact);
     disposables.push(ringTex);
 
-    // Translucent planetary dust disc (mapped cleanly onto a plane with alpha mask)
     const dustRingMat = new THREE.MeshStandardMaterial({
       map: ringTex,
       transparent: true,
@@ -358,7 +349,6 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
     ringSystem.add(dustRing);
     disposables.push(dustRingMat);
 
-    // Two ultra-fine brushed champagne-gold & silver orbital filaments
     const filamentSpecs = [
       { inner: 1.255, outer: 1.264, color: 0xe2c792, opacity: 0.34 },
       { inner: 1.415, outer: 1.423, color: 0xcbd5e1, opacity: 0.26 },
@@ -373,12 +363,11 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
         opacity: f.opacity,
         depthWrite: false,
       });
-      ringSystem.add(new THREE.Mesh(new THREE.RingGeometry(f.inner, f.outer, 112), fMat));
+      ringSystem.add(new THREE.Mesh(new THREE.RingGeometry(f.inner, f.outer, compact ? 64 : 112), fMat));
       disposables.push(fMat);
     });
 
-    // Natural drifting orbital dust motes
-    const dustCount = 240;
+    const dustCount = compact ? 100 : 200;
     const dustPositions = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i += 1) {
       const angle = (i / dustCount) * Math.PI * 2 + Math.random() * 0.25;
@@ -399,38 +388,39 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
     ringSystem.add(new THREE.Points(dustGeo, dustPointsMat));
     disposables.push(dustGeo, dustPointsMat);
 
-    // 4. Six Photorealistic Leather-Bound Hardcover Books Orbiting on the Rings
-    const paperTex = createPaperEdgesTexture();
+    const paperTex = createPaperEdgesTexture(compact);
     disposables.push(paperTex);
 
     const bookBindings: { cover: string; ribbon: number; scale: number }[] = [
-      { cover: '#4c1622', ribbon: 0xd4af37, scale: 1.04 }, // Oxblood leather
-      { cover: '#172846', ribbon: 0xb91c1c, scale: 0.96 }, // Midnight navy buckram
-      { cover: '#1a3a30', ribbon: 0xeab308, scale: 1.0 },  // Antique forest cloth
-      { cover: '#3f2618', ribbon: 0xd97706, scale: 0.94 }, // Warm walnut leather
-      { cover: '#272936', ribbon: 0xc084fc, scale: 1.02 }, // Charcoal linen
-      { cover: '#5c3c1e', ribbon: 0x991b1b, scale: 0.92 }, // Ochre calfskin
+      { cover: '#4c1622', ribbon: 0xd4af37, scale: 1.04 },
+      { cover: '#172846', ribbon: 0xb91c1c, scale: 0.96 },
+      { cover: '#1a3a30', ribbon: 0xeab308, scale: 1.0 },
+      { cover: '#3f2618', ribbon: 0xd97706, scale: 0.94 },
+      { cover: '#272936', ribbon: 0xc084fc, scale: 1.02 },
+      { cover: '#5c3c1e', ribbon: 0x991b1b, scale: 0.92 },
     ];
 
     const orbitingBooks = bookBindings.map((binding, idx) => {
-      const mesh = createRealistic3DBook(binding.cover, paperTex, binding.ribbon, disposables);
+      const mesh = createRealistic3DBook(binding.cover, paperTex, binding.ribbon, compact, disposables);
       mesh.scale.setScalar(binding.scale);
       const orbitRadius = 1.26 + (idx % 3) * 0.075;
       const angle = (idx / bookBindings.length) * Math.PI * 2;
-      const speed = 0.0046 + (idx % 2) * 0.0016;
+      const speed = 0.28 + (idx % 2) * 0.1; // rad/sec (frame-rate independent!)
       ringSystem.add(mesh);
       return { mesh, orbitRadius, angle, speed, phase: idx * 1.15 };
     });
 
-    // Rotational physics state (grab & spin with real inertia)
-    let velY = 0.0045;
+    // Delta-time physics (silky smooth at 60Hz, 90Hz, 120Hz, 144Hz)
+    let velY = 0.27;
     let velX = 0;
-    const baseVelY = 0.0045;
+    const baseVelY = 0.27;
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
-    let t = 0;
+    let elapsed = 0;
+    let lastNow = performance.now();
     let rafId = 0;
+    let isVisible = true;
 
     const domEl = renderer.domElement;
     domEl.style.cursor = 'grab';
@@ -450,10 +440,10 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
       const dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
-      velY = dx * 0.008;
-      velX = dy * 0.006;
-      system.rotation.y += velY;
-      system.rotation.x = Math.max(-0.8, Math.min(0.8, system.rotation.x + velX));
+      velY = dx * 0.48;
+      velX = dy * 0.36;
+      system.rotation.y += dx * 0.008;
+      system.rotation.x = Math.max(-0.8, Math.min(0.8, system.rotation.x + dy * 0.006));
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -469,29 +459,37 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
     domEl.addEventListener('pointerup', onPointerUp);
     domEl.addEventListener('pointercancel', onPointerUp);
 
-    const animate = () => {
-      t += 0.016;
+    const animate = (now: number) => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+      elapsed += dt;
+
       if (!dragging) {
-        system.rotation.y += velY;
-        system.rotation.x = Math.max(-0.8, Math.min(0.8, system.rotation.x + velX));
-        velY += (baseVelY - velY) * 0.03;
-        velX *= 0.92;
-        system.rotation.x += (0.08 - system.rotation.x) * 0.02;
+        system.rotation.y += velY * dt;
+        system.rotation.x = Math.max(-0.8, Math.min(0.8, system.rotation.x + velX * dt));
+        const damp = 1 - Math.exp(-2.2 * dt);
+        velY += (baseVelY - velY) * damp;
+        velX *= Math.exp(-5.0 * dt);
+        system.rotation.x += (0.08 - system.rotation.x) * (1 - Math.exp(-1.5 * dt));
       }
 
-      earth.rotation.y += 0.0026;
-      haze.rotation.y += 0.004;
-      dustRing.rotation.z += 0.0008;
-      system.position.y = Math.sin(t * 1.05) * 0.05;
+      earth.rotation.y += 0.16 * dt;
+      haze.rotation.y += 0.24 * dt;
+      dustRing.rotation.z += 0.05 * dt;
+      system.position.y = Math.sin(elapsed * 1.05) * 0.05;
 
       orbitingBooks.forEach((b) => {
-        b.angle += b.speed + Math.abs(velY) * 0.28;
+        b.angle += (b.speed + Math.abs(velY) * 0.25) * dt;
         b.mesh.position.set(
           Math.cos(b.angle) * b.orbitRadius,
           Math.sin(b.angle) * b.orbitRadius,
-          Math.sin(t * 1.5 + b.phase) * 0.05,
+          Math.sin(elapsed * 1.5 + b.phase) * 0.05,
         );
-        b.mesh.rotation.x = Math.PI * 0.48 + Math.sin(t * 0.9 + b.phase) * 0.22;
+        b.mesh.rotation.x = Math.PI * 0.48 + Math.sin(elapsed * 0.9 + b.phase) * 0.22;
         b.mesh.rotation.z = b.angle + Math.PI * 0.5;
       });
 
@@ -499,10 +497,25 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
       rafId = requestAnimationFrame(animate);
     };
 
+    // Auto-pause WebGL loop whenever scrolled out of view -> massive battery & FPS gain
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? true;
+        isVisible = visible;
+        if (visible && rafId === 0) {
+          lastNow = performance.now();
+          rafId = requestAnimationFrame(animate);
+        }
+      },
+      { rootMargin: '120px' },
+    );
+    io.observe(container);
+
     rafId = requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      io.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
       domEl.removeEventListener('pointerdown', onPointerDown);
       domEl.removeEventListener('pointermove', onPointerMove);
       domEl.removeEventListener('pointerup', onPointerUp);
@@ -515,7 +528,7 @@ export function CosmicEarth3D({ size = 340 }: { size?: number }) {
   return (
     <div
       ref={mountRef}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, contain: 'strict', willChange: 'transform' }}
       title="Grab & spin the 3D Earth!"
       className="select-none"
     />
