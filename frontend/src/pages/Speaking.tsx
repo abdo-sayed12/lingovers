@@ -63,6 +63,7 @@ export default function Speaking() {
   const { t, isRTL } = useI18n();
 
   const [sentenceIdx, setSentenceIdx] = useState(0);
+  const [sentences, setSentences] = useState<string[]>(SENTENCES);
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [liveTranscript, setLiveTranscript] = useState('');
@@ -88,7 +89,35 @@ export default function Speaking() {
   const transcriptRef = useRef('');
   const speechRecRef = useRef<any>(null);
 
-  const sentence = SENTENCES[sentenceIdx];
+  const sentence = sentences[sentenceIdx % sentences.length] || SENTENCES[0];
+
+  // Practise lines from this language's own dialogue library instead of the
+  // built-in English sentences, so an Arabic learner practises Arabic.
+  useEffect(() => {
+    if (!profile) return;
+    let mounted = true;
+    supabase
+      .from('content_items')
+      .select('body')
+      .eq('language_code', profile.active_language)
+      .in('category', ['dialogue', 'listening'])
+      .eq('is_published', true)
+      .limit(4)
+      .then(({ data, error }) => {
+        if (!mounted || error || !data) return;
+        const lines = (data as { body?: { turns?: { text?: string }[] } }[])
+          .flatMap((row) => row.body?.turns || [])
+          .map((turn) => (turn.text || '').trim())
+          .filter((text) => text.split(/\s+/).length >= 4);
+        if (lines.length) {
+          setSentences(lines.slice(0, 12));
+          setSentenceIdx(0);
+        }
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [profile]);
 
   // Load saved speaking history from Supabase
   useEffect(() => {
