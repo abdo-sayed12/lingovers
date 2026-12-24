@@ -260,7 +260,7 @@ export default function Dashboard() {
           </div>
           <h3 className="mb-1 text-xl font-bold">{studyPlan?.goal || t('dash.aiStudyPlan')}</h3>
           <p className="mb-5 line-clamp-3 text-sm text-slate-200">
-            {studyPlan?.summary || (isRTL ? 'خطة ذكية مخصصة لمستواك وأهدافك اليومية.' : 'Personalized CEFR roadmap tailored to your daily goal.')}
+            {studyPlan?.summary || t('dash.planSummaryDefault')}
           </p>
           <Button variant="primary" size="sm" onClick={() => navigate('/app/roadmap')}>
             {t('dash.openRoadmap')} <ArrowRight size={14} />
@@ -329,15 +329,17 @@ export default function Dashboard() {
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                  {isRTL ? <>إنجاز <Num>{activeLang.progress}%</Num> في {activeLang.name}</> : <><Num>{activeLang.progress}%</Num> Completed in {activeLang.name}</>}
+                  {t('dash.certProgressPrefix')}
+                  <Num>{activeLang.progress}%</Num>{' '}
+                  {t('dash.certProgressSuffix', { lang: activeLang.name })}
                 </div>
                 <div className="mt-0.5 text-base font-extrabold text-white">
-                  {isRTL ? 'شهادة إتمامك جاهزة للعرض والتحميل (PDF)' : 'Your certificate of completion is ready (PDF)'}
+                  {t('dash.certReady')}
                 </div>
               </div>
             </div>
             <Button size="sm" onClick={() => navigate(`/app/certificate/${activeLang.code}`)}>
-              <Award size={15} /> {isRTL ? 'عرض وتحميل الشهادة' : 'View & Download Certificate'}
+              <Award size={15} /> {t('dash.certView')}
             </Button>
           </div>
         </Card>
@@ -412,7 +414,7 @@ export default function Dashboard() {
           <div className="text-sm text-slate-400">
             {stats && stats.dueCards.length > 0
               ? `${stats.dueCards.length} ${t('dash.dueReview')}`
-              : isRTL ? 'اضغط على أي كلمة في القراءة أو الاستماع لحفظها هنا' : 'Click words in Reading or Listening to build your deck'}
+              : t('dash.deckHint')}
           </div>
         </div>
         <ChevronRight size={18} className="text-slate-400" />
@@ -427,7 +429,7 @@ export default function Dashboard() {
                     directions; bidi used to flip it to "26 / 2" in Arabic. */}
                 <Num>{cardIdx + 1} / {stats!.dueCards.length}</Num>
               </span>
-              <button onClick={() => setReviewOpen(false)} aria-label={isRTL ? 'إغلاق المراجعة' : 'Close review'}>
+              <button onClick={() => setReviewOpen(false)} aria-label={t('dash.closeReview')}>
                 <X size={18} className="text-slate-400" />
               </button>
             </div>
@@ -436,19 +438,19 @@ export default function Dashboard() {
               {activeCard.ipa && <div className="mt-1 text-sm italic text-slate-400">{activeCard.ipa}</div>}
               {revealed ? (
                 <div className="mt-5 border-t border-white/10 pt-4 text-sm text-slate-200">
-                  {activeCard.meaning || (isRTL ? 'لا يوجد معنى محفوظ.' : 'No definition saved.')}
+                  {activeCard.meaning || t('dash.noMeaning')}
                 </div>
               ) : (
                 <Button size="sm" className="mt-5" onClick={() => setRevealed(true)}>
-                  {isRTL ? 'إظهار المعنى' : 'Show Meaning'}
+                  {t('dash.showMeaning')}
                 </Button>
               )}
             </div>
             {revealed && (
               <div className="mt-4 grid grid-cols-3 gap-2">
-                <Button size="sm" variant="secondary" onClick={() => void handleGradeCard(2)}>{isRTL ? 'مرة أخرى' : 'Again'}</Button>
-                <Button size="sm" variant="primary" onClick={() => void handleGradeCard(4)}>{isRTL ? 'جيد' : 'Good'}</Button>
-                <Button size="sm" variant="accent" onClick={() => void handleGradeCard(5)}>{isRTL ? 'سهل' : 'Easy'}</Button>
+                <Button size="sm" variant="secondary" onClick={() => void handleGradeCard(2)}>{t('dash.again')}</Button>
+                <Button size="sm" variant="primary" onClick={() => void handleGradeCard(4)}>{t('dash.good')}</Button>
+                <Button size="sm" variant="accent" onClick={() => void handleGradeCard(5)}>{t('dash.easy')}</Button>
               </div>
             )}
           </Card>
