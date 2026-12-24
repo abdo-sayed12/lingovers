@@ -218,6 +218,75 @@ progress model, which is exactly what 014 was told not to touch. The honest fix 
 to write real listening content, or to decide separately that the progress formula
 should be level-scoped for stories and podcasts too.
 
+## Progress is measured inside one level
+
+Migration 015 scopes all three tracks - units, stories and podcasts - to the level
+the learner is working through: the highest level in which they completed a unit,
+never above the level stored on their row. Before it, stories and podcasts were
+counted across the whole language, so adding library content would have lowered
+everyone's percentage. That is the bug 015 removes; the 80% certificate threshold
+is unchanged.
+
+`public.language_progress(user, language)` returns the whole answer as jsonb -
+scope level, percentage, weights, and per-track done/total - and the percentage and
+recalculation functions are thin wrappers over it, so the number the app shows, the
+number the database stores and the explanation next to the bar cannot disagree.
+`lib/progress.ts` filters the same three tracks the same way.
+
+Checked on an empty database with simulated learners:
+
+| learner | completed | reads |
+| --- | --- | --- |
+| A, English A0 | all 6 A0 units | 100% |
+| B, English A0 | 3 of 6 A0 units | 50% |
+| C, German A1 | all 8 A1 units + the A1 story | 100% |
+
+Then five stories and five podcasts were added at B2, a level none of them had
+reached: A stayed at 100%, B at 50%, C at 100%. A bigger library no longer moves
+anyone's number.
+
+## The listening library
+
+016 turns the curriculum's own unit dialogues into podcast episodes: 529 of them,
+one per unit whose dialogue has at least four turns, with the dialogue as the
+transcript, the opening line as the title, a duration at 150 words per minute, and
+a quiz generated from the transcript - "which line appears in this dialogue?", with
+three distractor lines from other dialogues at the same language and level and the
+correct answer placed by a stable hash. The one piece of copy the migration adds is
+that question, written once per language.
+
+| language | episodes | per level |
+| --- | --- | --- |
+| ar | 45 | A0 6, A1 8, A2 7, B1 8, B2 8, C1 8 |
+| de | 43 | 3 units had a dialogue shorter than four turns |
+| en | 46 | 6 8 8 8 8 8 |
+| es | 46 | 6 8 8 8 8 8 |
+| fr | 46 | 6 8 8 8 8 8 |
+| it | 46 | 6 8 8 8 8 8 |
+| ja | 46 | 6 8 8 8 8 8 |
+| ko | 29 | 6 8 8 7 (the language stops at B1) |
+| pt | 46 | 6 8 8 8 8 8 |
+| ru | 46 | 6 8 8 8 8 8 |
+| tr | 44 | 2 units had a dialogue shorter than four turns |
+| zh | 46 | 6 8 8 8 8 8 |
+
+Every episode carries four distinct options, a correct index inside the array, and
+a correct answer that really is a line of its transcript - checked with SQL over all
+529. Nothing is padded: a unit whose dialogue is too short simply has no episode,
+and the table above names the languages where that happens.
+
+With the libraries in place the certificate arithmetic works as designed. English
+A0 is six units at 20 plus six episodes at 15 (no A0 stories yet): finishing the
+units alone reads 57%, finishing units and episodes reads 100%.
+
+### Known quality limit of the episodes
+
+The transcripts are the assembled corpus dialogues from 012, so they read as
+selected sentences rather than scripted conversations, and the speaker labels are
+`A` and `B`, which the listening screen turns into two male voices. Both are
+content problems, not data problems: they need authored dialogues with named
+speakers, which is the same open question the dialogue section above describes.
+
 ## Where the open data runs thin
 
 * **Korean.** Tatoeba holds only 15,953 Korean sentences, and only 1,127 words

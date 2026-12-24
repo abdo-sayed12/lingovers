@@ -4,7 +4,10 @@ import type { CEFRLevel } from '@/types';
  * How language progress is measured.
  *
  * Progress is the weighted share of one level's curriculum in one language:
- * the level's CEFR units, plus the stories and podcasts of that language.
+ * that level's CEFR units, that level's stories and that level's podcasts.
+ * Everything is measured inside the scope level, so a bigger library never
+ * lowers anyone's number and content at a level the learner has not reached
+ * cannot move it.
  *
  * Weights are fixed, not read from XP, because this is a completion measure and
  * XP is a daily-effort measure that moves independently (see lib/xp.ts):
@@ -44,8 +47,8 @@ export interface UnitRef {
 
 export interface ProgressInput {
   units: UnitRef[];
-  storyIds: string[];
-  podcastIds: string[];
+  stories: UnitRef[];
+  podcasts: UnitRef[];
   /** ids of completed user_progress rows for this language. */
   completedIds: Iterable<string>;
   /** The learner's level in this language; the scope never goes above it. */
@@ -89,47 +92,49 @@ export function computeLanguageProgress(input: ProgressInput): ProgressResult {
   const completed = new Set(input.completedIds);
   const scopeLevel = scopeLevelFor(input);
   const scopeIndex = levelIndex(scopeLevel);
-  const units = input.units.filter((unit) => levelIndex(unit.level) === scopeIndex);
+
+  // Every track is measured inside the scope level. Measuring stories and
+  // podcasts language-wide was the bug this replaced: a bigger library would
+  // have pushed an A0 learner's percentage down.
+  const inScope = (items: UnitRef[]) =>
+    items.filter((item) => levelIndex(item.level) === scopeIndex);
+
+  const units = inScope(input.units);
+  const stories = inScope(input.stories);
+  const podcasts = inScope(input.podcasts);
 
   let totalWeight = 0;
   let doneWeight = 0;
   let completedItems = 0;
 
-  for (const unit of units) {
-    totalWeight += PROGRESS_WEIGHTS.unit;
-    if (completed.has(unit.id)) {
-      doneWeight += PROGRESS_WEIGHTS.unit;
-      completedItems += 1;
+  const track = (items: UnitRef[], weight: number) => {
+    let done = 0;
+    for (const item of items) {
+      totalWeight += weight;
+      if (completed.has(item.id)) {
+        doneWeight += weight;
+        completedItems += 1;
+        done += 1;
+      }
     }
-  }
-  for (const id of input.storyIds) {
-    totalWeight += PROGRESS_WEIGHTS.story;
-    if (completed.has(id)) {
-      doneWeight += PROGRESS_WEIGHTS.story;
-      completedItems += 1;
-    }
-  }
-  for (const id of input.podcastIds) {
-    totalWeight += PROGRESS_WEIGHTS.podcast;
-    if (completed.has(id)) {
-      doneWeight += PROGRESS_WEIGHTS.podcast;
-      completedItems += 1;
-    }
-  }
+    return { done, total: items.length };
+  };
+
+  const tracks = {
+    units: track(units, PROGRESS_WEIGHTS.unit),
+    stories: track(stories, PROGRESS_WEIGHTS.story),
+    podcasts: track(podcasts, PROGRESS_WEIGHTS.podcast),
+  };
 
   const percent = totalWeight > 0 ? Math.min(100, Math.round((doneWeight / totalWeight) * 100)) : 0;
 
   return {
     percent,
     completedItems,
-    totalItems: units.length + input.storyIds.length + input.podcastIds.length,
+    totalItems: units.length + stories.length + podcasts.length,
     doneWeight,
     totalWeight,
     scopeLevel,
-    tracks: {
-      units: { done: units.filter((u) => completed.has(u.id)).length, total: units.length },
-      stories: { done: input.storyIds.filter((id) => completed.has(id)).length, total: input.storyIds.length },
-      podcasts: { done: input.podcastIds.filter((id) => completed.has(id)).length, total: input.podcastIds.length },
-    },
+    tracks,
   };
 }

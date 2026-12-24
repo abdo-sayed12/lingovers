@@ -78,8 +78,8 @@ export async function recalculateLanguageProgress(userId: string, languageCode: 
       // Units belong to a language (migration 013): a learner's progress in one
       // language must never be measured against another language's curriculum.
       supabase.from('cefr_units').select('id, level, xp_reward').eq('language_code', languageCode),
-      supabase.from('stories').select('id').eq('language_code', languageCode),
-      supabase.from('podcasts').select('id').eq('language_code', languageCode),
+      supabase.from('stories').select('id, level').eq('language_code', languageCode),
+      supabase.from('podcasts').select('id, level').eq('language_code', languageCode),
       supabase
         .from('user_progress')
         .select('content_id, status, language_code')
@@ -95,8 +95,8 @@ export async function recalculateLanguageProgress(userId: string, languageCode: 
 
   const result = computeLanguageProgress({
     units: (units || []) as UnitRef[],
-    storyIds: (stories || []).map((s: any) => s.id),
-    podcastIds: (podcasts || []).map((p: any) => p.id),
+    stories: (stories || []) as UnitRef[],
+    podcasts: (podcasts || []) as UnitRef[],
     completedIds,
     currentLevel: languageRow?.level || 'A0',
   });
@@ -123,8 +123,8 @@ export async function loadLanguageProgress(userId: string, languageCode: string)
       // Units belong to a language (migration 013): a learner's progress in one
       // language must never be measured against another language's curriculum.
       supabase.from('cefr_units').select('id, level, xp_reward').eq('language_code', languageCode),
-      supabase.from('stories').select('id').eq('language_code', languageCode),
-      supabase.from('podcasts').select('id').eq('language_code', languageCode),
+      supabase.from('stories').select('id, level').eq('language_code', languageCode),
+      supabase.from('podcasts').select('id, level').eq('language_code', languageCode),
       supabase.from('user_progress').select('content_id, status, language_code').eq('user_id', userId).eq('status', 'completed'),
     ]);
 
@@ -134,8 +134,8 @@ export async function loadLanguageProgress(userId: string, languageCode: string)
 
   return computeLanguageProgress({
     units: (units || []) as UnitRef[],
-    storyIds: (stories || []).map((s: any) => s.id),
-    podcastIds: (podcasts || []).map((p: any) => p.id),
+    stories: (stories || []) as UnitRef[],
+    podcasts: (podcasts || []) as UnitRef[],
     completedIds,
     currentLevel: languageRow?.level || 'A0',
   });
