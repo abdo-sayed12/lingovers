@@ -14,6 +14,7 @@ import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { StatCard } from '@/components/ui/StatCard';
+import { XP, DEFAULT_DAILY_GOAL_XP } from '@/lib/xp';
 
 interface VocabCard {
   id: string;
@@ -172,7 +173,7 @@ export default function Dashboard() {
 
     setRevealed(false);
     if (cardIdx + 1 >= (stats?.dueCards.length || 0)) {
-      await recordActivity('vocab_review', 10, 'Reviewed flashcards', profile?.active_language);
+      await recordActivity('vocab_review', XP.vocabReview, 'Reviewed flashcards', profile?.active_language);
       await refreshProfile();
       setReviewOpen(false);
       setCardIdx(0);
@@ -181,7 +182,7 @@ export default function Dashboard() {
     }
   };
 
-  const dailyGoal = profile?.daily_goal_xp || 50;
+  const dailyGoal = profile?.daily_goal_xp || DEFAULT_DAILY_GOAL_XP;
   const xpToday = stats?.xpToday ?? 0;
   const dailyPct = Math.min(100, Math.round((xpToday / dailyGoal) * 100));
   const initial = (profile?.name || 'L').charAt(0).toUpperCase();

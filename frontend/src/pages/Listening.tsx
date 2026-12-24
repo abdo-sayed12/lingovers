@@ -11,6 +11,7 @@ import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { Toggle } from '@/components/ui/Toggle';
 import { formatTime } from '@/lib/utils';
 import type { CEFRLevel, TranscriptLine, WordDef } from '@/types';
+import { XP } from '@/lib/xp';
 
 interface PodcastItem {
   id: string;
@@ -183,7 +184,7 @@ export default function Listening() {
     );
 
     if (isCorrect) {
-      await recordActivity('listening_quiz', 15, episode.title, episode.language_code);
+      await recordActivity('listening_quiz', XP.listeningQuiz, episode.title, episode.language_code);
       await bumpSkill(profile.id, episode.language_code, episode.level, 'listening', 8);
       await recalculateLanguageProgress(profile.id, episode.language_code);
       await refreshProfile();

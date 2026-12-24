@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { XP, AI_TUTOR_XP_REPLIES } from '@/lib/xp';
 
 const MODES = [
   { id: 'conversation', labelEn: 'Free Conversation', labelAr: 'محادثة حرة' },
@@ -113,7 +114,11 @@ export default function AITutor() {
       );
 
       setUsedToday((u) => u + 1);
-      await recordActivity('ai_tutor_chat', 5, `AI Tutor (${mode})`, profile.active_language);
+      // XP for a conversation, not per message: the first replies of the day
+      // are worth something, endless tapping is not.
+      if (usedToday < AI_TUTOR_XP_REPLIES) {
+        await recordActivity('ai_tutor_chat', XP.aiTutorReply, `AI Tutor (${mode})`, profile.active_language);
+      }
       await refreshProfile();
     } catch (err: any) {
       if (err?.name !== 'AbortError') {

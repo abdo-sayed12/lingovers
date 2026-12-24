@@ -15,6 +15,7 @@ import { ProgressRing } from '@/components/ui/ProgressRing';
 import { speak } from '@/lib/tts';
 import { isUsablePracticeLine } from '@/lib/text';
 import { formatTime } from '@/lib/utils';
+import { XP } from '@/lib/xp';
 
 const SENTENCES = [
   'I would definitely recommend visiting the historical museum in the city center.',
@@ -263,7 +264,7 @@ export default function Speaking() {
         if (inserted) {
           setHistory((prev) => [{ ...(inserted as SavedAttempt), localAudioUrl: audioUrl || undefined }, ...prev]);
         }
-        await recordActivity('speaking_practice', 15, 'Pronunciation check', profile.active_language);
+        await recordActivity('speaking_practice', XP.speakingPractice, 'Pronunciation check', profile.active_language);
         await bumpSkill(profile.id, profile.active_language, profile.activeLanguage.level, 'speaking', 5);
         await refreshProfile();
       }

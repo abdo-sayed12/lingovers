@@ -93,8 +93,8 @@ export default function Certificate() {
             <div className="space-y-2 border-t border-white/10 pt-3 text-xs text-slate-400">
               <p className="text-slate-300">
                 {isRTL
-                  ? 'التقدم يشمل الوحدات والقراءة والاستماع معاً، بوزن يعكس الجهد: الوحدة 20 نقطة، القصة 20، الحلقة 15.'
-                  : 'Progress covers units, reading and listening together, weighted by effort: a unit 20 XP, a story 20, a podcast 15.'}
+                  ? 'التقدم يقيس مستواك الحالي: وحداته وقصص اللغة وحلقات الاستماع معاً — الوحدة 20، القصة 20، الحلقة 15.'
+                  : "Progress measures the level you are working through: its units plus the language's stories and podcasts, weighted 20 / 20 / 15."}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {[

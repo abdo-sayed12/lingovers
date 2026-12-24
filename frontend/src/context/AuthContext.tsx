@@ -4,6 +4,7 @@ import { cachedQuery } from '@/lib/cache';
 import { supabase } from '@/lib/supabase';
 import type { StudyPlan } from '@/lib/api';
 import type { CEFRLevel } from '@/types';
+import { XP, DEFAULT_DAILY_GOAL_XP } from '@/lib/xp';
 
 export interface ActiveLanguageInfo {
   code: string;
@@ -143,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       name: prof?.name || (user.user_metadata?.name as string) || user.email?.split('@')[0] || 'Learner',
       native_language: prof?.native_language || 'ar',
       active_language: activeCode,
-      daily_goal_xp: prof?.daily_goal_xp || 50,
+      daily_goal_xp: prof?.daily_goal_xp || DEFAULT_DAILY_GOAL_XP,
       streak_days: prof?.streak_days || 0,
       plan: prof?.plan || 'spark',
       onboarding_completed: Boolean(prof?.onboarding_completed),

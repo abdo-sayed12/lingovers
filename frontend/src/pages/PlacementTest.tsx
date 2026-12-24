@@ -11,6 +11,7 @@ import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { formatTime } from '@/lib/utils';
 import type { CEFRLevel } from '@/types';
+import { XP } from '@/lib/xp';
 
 const TIMER = 25 * 60;
 
@@ -98,7 +99,7 @@ export default function PlacementTest() {
         .eq('id', profile.id);
 
       setGeneratedPlan(plan);
-      await recordActivity('placement_completed', 25, `Placement: ${estimated}`, profile.active_language);
+      await recordActivity('placement_completed', XP.placementTest, `Placement: ${estimated}`, profile.active_language);
       await refreshProfile();
       setFinished(true);
     } finally {

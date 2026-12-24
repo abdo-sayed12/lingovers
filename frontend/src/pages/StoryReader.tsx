@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import type { CEFRLevel } from '@/types';
+import { XP } from '@/lib/xp';
 
 interface Chapter {
   number: number;
@@ -133,7 +134,7 @@ export default function StoryReader() {
       if (!wasCompleted) {
         // Run independent post-completion updates in parallel
         await Promise.allSettled([
-          recordActivity('reading_completed', 20, story.title, story.language_code),
+          recordActivity('reading_completed', XP.story, story.title, story.language_code),
           bumpSkill(profile.id, story.language_code, story.level, 'reading', 10),
           recalculateLanguageProgress(profile.id, story.language_code),
         ]);

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import type { CEFRLevel } from '@/types';
+import { dailyGoalForMinutes } from '@/lib/xp';
 
 const LEVEL_CHOICES: { level: CEFRLevel; titleAr: string; titleEn: string; subtitle: string; descAr: string; descEn: string }[] = [
   { level: 'A0', titleAr: 'من الصفر خالص (Pre-A1)', titleEn: 'Complete Beginner (Pre-A1)', subtitle: 'Complete Beginner', descAr: 'أول مرة أتعلم اللغة أو أعرف كلمات بسيطة جداً.', descEn: 'Brand new to this language or know only a few words.' },
@@ -65,7 +66,7 @@ export default function Onboarding() {
           onboarding_completed: true,
           learning_goal: goal,
           study_plan: plan,
-          daily_goal_xp: Math.max(30, dailyMinutes * 2),
+          daily_goal_xp: dailyGoalForMinutes(dailyMinutes),
         })
         .eq('id', profile.id);
 

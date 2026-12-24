@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import type { WritingSuggestion } from '@/types';
+import { XP } from '@/lib/xp';
 
 interface WritingTopic {
   slug: string;
@@ -117,7 +118,7 @@ export default function Writing() {
         suggestions: result.suggestions,
         engine: result.engine,
       });
-      await recordActivity('writing_analysis', 10, title, profile.active_language);
+      await recordActivity('writing_analysis', XP.writingAnalysis, title, profile.active_language);
       await bumpSkill(profile.id, profile.active_language, profile.activeLanguage.level, 'writing', 4);
       await refreshProfile();
     } catch (err: any) {

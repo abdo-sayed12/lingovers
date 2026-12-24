@@ -11,6 +11,7 @@ import { CoverflowCarousel } from '@/components/ui/CoverflowCarousel';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { formatTime } from '@/lib/utils';
 import type { CEFRLevel } from '@/types';
+import { XP } from '@/lib/xp';
 
 interface ClipRow {
   id: string;
@@ -108,7 +109,7 @@ export default function MovieClips() {
       { onConflict: 'user_id,content_type,content_id' },
     );
     if (!completedIds.has(clip.id)) {
-      await recordActivity('clip_completed', 15, clip.title, clip.language_code);
+      await recordActivity('clip_completed', XP.movieClip, clip.title, clip.language_code);
       setCompletedIds((prev) => new Set(prev).add(clip.id));
       await refreshProfile();
     }
