@@ -10,6 +10,8 @@ export interface CertificateRecord {
   issued_at: string;
   signature: string;
   status: 'valid' | 'revoked';
+  /** Stamped by the database from the plan: 'downloadable' or 'verifiable'. */
+  verification_tier?: 'downloadable' | 'verifiable' | null;
 }
 
 export interface LearnerLanguage {

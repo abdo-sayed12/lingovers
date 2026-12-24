@@ -210,10 +210,16 @@ begin
        values ('11111111-1111-1111-1111-111111111111', 'en', 'A1', 'Spark Learner', 'CERT-SPARK-1', 'sig')$q$,
     'PLAN_CERTIFICATE_REQUIRED');
 
-  perform tests.expect_refusal(
-    $q$insert into public.certificates (user_id, language_code, level, holder_name, certificate_id, signature)
-       values ('22222222-2222-2222-2222-222222222222', 'en', 'B1', 'Flow Learner', 'CERT-FLOW-1', 'sig')$q$,
-    'PLAN_CERTIFICATE_REQUIRED');
+  -- Flow earns a completion certificate, but not the publicly verifiable one.
+  insert into public.certificates (user_id, language_code, level, holder_name, certificate_id, signature, verification_code)
+  values ('22222222-2222-2222-2222-222222222222', 'en', 'B1', 'Flow Learner', 'CERT-FLOW-1', 'sig', 'VC-FLOW-1');
+
+  perform tests.expect(
+    (select verification_tier from public.certificates where certificate_id = 'CERT-FLOW-1') = 'downloadable',
+    'flow: the certificate is stamped downloadable');
+  perform tests.expect(
+    (select is_public from public.certificates where certificate_id = 'CERT-FLOW-1') is false,
+    'flow: a downloadable certificate is not published');
 
   -- Fluent is allowed one, and the trigger lets it through.
   insert into public.certificates (user_id, language_code, level, holder_name, certificate_id, signature, verification_code)
@@ -222,6 +228,9 @@ begin
   perform tests.expect(
     (select count(*) from public.certificates where user_id = '33333333-3333-3333-3333-333333333333') = 1,
     'fluent: the certificate is stored');
+  perform tests.expect(
+    (select verification_tier from public.certificates where user_id = '33333333-3333-3333-3333-333333333333') = 'verifiable',
+    'fluent: the certificate is stamped verifiable');
 end $$;
 commit;
 

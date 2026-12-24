@@ -47,6 +47,7 @@ router.get('/', async (_req: Request, res: Response) => {
         max_level: plan.max_level,
         max_languages: plan.max_languages,
         certificate_allowed: plan.certificate_allowed,
+        certificate_tier: plan.certificate_tier,
         fair_use_per_minute: plan.fair_use_per_minute,
         limits: (limits || [])
           .filter((limit: any) => limit.plan_id === plan.id)
@@ -80,6 +81,7 @@ router.get('/mine', requireSupabaseAuth, async (req: Request, res: Response) => 
     max_level: definition.max_level,
     max_languages: definition.max_languages,
     certificate_allowed: definition.certificate_allowed,
+    certificate_tier: definition.certificate_tier,
     fair_use_per_minute: definition.fair_use_per_minute,
     quotas,
   });

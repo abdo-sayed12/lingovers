@@ -43,6 +43,8 @@ export interface PlanDefinition {
   max_level: 'A0' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
   max_languages: number;
   certificate_allowed: boolean;
+  /** none = in-app completion card, downloadable = own certificate, verifiable = public /verify */
+  certificate_tier: 'none' | 'downloadable' | 'verifiable';
   fair_use_per_minute: number | null;
   limits: PlanLimit[];
 }
@@ -59,6 +61,7 @@ export const PLAN_CATALOGUE: Record<PlanTier, PlanDefinition> = {
     max_level: 'A1',
     max_languages: 2,
     certificate_allowed: false,
+    certificate_tier: 'none',
     fair_use_per_minute: null,
     limits: [
       { feature: 'ai_request', limit: 0, period: 'month' },
@@ -77,7 +80,8 @@ export const PLAN_CATALOGUE: Record<PlanTier, PlanDefinition> = {
     is_lifetime: false,
     max_level: 'B1',
     max_languages: 12,
-    certificate_allowed: false,
+    certificate_allowed: true,
+    certificate_tier: 'downloadable',
     fair_use_per_minute: null,
     limits: [
       { feature: 'ai_request', limit: 20, period: 'month' },
@@ -97,6 +101,7 @@ export const PLAN_CATALOGUE: Record<PlanTier, PlanDefinition> = {
     max_level: 'C1',
     max_languages: 12,
     certificate_allowed: true,
+    certificate_tier: 'verifiable',
     fair_use_per_minute: 30,
     limits: [
       { feature: 'ai_request', limit: null, period: 'month' },
@@ -116,6 +121,7 @@ export const PLAN_CATALOGUE: Record<PlanTier, PlanDefinition> = {
     max_level: 'C1',
     max_languages: 12,
     certificate_allowed: true,
+    certificate_tier: 'verifiable',
     fair_use_per_minute: 30,
     limits: [
       { feature: 'ai_request', limit: null, period: 'month' },

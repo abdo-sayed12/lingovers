@@ -4,6 +4,7 @@ import { adminSupabase } from '../lib/supabase.js';
 import { getSupabaseUser } from './supabaseAuth.js';
 import {
   MONTHLY_AI_QUOTAS,
+  PLAN_CATALOGUE,
   PLAN_RANK,
   asPlanTier,
   planRequiredCopy,
@@ -222,6 +223,36 @@ export function enforceQuota(feature: MeteredFeature, amountFor?: (req: Request)
       return;
     }
 
+    next();
+  };
+}
+
+/**
+ * The certificate ladder (migration 021): Spark has an in-app completion card
+ * and no certificate, Flow earns a downloadable one, Fluent and up earn the
+ * publicly verifiable one. The database stamps the tier on the row; this gate
+ * refuses the request earlier so the learner gets a sentence, not a 500.
+ */
+export function requireCertificateEntitlement() {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const plan = await resolveUserPlan(req);
+    res.locals.userPlan = plan;
+    const tier = PLAN_CATALOGUE[plan].certificate_tier;
+
+    if (tier === 'none') {
+      const language = requestLanguage(req.headers['accept-language'] as string | undefined);
+      sendRefusal(res, req, 403, 'PLAN_REQUIRED', {
+        message:
+          language === 'ar'
+            ? 'شهادة الإتمام بتبدأ من باقة Flow. باقتك الحالية فيها بطاقة إنجاز داخل التطبيق، وبتلاقيها في صفحة الشهادة.'
+            : 'Certificates start at Flow. Your plan includes an in-app completion card, shown on the certificate page.',
+        upgrade: language === 'ar' ? 'شوف الباقات' : 'See plans',
+        upgradeUrl: '/pricing',
+      }, { requiredPlan: 'flow', currentPlan: plan, certificateTier: tier });
+      return;
+    }
+
+    res.locals.certificateTier = tier;
     next();
   };
 }

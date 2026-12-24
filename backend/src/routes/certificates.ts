@@ -11,7 +11,7 @@ import { CERTIFICATE_COPY, certificateCopy, formatIssueDate } from '../lib/certi
 import { renderCertificatePdf } from '../lib/certificatePdf.js';
 import type { CertificateRecord, CertificateStore } from '../lib/certificateStore.js';
 import { generateCertificateId } from '../lib/certificate.js';
-import { requirePlan } from '../middleware/planGuard.js';
+import { requireCertificateEntitlement } from '../middleware/planGuard.js';
 
 export interface CertificateRouterDeps {
   store: CertificateStore | null;
@@ -48,7 +48,13 @@ function publicView(record: CertificateRecord, siteUrl: string) {
     level: normalizeLevel(record.level),
     issued_at: record.issued_at,
     status: record.status,
-    verification_url: `${siteUrl}/verify/${record.certificate_id}`,
+    verification_tier: record.verification_tier || 'verifiable',
+    // Only the verifiable tier has a public page; a downloadable certificate
+    // is the learner's own file and is not published anywhere.
+    verification_url:
+      (record.verification_tier || 'verifiable') === 'verifiable'
+        ? `${siteUrl}/verify/${record.certificate_id}`
+        : null,
     display: displayFor(record),
   };
 }
@@ -99,7 +105,7 @@ export function createCertificateRouter(deps: CertificateRouterDeps): Router {
    * runs before the threshold is even read. The database trigger on
    * public.certificates enforces the same rule underneath this.
    */
-  router.post('/issue', authenticate, requirePlan('fluent'), async (req, res) => {
+  router.post('/issue', authenticate, requireCertificateEntitlement(), async (req, res) => {
     if (!requireStore(res) || !requireSecret(res)) return;
 
     const user = res.locals.supabaseUser as { id: string } | undefined;
@@ -144,6 +150,9 @@ export function createCertificateRouter(deps: CertificateRouterDeps): Router {
         holder_name: holderName,
         progress_at_issue: progressRow.progress,
         issued_at: new Date().toISOString(),
+        // The database trigger stamps the same value from the plan in force;
+        // setting it here keeps the response honest even before a re-read.
+        verification_tier: (res.locals.certificateTier as 'downloadable' | 'verifiable') || 'verifiable',
         signature: '',
         status: 'valid',
       };
@@ -197,6 +206,11 @@ export function createCertificateRouter(deps: CertificateRouterDeps): Router {
       const record = await store!.findById(certificateId);
       if (!record) {
         res.json({ valid: false, reason: 'not_found' });
+        return;
+      }
+      // A downloadable certificate is never checkable by a third party.
+      if ((record.verification_tier || 'verifiable') !== 'verifiable') {
+        res.json({ valid: false, reason: 'not_verifiable' });
         return;
       }
       if (record.status !== 'valid') {
