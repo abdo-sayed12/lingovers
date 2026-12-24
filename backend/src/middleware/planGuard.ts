@@ -228,7 +228,7 @@ export function enforceQuota(feature: MeteredFeature, amountFor?: (req: Request)
 }
 
 /**
- * The certificate ladder (migration 021): Spark has an in-app completion card
+ * The certificate ladder (migration 025): Spark has an in-app completion card
  * and no certificate, Flow earns a downloadable one, Fluent and up earn the
  * publicly verifiable one. The database stamps the tier on the row; this gate
  * refuses the request earlier so the learner gets a sentence, not a 500.

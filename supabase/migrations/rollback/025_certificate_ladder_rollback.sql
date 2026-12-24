@@ -1,5 +1,5 @@
 -- ============================================================
---  Rollback for 021_certificate_ladder.sql
+--  Rollback for 025_certificate_ladder.sql
 --  Puts the certificate back to a single Fluent-and-up gate. Rows keep the
 --  verification_tier they were stamped with; dropping the column removes it.
 -- ============================================================

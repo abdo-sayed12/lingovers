@@ -1,5 +1,5 @@
 -- ============================================================
---  Rollback for 019_plans_and_entitlements.sql
+--  Rollback for 023_plans_and_entitlements.sql
 --
 --  Removes the plan enforcement layer and puts the database back exactly as
 --  008 left it. Running this on a live database drops the usage counters, so

@@ -17,7 +17,7 @@ import { createMemoryCertificateStore } from '../dist/lib/certificateStore.js';
 import { CERTIFICATE_PROGRESS_THRESHOLD } from '../dist/lib/certificate.js';
 import { setQuotaBackend } from '../dist/middleware/planGuard.js';
 
-// Issuing a certificate is a Fluent-and-up feature (migration 019 gates the
+// Issuing a certificate is a Fluent-and-up feature (migration 023 gates the
 // row, the route gates the request). This suite tests the certificate itself,
 // so it runs as a learner who has that plan.
 setQuotaBackend({
