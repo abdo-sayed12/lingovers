@@ -244,7 +244,7 @@ export default function Dashboard() {
                 {dailyPct >= 100 ? t('dash.goalReached') : t('dash.keepGoing')}
               </div>
               <div className="mt-1 text-sm text-slate-400">
-                <Num>{xpToday} / {dailyGoal}</Num> XP
+                <Num>{xpToday} / {dailyGoal} XP</Num>
               </div>
               <div className="mt-3 inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
                 <Num>+{xpToday}</Num> {t('dash.xpToday')}
