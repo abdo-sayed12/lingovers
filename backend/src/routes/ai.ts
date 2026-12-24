@@ -1,7 +1,14 @@
 import { Router, type Request, type Response } from 'express';
 import multer from 'multer';
 import { requireSupabaseAuth } from '../middleware/supabaseAuth.js';
-import { enforceAIQuota, MONTHLY_AI_QUOTAS, requirePlan } from '../middleware/planGuard.js';
+import {
+  MONTHLY_AI_QUOTAS,
+  enforceAIQuota,
+  quotaSnapshot,
+  requirePlan,
+  resolveUserPlan,
+  tryConsumeQuota,
+} from '../middleware/planGuard.js';
 import {
   getAIProvidersStatus,
   runWithAIFailover,
@@ -276,7 +283,13 @@ router.post('/study-plan', async (req: Request, res: Response) => {
 Include exactly 4 weeks aligned with the Council of Europe CEFR framework.`;
   const userPrompt = `Language: ${languageName}\nCurrent CEFR Level: ${level}\nGoal: ${goal}\nDaily study time: ${dailyMinutes} minutes\nFull A0-C1 journey mode: ${fullJourney}`;
 
-  const aiRes = await runWithAIFailover(systemPrompt, [], userPrompt, 0.4, true);
+  // A study plan is useful to everyone, so a learner without AI allowance
+  // still gets one from the built-in CEFR planner rather than an error. Only
+  // a real model call is charged.
+  const canUseAI = await tryConsumeQuota(req, 'ai_request', 1);
+  const aiRes = canUseAI
+    ? await runWithAIFailover(systemPrompt, [], userPrompt, 0.4, true)
+    : { provider: 'standby' as const, reply: '', model: '' };
   if (aiRes.provider !== 'standby') {
     try {
       const parsed = parseJsonObject(aiRes.reply);
@@ -459,7 +472,7 @@ router.post('/speaking/analyze', enforceAIQuota, upload.single('audio'), async (
   });
 });
 
-router.post('/roleplay', requirePlan('fluent'), async (req: Request, res: Response) => {
+router.post('/roleplay', requirePlan('fluent'), enforceAIQuota, async (req: Request, res: Response) => {
   const character = sanitizePromptInput(req.body?.character, 80) || 'Café Waiter';
   const scenario = sanitizePromptInput(req.body?.scenario, 300) || 'Ordering at a café';
   const userMessage = sanitizePromptInput(req.body?.userMessage, 1000);
@@ -504,10 +517,15 @@ router.post('/roleplay', requirePlan('fluent'), async (req: Request, res: Respon
 });
 
 /* ─── Plan-Aware 3-Provider AI Tutor Model Hub (OpenAI → Gemini → Groq) ─── */
-router.get('/status', (_req: Request, res: Response) => {
+router.get('/status', async (req: Request, res: Response) => {
+  const plan = await resolveUserPlan(req);
+  const quotas = await quotaSnapshot(req, ['ai_request', 'audio_seconds']);
+
   res.json({
     ...getAIProvidersStatus(),
+    plan,
     limits: MONTHLY_AI_QUOTAS,
+    quotas,
   });
 });
 
@@ -525,7 +543,13 @@ router.post('/chat', enforceAIQuota, async (req: Request, res: Response) => {
 
   const systemPrompt = buildHumanTutorPrompt(targetLanguage, level, mode);
   const result = await runWithAIFailover(systemPrompt, history, message, 0.72);
-  res.json({ ...result, limit: res.locals.aiUsage?.limit ?? 0 });
+  const quota = res.locals.quota as { limit: number | null; used: number; remaining: number | null } | undefined;
+  res.json({
+    ...result,
+    limit: quota?.limit ?? MONTHLY_AI_QUOTAS[res.locals.userPlan as keyof typeof MONTHLY_AI_QUOTAS] ?? 0,
+    used: quota?.used,
+    remaining: quota?.remaining,
+  });
 });
 
 /**

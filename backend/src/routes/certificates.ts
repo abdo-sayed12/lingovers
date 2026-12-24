@@ -11,6 +11,7 @@ import { CERTIFICATE_COPY, certificateCopy, formatIssueDate } from '../lib/certi
 import { renderCertificatePdf } from '../lib/certificatePdf.js';
 import type { CertificateRecord, CertificateStore } from '../lib/certificateStore.js';
 import { generateCertificateId } from '../lib/certificate.js';
+import { requirePlan } from '../middleware/planGuard.js';
 
 export interface CertificateRouterDeps {
   store: CertificateStore | null;
@@ -92,8 +93,13 @@ export function createCertificateRouter(deps: CertificateRouterDeps): Router {
     });
   });
 
-  /** Issue the certificate for a language, once the threshold is reached. */
-  router.post('/issue', authenticate, async (req, res) => {
+  /**
+   * Issue the certificate for a language, once the threshold is reached.
+   * The pricing page includes certificates from Fluent up, so the plan gate
+   * runs before the threshold is even read. The database trigger on
+   * public.certificates enforces the same rule underneath this.
+   */
+  router.post('/issue', authenticate, requirePlan('fluent'), async (req, res) => {
     if (!requireStore(res) || !requireSecret(res)) return;
 
     const user = res.locals.supabaseUser as { id: string } | undefined;

@@ -1,83 +1,175 @@
 import type { NextFunction, Request, Response } from 'express';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { adminSupabase } from '../lib/supabase.js';
 import { getSupabaseUser } from './supabaseAuth.js';
+import {
+  MONTHLY_AI_QUOTAS,
+  PLAN_RANK,
+  asPlanTier,
+  planRequiredCopy,
+  refusalCopy,
+  requestLanguage,
+  type MeteredFeature,
+  type PlanTier,
+  type QuotaDecision,
+} from '../lib/plans.js';
 
-export type PlanTier = 'spark' | 'flow' | 'fluent' | 'guardian';
+export type { PlanTier };
+export { MONTHLY_AI_QUOTAS };
 
-const PLAN_RANK: Record<PlanTier, number> = {
-  spark: 0,
-  flow: 1,
-  fluent: 2,
-  guardian: 3,
-};
-
-export const MONTHLY_AI_QUOTAS: Record<PlanTier, number> = {
-  spark: 0,
-  flow: 20,
-  fluent: 999999,
-  guardian: 999999,
-};
-
-function getUserScopedSupabase(req: Request) {
-  if (adminSupabase) return adminSupabase;
+/**
+ * A client that carries the caller's own JWT. Every quota decision is made by
+ * the database under that identity (public.consume_quota reads auth.uid()), so
+ * the API cannot spend someone else's allowance and the browser cannot bypass
+ * the check by calling the endpoint directly.
+ */
+export function userClient(req: Request): SupabaseClient | null {
   const url = process.env.SUPABASE_URL;
   const anon = process.env.SUPABASE_ANON_KEY;
-  if (!url || !anon) return null;
   const authHeader = req.headers.authorization || '';
+  if (!url || !anon || !authHeader.startsWith('Bearer ')) return null;
+
   return createClient(url, anon, {
-    global: { headers: authHeader ? { Authorization: authHeader } : {} },
+    global: { headers: { Authorization: authHeader } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
 
-export async function resolveUserPlan(req: Request, userId: string): Promise<PlanTier> {
-  const db = getUserScopedSupabase(req);
-  if (!db) return 'spark';
-  try {
-    const { data } = await db.from('profiles').select('plan').eq('id', userId).maybeSingle();
-    const raw = String(data?.plan || 'spark').toLowerCase() as PlanTier;
-    return raw in PLAN_RANK ? raw : 'spark';
-  } catch {
-    return 'spark';
-  }
+/** What the guard asks of the outside world. Swapped out in the tests. */
+export interface QuotaBackend {
+  plan(req: Request): Promise<PlanTier>;
+  consume(req: Request, feature: MeteredFeature, amount: number): Promise<QuotaDecision>;
+  status(req: Request, feature: MeteredFeature): Promise<QuotaDecision | null>;
 }
 
-export async function getMonthlyAIUsage(req: Request, userId: string): Promise<number> {
-  const db = getUserScopedSupabase(req);
-  if (!db) return 0;
-  const now = new Date();
-  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-  try {
-    const { count } = await db
-      .from('activity_log')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .in('action', ['ai_tutor_chat', 'ai_writing_analyze', 'ai_speaking_analyze', 'ai_roleplay'])
-      .gte('created_at', monthStart);
-    return count || 0;
-  } catch {
-    return 0;
-  }
+const unauthenticated = (feature: string): QuotaDecision => ({
+  allowed: false,
+  reason: 'unauthenticated',
+  plan: 'spark',
+  feature,
+  used: 0,
+  limit: 0,
+  remaining: 0,
+});
+
+export const supabaseQuotaBackend: QuotaBackend = {
+  async plan(req) {
+    const user = res_user(req);
+    if (!user) return 'spark';
+
+    const db = userClient(req) ?? adminSupabase;
+    if (!db) return 'spark';
+
+    try {
+      const { data, error } = await db.rpc('my_plan');
+      if (error) throw error;
+      return asPlanTier(data);
+    } catch {
+      // Never fall open: if the plan cannot be read, the free plan applies.
+      return 'spark';
+    }
+  },
+
+  async consume(req, feature, amount) {
+    const user = res_user(req);
+    if (!user) return unauthenticated(feature);
+
+    const db = userClient(req);
+    if (!db) return unauthenticated(feature);
+
+    const { data, error } = await db.rpc('consume_quota', { p_feature: feature, p_amount: amount });
+    if (error) {
+      throw new Error(`quota check failed: ${error.message}`);
+    }
+    return normalizeDecision(data, feature);
+  },
+
+  async status(req, feature) {
+    const user = res_user(req);
+    if (!user) return null;
+
+    const db = userClient(req);
+    if (!db) return null;
+
+    const { data, error } = await db.rpc('quota_status', { p_feature: feature });
+    if (error) return null;
+    return normalizeDecision(data, feature);
+  },
+};
+
+let quotaBackend: QuotaBackend = supabaseQuotaBackend;
+
+/** Tests replace the backend with a deterministic one. */
+export function setQuotaBackend(next: QuotaBackend): QuotaBackend {
+  const previous = quotaBackend;
+  quotaBackend = next;
+  return previous;
+}
+
+export function getQuotaBackend(): QuotaBackend {
+  return quotaBackend;
+}
+
+/** The authenticated user id, or null. requireSupabaseAuth puts it on the request. */
+export function res_user(req: Request): string | null {
+  const id = (req as any).supabaseUser?.id;
+  return typeof id === 'string' && id ? id : null;
+}
+
+function normalizeDecision(raw: unknown, feature: string): QuotaDecision {
+  const data = (raw ?? {}) as Record<string, any>;
+  return {
+    allowed: Boolean(data.allowed),
+    reason: data.reason,
+    plan: asPlanTier(data.plan),
+    feature: String(data.feature || feature),
+    period: data.period,
+    used: Number(data.used ?? 0),
+    limit: data.limit === null || data.limit === undefined ? null : Number(data.limit),
+    remaining: data.remaining === null || data.remaining === undefined ? null : Number(data.remaining),
+    resets_at: data.resets_at ?? null,
+  };
+}
+
+/** The plan a learner really has right now, expiry included. */
+export async function resolveUserPlan(req: Request): Promise<PlanTier> {
+  return quotaBackend.plan(req);
+}
+
+function sendRefusal(
+  res: Response,
+  req: Request,
+  status: number,
+  code: string,
+  copy: { message: string; upgrade: string; upgradeUrl: string },
+  extra: Record<string, unknown> = {},
+): void {
+  const language = requestLanguage(req.headers['accept-language'] as string | undefined);
+  res.status(status).json({
+    code,
+    error: copy.message,
+    message_ar: language === 'ar' ? copy.message : undefined,
+    message_en: language === 'en' ? copy.message : undefined,
+    upgradeLabel: copy.upgrade,
+    upgradeUrl: copy.upgradeUrl,
+    ...extra,
+  });
 }
 
 /**
- * Server-side Plan Guard middleware:
- * Never trusts client-supplied `req.body.plan`. Resolves plan from Supabase `profiles`.
+ * Refuse a feature the plan does not include at all (the AI tutor on Spark,
+ * a certificate below Fluent). No counter is involved.
  */
 export function requirePlan(minPlan: PlanTier) {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const user = getSupabaseUser(res);
-    const plan = await resolveUserPlan(req, user.id);
+    const plan = await resolveUserPlan(req);
     res.locals.userPlan = plan;
 
     if (PLAN_RANK[plan] < PLAN_RANK[minPlan]) {
-      res.status(403).json({
-        code: 'PLAN_REQUIRED',
+      const language = requestLanguage(req.headers['accept-language'] as string | undefined);
+      sendRefusal(res, req, 403, 'PLAN_REQUIRED', planRequiredCopy(minPlan, plan, language), {
         requiredPlan: minPlan,
         currentPlan: plan,
-        upgradeUrl: '/pricing',
-        error: `This feature requires the ${minPlan.toUpperCase()} plan or higher. Upgrade at /pricing.`,
       });
       return;
     }
@@ -86,38 +178,79 @@ export function requirePlan(minPlan: PlanTier) {
 }
 
 /**
- * Server-side DB-backed AI Quota Guard:
- * Enforces Spark: 0, Flow: 20/month, Fluent/Guardian: unlimited.
- * Returns HTTP 429 when monthly quota is exceeded.
+ * Charge one unit of a metered feature, or refuse with a real Arabic sentence.
+ * The charge happens in the database, atomically, so the eleventh request on a
+ * ten-request allowance is refused even if ten arrive together.
  */
-export async function enforceAIQuota(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const user = getSupabaseUser(res);
-  const plan: PlanTier = res.locals.userPlan || (await resolveUserPlan(req, user.id));
-  res.locals.userPlan = plan;
+export function enforceQuota(feature: MeteredFeature, amountFor?: (req: Request) => number) {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const amount = Math.max(1, Math.round(amountFor ? amountFor(req) : 1));
 
-  const limit = MONTHLY_AI_QUOTAS[plan];
-  const used = await getMonthlyAIUsage(req, user.id);
-  res.locals.aiUsage = { used, limit, plan };
+    let decision: QuotaDecision;
+    try {
+      decision = await quotaBackend.consume(req, feature, amount);
+    } catch (error: any) {
+      // A database that cannot answer must not hand out free access, but a
+      // broken counter should not take the whole endpoint down either: the
+      // caller sees a clear refusal instead of a silent success.
+      console.error('[plan] quota check failed:', error?.message);
+      sendRefusal(res, req, 503, 'QUOTA_UNAVAILABLE', {
+        message: 'مش قادرين نتأكد من حدود باقتك دلوقتي. جرب تاني بعد لحظة.',
+        upgrade: 'شوف الباقات',
+        upgradeUrl: '/pricing',
+      });
+      return;
+    }
 
-  // In non-production dev/demo testing, allow Spark users up to 5 preview messages if explicitly enabled,
-  // otherwise enforce strict Spark: 0 / Flow: 20 / Fluent & Guardian: unlimited.
-  const effectiveLimit =
-    plan === 'spark' && process.env.ALLOW_SPARK_AI_PREVIEW === 'true' ? 5 : limit;
+    res.locals.quota = decision;
+    res.locals.userPlan = decision.plan;
 
-  if (used >= effectiveLimit) {
-    res.status(429).json({
-      code: 'QUOTA_EXCEEDED',
-      plan,
-      used,
-      limit: effectiveLimit,
-      upgradeUrl: '/pricing',
-      error:
-        effectiveLimit === 0
-          ? 'AI features are available on Flow (20/month) and Fluent (unlimited). Upgrade at /pricing.'
-          : `You have reached your monthly AI limit (${effectiveLimit} requests on ${plan}). Upgrade to Fluent for unlimited AI.`,
-    });
-    return;
-  }
+    if (!decision.allowed) {
+      const language = requestLanguage(req.headers['accept-language'] as string | undefined);
+      const copy = refusalCopy(decision, language);
+      const status = decision.reason === 'unauthenticated' ? 401 : decision.reason === 'not_in_plan' ? 403 : 429;
+      const code = decision.reason === 'unauthenticated' ? 'SIGN_IN_REQUIRED' : decision.reason === 'not_in_plan' ? 'PLAN_REQUIRED' : 'QUOTA_EXCEEDED';
 
-  next();
+      sendRefusal(res, req, status, code, copy, {
+        plan: decision.plan,
+        feature: decision.feature,
+        used: decision.used,
+        limit: decision.limit,
+        remaining: 0,
+        resetsAt: decision.resets_at ?? null,
+      });
+      return;
+    }
+
+    next();
+  };
 }
+
+/** The AI endpoints' shared guard. */
+export const enforceAIQuota = enforceQuota('ai_request');
+
+/**
+ * Charge if the learner still has allowance, and simply say no if he does not.
+ * Used where the free path is still useful — the study plan falls back to the
+ * built-in CEFR planner instead of showing an error to a Spark learner.
+ */
+export async function tryConsumeQuota(req: Request, feature: MeteredFeature, amount = 1): Promise<boolean> {
+  try {
+    const decision = await quotaBackend.consume(req, feature, Math.max(1, amount));
+    return decision.allowed;
+  } catch (error: any) {
+    console.error('[plan] quota check failed:', error?.message);
+    return false;
+  }
+}
+
+/** What is left, for the app to show a counter without spending anything. */
+export async function quotaSnapshot(req: Request, features: MeteredFeature[]): Promise<Record<string, QuotaDecision | null>> {
+  const out: Record<string, QuotaDecision | null> = {};
+  for (const feature of features) {
+    out[feature] = await quotaBackend.status(req, feature);
+  }
+  return out;
+}
+
+export { getSupabaseUser };

@@ -15,6 +15,22 @@ import express from 'express';
 import { createCertificateRouter } from '../dist/routes/certificates.js';
 import { createMemoryCertificateStore } from '../dist/lib/certificateStore.js';
 import { CERTIFICATE_PROGRESS_THRESHOLD } from '../dist/lib/certificate.js';
+import { setQuotaBackend } from '../dist/middleware/planGuard.js';
+
+// Issuing a certificate is a Fluent-and-up feature (migration 017 gates the
+// row, the route gates the request). This suite tests the certificate itself,
+// so it runs as a learner who has that plan.
+setQuotaBackend({
+  async plan() {
+    return 'fluent';
+  },
+  async consume() {
+    return { allowed: true, plan: 'fluent', feature: 'ai_request', used: 0, limit: null, remaining: null };
+  },
+  async status() {
+    return null;
+  },
+});
 
 const SECRET = 'test-secret-not-the-production-one';
 const SITE = 'https://lingovers.vercel.app';

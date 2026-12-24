@@ -20,7 +20,10 @@ export async function requireSupabaseAuth(req: Request, res: Response, next: Nex
     return;
   }
 
-  res.locals.supabaseUser = { id: user.id, email: user.email } satisfies SupabaseAuthUser;
+  const verified: SupabaseAuthUser = { id: user.id, email: user.email };
+  res.locals.supabaseUser = verified;
+  // Also on the request, so guards that only receive `req` can read it.
+  (req as Request & { supabaseUser?: SupabaseAuthUser }).supabaseUser = verified;
   next();
 }
 
