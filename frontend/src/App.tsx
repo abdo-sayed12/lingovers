@@ -13,6 +13,7 @@ const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const Onboarding = lazy(() => import('@/pages/Onboarding'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const Roadmap = lazy(() => import('@/pages/Roadmap'));
+const Lesson = lazy(() => import('@/pages/Lesson'));
 const Languages = lazy(() => import('@/pages/Languages'));
 const Reading = lazy(() => import('@/pages/Reading'));
 const StoryReader = lazy(() => import('@/pages/StoryReader'));
@@ -71,6 +72,7 @@ export default function App() {
                 <Route path="/app" element={<Dashboard />} />
                 <Route path="/app/onboarding" element={<Onboarding />} />
                 <Route path="/app/roadmap" element={<Roadmap />} />
+                <Route path="/app/roadmap/:unitId" element={<Lesson />} />
                 <Route path="/app/languages" element={<Languages />} />
                 <Route path="/app/reading" element={<Reading />} />
                 <Route path="/app/reading/:id" element={<StoryReader />} />
