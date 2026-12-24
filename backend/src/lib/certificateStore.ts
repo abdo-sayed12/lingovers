@@ -13,6 +13,7 @@ export interface CertificateRecord {
 }
 
 export interface LearnerLanguage {
+  /** The percentage of this learner's own level - the level the certificate is for. */
   progress: number;
   level: string;
 }
@@ -39,13 +40,31 @@ export function createSupabaseCertificateStore(): CertificateStore | null {
     async getLanguageProgress(userId, languageCode) {
       const { data } = await db
         .from('user_languages')
-        .select('progress, level')
+        .select('level')
         .eq('user_id', userId)
         .eq('language_code', languageCode)
         .maybeSingle();
       if (!data) return null;
-      return { progress: Number(data.progress) || 0, level: String(data.level || 'A0') };
+      const storedLevel = String(data.level || 'A0');
+
+      // Every level carries its own percentage (migration 022).  A certificate
+      // belongs to a level, so the one to offer is the highest level the
+      // learner has actually finished - not the level their row happens to
+      // say.  When nothing is finished yet, the stored level is reported with
+      // its own number so the refusal quotes the right one.
+      const { data: progress } = await db.rpc('language_progress', {
+        p_user: userId,
+        p_language: languageCode,
+      });
+      const levels = Array.isArray((progress as { levels?: unknown })?.levels)
+        ? ((progress as { levels: { level: string; percent: number; certificate?: boolean }[] }).levels)
+        : [];
+      const done = levels.filter((entry) => (entry.certificate ?? Number(entry.percent) >= 80)).pop();
+      if (done) return { progress: Number(done.percent) || 0, level: String(done.level) };
+      const stored = levels.find((entry) => entry.level === storedLevel);
+      return { progress: stored ? Number(stored.percent) || 0 : 0, level: storedLevel };
     },
+
     async findForUserAndLevel(userId, languageCode, level) {
       const { data } = await db
         .from('certificates')

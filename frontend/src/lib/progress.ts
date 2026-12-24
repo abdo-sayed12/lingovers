@@ -70,38 +70,30 @@ export interface ProgressResult {
   scopeLevel: string;
   /** Per-track counts, so the number can be explained instead of asserted. */
   tracks: { units: Track; stories: Track; podcasts: Track };
+  /** The level the headline number measures. */
+  currentLevel: string;
+  /** Every level's own percentage, in order. */
+  levels: LevelProgress[];
 }
 
-/**
- * The level whose curriculum the learner is working through: the highest level
- * in which they have completed a unit, capped at their stored level. Falls back
- * to the stored level when they have not completed a unit yet.
- */
-export function scopeLevelFor(input: ProgressInput): string {
-  const completed = new Set(input.completedIds);
-  const maxLevel = levelIndex(input.currentLevel);
-  let highest = -1;
-  for (const unit of input.units) {
-    const index = levelIndex(unit.level);
-    if (index <= maxLevel && index > highest && completed.has(unit.id)) highest = index;
-  }
-  return LEVEL_ORDER[highest >= 0 ? highest : maxLevel] || 'A0';
+/** One level, measured on its own: its units, its stories, its podcasts. */
+export interface LevelProgress {
+  level: string;
+  percent: number;
+  completedItems: number;
+  totalItems: number;
+  doneWeight: number;
+  totalWeight: number;
+  tracks: { units: Track; stories: Track; podcasts: Track };
+  /** The level's own certificate is earned at 80% of that level. */
+  certificate: boolean;
 }
 
-export function computeLanguageProgress(input: ProgressInput): ProgressResult {
+export const CERTIFICATE_THRESHOLD = 80;
+
+function levelProgress(input: ProgressInput, level: string): LevelProgress {
   const completed = new Set(input.completedIds);
-  const scopeLevel = scopeLevelFor(input);
-  const scopeIndex = levelIndex(scopeLevel);
-
-  // Every track is measured inside the scope level. Measuring stories and
-  // podcasts language-wide was the bug this replaced: a bigger library would
-  // have pushed an A0 learner's percentage down.
-  const inScope = (items: UnitRef[]) =>
-    items.filter((item) => levelIndex(item.level) === scopeIndex);
-
-  const units = inScope(input.units);
-  const stories = inScope(input.stories);
-  const podcasts = inScope(input.podcasts);
+  const inLevel = (items: UnitRef[]) => items.filter((item) => levelIndex(item.level) === levelIndex(level));
 
   let totalWeight = 0;
   let doneWeight = 0;
@@ -120,21 +112,51 @@ export function computeLanguageProgress(input: ProgressInput): ProgressResult {
     return { done, total: items.length };
   };
 
-  const tracks = {
-    units: track(units, PROGRESS_WEIGHTS.unit),
-    stories: track(stories, PROGRESS_WEIGHTS.story),
-    podcasts: track(podcasts, PROGRESS_WEIGHTS.podcast),
-  };
+  const units = track(inLevel(input.units), PROGRESS_WEIGHTS.unit);
+  const stories = track(inLevel(input.stories), PROGRESS_WEIGHTS.story);
+  const podcasts = track(inLevel(input.podcasts), PROGRESS_WEIGHTS.podcast);
 
   const percent = totalWeight > 0 ? Math.min(100, Math.round((doneWeight / totalWeight) * 100)) : 0;
 
   return {
+    level,
     percent,
     completedItems,
-    totalItems: units.length + stories.length + podcasts.length,
+    totalItems: units.total + stories.total + podcasts.total,
     doneWeight,
     totalWeight,
-    scopeLevel,
-    tracks,
+    tracks: { units, stories, podcasts },
+    certificate: percent >= CERTIFICATE_THRESHOLD,
+  };
+}
+
+/**
+ * Progress is measured per level, always.
+ *
+ * 015 measured one level at a time but chose it as "the highest level where a
+ * unit was completed", which moved in the wrong direction: starting A1 dropped
+ * the learner's A0 number and put the A0 certificate out of reach. Here every
+ * level keeps its own number forever, and the language's headline number is the
+ * level the learner is working through - the lowest level not yet at the
+ * certificate threshold, never above the level stored on their row.
+ */
+export function computeLanguageProgress(input: ProgressInput): ProgressResult {
+  const levels = LEVEL_ORDER.map((level) => levelProgress(input, level));
+  const storedIndex = levelIndex(input.currentLevel);
+  let currentIndex = levels.findIndex((entry, index) => index <= storedIndex && entry.percent < CERTIFICATE_THRESHOLD);
+  if (currentIndex < 0) currentIndex = storedIndex;
+  const current = levels[currentIndex];
+
+  return {
+    percent: current.percent,
+    completedItems: current.completedItems,
+    totalItems: current.totalItems,
+    doneWeight: current.doneWeight,
+    totalWeight: current.totalWeight,
+    /** The level the headline number measures (kept for callers written against 015). */
+    scopeLevel: current.level,
+    currentLevel: current.level,
+    tracks: current.tracks,
+    levels,
   };
 }

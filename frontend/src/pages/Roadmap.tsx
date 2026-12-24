@@ -339,10 +339,15 @@ export default function Roadmap() {
                       <p dir="auto" className="mt-1.5 text-xs leading-relaxed text-slate-300">
                         <strong className="text-violet-300">Can-Do:</strong> {u.can_do}
                       </p>
-                      <div className="mt-3 space-y-1 text-[11px] text-slate-400">
-                        <div dir="auto"><strong className="text-slate-300">Grammar:</strong> {u.grammar_focus}</div>
-                        <div dir="auto"><strong className="text-slate-300">Vocab:</strong> {u.vocab_theme}</div>
-                      </div>
+                      {/* 021 empties the grammar line on purpose: these units teach
+                          vocabulary, and a label with nothing after it reads worse
+                          than no line at all. The vocab theme is the title now, so
+                          it is not repeated here either. */}
+                      {u.grammar_focus ? (
+                        <div className="mt-3 space-y-1 text-[11px] text-slate-400">
+                          <div dir="auto"><strong className="text-slate-300">Grammar:</strong> {u.grammar_focus}</div>
+                        </div>
+                      ) : null}
                       <div className="mt-auto pt-4">
                         <Button
                           size="sm"
