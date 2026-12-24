@@ -419,9 +419,13 @@ export default function Dashboard() {
           <Card className="w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <span className="text-xs font-bold uppercase text-violet-300">
-                {cardIdx + 1} / {stats!.dueCards.length}
+                {/* dir="ltr" keeps the ratio reading position / total in both
+                    directions; bidi used to flip it to "26 / 2" in Arabic. */}
+                <span dir="ltr" className="inline-block">
+                  {cardIdx + 1} / {stats!.dueCards.length}
+                </span>
               </span>
-              <button onClick={() => setReviewOpen(false)}>
+              <button onClick={() => setReviewOpen(false)} aria-label={isRTL ? 'إغلاق المراجعة' : 'Close review'}>
                 <X size={18} className="text-slate-400" />
               </button>
             </div>
@@ -430,7 +434,7 @@ export default function Dashboard() {
               {activeCard.ipa && <div className="mt-1 text-sm italic text-slate-400">{activeCard.ipa}</div>}
               {revealed ? (
                 <div className="mt-5 border-t border-white/10 pt-4 text-sm text-slate-200">
-                  {activeCard.meaning || 'No definition saved.'}
+                  {activeCard.meaning || (isRTL ? 'لا يوجد معنى محفوظ.' : 'No definition saved.')}
                 </div>
               ) : (
                 <Button size="sm" className="mt-5" onClick={() => setRevealed(true)}>

@@ -262,13 +262,16 @@ export default function Listening() {
                           : 'bg-pink-500/20 text-pink-300 border border-pink-400/30'
                       }`}
                     >
-                      {activeGender === 'male' ? '👨 Male Voice' : '👩 Female Voice'} · {activeLine.speaker}
+                      {activeGender === 'male'
+                        ? isRTL ? '🎙️ صوت رجالي' : '👨 Male Voice'
+                        : isRTL ? '🎙️ صوت نسائي' : '👩 Female Voice'}{' '}
+                      · {activeLine.speaker}
                     </span>
                   </>
                 )}
               </span>
               <span className="text-slate-400">
-                Line {currentLineIdx + 1} / {transcript.length}
+                {isRTL ? 'السطر' : 'Line'} <span dir="ltr">{currentLineIdx + 1} / {transcript.length}</span>
               </span>
             </div>
             <div className="relative mb-2 flex h-12 items-end gap-0.5">
@@ -294,7 +297,7 @@ export default function Listening() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
-          <span className="me-1 text-xs font-semibold text-slate-400">Speed</span>
+          <span className="me-1 text-xs font-semibold text-slate-400">{isRTL ? 'السرعة' : 'Speed'}</span>
           {[0.8, 1, 1.25, 1.5].map((s) => (
             <button
               key={s}
@@ -307,8 +310,8 @@ export default function Listening() {
             </button>
           ))}
           <div className="ms-auto flex items-center gap-3">
-            <Toggle checked={transcriptOn} onChange={setTranscriptOn} label="Transcript" />
-            <Toggle checked={blurTranslation} onChange={setBlurTranslation} label="Blur key words" />
+            <Toggle checked={transcriptOn} onChange={setTranscriptOn} label={isRTL ? 'النص' : 'Transcript'} />
+            <Toggle checked={blurTranslation} onChange={setBlurTranslation} label={isRTL ? 'إخفاء الكلمات المفتاحية' : 'Blur key words'} />
           </div>
         </div>
       </Card>
@@ -317,9 +320,10 @@ export default function Listening() {
         {transcriptOn && (
           <Card className="p-5">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-bold text-white">Interactive Transcript</h3>
+              <h3 className="font-bold text-white">{isRTL ? 'النص التفاعلي' : 'Interactive Transcript'}</h3>
               <span className="flex items-center gap-1 text-xs text-slate-400">
-                <Sparkles size={12} className="text-amber-400" /> Male & Female Voices Auto-Switch
+                <Sparkles size={12} className="text-amber-400" />{' '}
+                {isRTL ? 'تبديل تلقائي بين الأصوات' : 'Male & Female Voices Auto-Switch'}
               </span>
             </div>
             <div className="scroll-thin max-h-[420px] space-y-3 overflow-y-auto pe-2" dir="ltr">
@@ -349,7 +353,7 @@ export default function Listening() {
                       <span className="font-mono text-[10px] text-slate-500">{line.time}</span>
                       {isCurrent && playing && (
                         <span className="ms-auto flex items-center gap-1 text-[10px] font-bold text-amber-300">
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" /> Speaking
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" /> {isRTL ? 'يتحدث' : 'Speaking'}
                         </span>
                       )}
                     </div>
@@ -385,7 +389,7 @@ export default function Listening() {
         <div className="space-y-5">
           <Card className="p-5">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-bold text-white">Comprehension Lab</h3>
+              <h3 className="font-bold text-white">{isRTL ? 'مختبر الفهم' : 'Comprehension Lab'}</h3>
               <span className="rounded-lg bg-violet-500/20 px-2.5 py-1 text-xs font-bold text-violet-300">+15 XP</span>
             </div>
             <p className="mb-3 text-sm font-semibold text-slate-100">{episode.quiz.question}</p>
@@ -418,18 +422,24 @@ export default function Listening() {
                 }`}
               >
                 {selectedAnswer === episode.quiz.correct
-                  ? `✅ Correct! ${episode.quiz.explanation || 'Progress saved.'}`
-                  : '❌ Not quite. Listen again and retry!'}
+                  ? isRTL
+                    ? `✅ صحيح! ${episode.quiz.explanation || 'تم حفظ التقدم.'}`
+                    : `✅ Correct! ${episode.quiz.explanation || 'Progress saved.'}`
+                  : isRTL
+                    ? '❌ مش دقيق. اسمع تاني وحاول من جديد!'
+                    : '❌ Not quite. Listen again and retry!'}
               </div>
             )}
           </Card>
 
           <Card className="p-4">
             <div className="mb-2 text-xs font-semibold text-slate-400">
-              Saved Vocabulary Deck ({savedWords.length})
+              {isRTL ? 'دفتر الكلمات المحفوظة' : 'Saved Vocabulary Deck'} (<span dir="ltr">{savedWords.length}</span>)
             </div>
             {savedWords.length === 0 ? (
-              <div className="text-xs text-slate-500">Click any underlined word in the transcript to save it.</div>
+              <div className="text-xs text-slate-500">
+                {isRTL ? 'اضغط على أي كلمة مسطرة في النص لحفظها.' : 'Click any underlined word in the transcript to save it.'}
+              </div>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {savedWords.map((w) => (
@@ -460,7 +470,7 @@ export default function Listening() {
             <p className="mb-3 text-sm text-slate-300">{popup.meaning}</p>
             <div className="flex gap-2">
               <Button size="sm" onClick={() => void addWord(popup.word, popup)} className="flex-1">
-                <Plus size={14} /> Add to Deck
+                <Plus size={14} /> {isRTL ? 'أضف للدفتر' : 'Add to Deck'}
               </Button>
               <Button size="sm" variant="secondary" onClick={() => speakSingleWord(popup.word)}>
                 <Volume2 size={14} />

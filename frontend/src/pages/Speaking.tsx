@@ -336,23 +336,36 @@ export default function Speaking() {
         <div className="rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">{error}</div>
       )}
 
-      <Card className="p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <Card className="p-4 sm:p-6">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
           <div className="text-xs font-bold uppercase tracking-wider text-violet-300">
-            SENTENCE {sentenceIdx + 1} OF {SENTENCES.length}
+            {isRTL ? `الجملة ${sentenceIdx + 1} من ${sentences.length}` : `Sentence ${sentenceIdx + 1} of ${sentences.length}`}
           </div>
-          <div className="flex gap-2">
-            <Button size="sm" variant="secondary" onClick={() => speakText(sentence, profile?.active_language || 'en', 1.0)}>
+          {/* Two columns on a phone, one row from sm up: the three actions can
+              never spill past the 390px and 360px edges. */}
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
+            <Button
+              size="sm"
+              variant="secondary"
+              className="px-2 text-center leading-snug"
+              onClick={() => speakText(sentence, profile?.active_language || 'en', 1.0)}
+            >
               <Volume2 size={14} /> {t('speaking.listenCorrect')} (1.0x)
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => speakText(sentence, profile?.active_language || 'en', 0.82)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="px-2 text-center leading-snug"
+              onClick={() => speakText(sentence, profile?.active_language || 'en', 0.82)}
+            >
               <Play size={14} /> {isRTL ? 'بطيء (0.7x)' : 'Slow (0.7x)'}
             </Button>
             <Button
               size="sm"
               variant="outline"
+              className="col-span-2 px-2 text-center leading-snug sm:col-span-1"
               onClick={() => {
-                setSentenceIdx((i) => (i + 1) % SENTENCES.length);
+                setSentenceIdx((i) => (i + 1) % sentences.length);
                 handleRetry();
                 setAttemptCount(0);
               }}
@@ -363,7 +376,7 @@ export default function Speaking() {
         </div>
 
         <div className="mb-5">
-          <ProgressBar value={((sentenceIdx + 1) / SENTENCES.length) * 100} color="bg-gradient-to-r from-violet-500 to-fuchsia-500" />
+          <ProgressBar value={((sentenceIdx + 1) / sentences.length) * 100} color="bg-gradient-to-r from-violet-500 to-fuchsia-500" />
         </div>
 
         {/* Live Word-by-Word Color Highlighting (Green = Correct, Red = Wrong, Click any word to hear it!) */}
@@ -386,7 +399,7 @@ export default function Speaking() {
                 key={idx}
                 type="button"
                 onClick={() => speakText(w.raw, profile?.active_language || 'en', 0.85)}
-                title="Click to hear pronunciation"
+                title={isRTL ? 'اضغط لسماع النطق' : 'Click to hear pronunciation'}
                 className={`rounded-xl border-2 px-3.5 py-2 text-lg font-bold transition-all hover:scale-105 ${
                   w.state === 'correct'
                     ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 shadow-[0_0_15px_rgba(16,185,129,0.25)]'
@@ -411,7 +424,7 @@ export default function Speaking() {
         <div className="flex flex-col items-center py-3">
           {recording && (
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-4 py-1.5 text-xs font-bold text-rose-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" /> RECORDING... {formatTime(seconds)}
+              <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" /> {isRTL ? 'جارٍ التسجيل...' : 'Recording...'} {formatTime(seconds)}
             </div>
           )}
 
@@ -523,7 +536,7 @@ export default function Speaking() {
               <div key={item.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="rounded-full bg-violet-500/20 px-2.5 py-0.5 text-xs font-bold text-violet-200">
-                    Score: {item.score ?? 0}%
+                    {isRTL ? 'النتيجة' : 'Score'}: <span dir="ltr">{item.score ?? 0}%</span>
                   </span>
                   <span className="text-[11px] text-slate-400">
                     {new Date(item.created_at).toLocaleDateString()}
@@ -546,7 +559,7 @@ export default function Speaking() {
                   )}
                 </div>
                 {item.transcript && (
-                  <p className="mb-3 text-xs italic text-slate-400">You said: "{item.transcript}"</p>
+                  <p className="mb-3 text-xs italic text-slate-400">{isRTL ? 'اللي قلته:' : 'You said:'} "{item.transcript}"</p>
                 )}
                 {item.localAudioUrl && <audio controls src={item.localAudioUrl} className="mb-3 h-8 w-full" />}
                 <div className="flex gap-2">
@@ -603,7 +616,7 @@ export default function Speaking() {
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && void handleSendRoleplay()}
-            placeholder={`Reply to ${activeRole.id}...`}
+            placeholder={isRTL ? `رد على ${activeRole.id}...` : `Reply to ${activeRole.id}...`}
             className="flex-1 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-violet-500 focus:outline-none"
           />
           <Button onClick={() => void handleSendRoleplay()} disabled={chatBusy}>

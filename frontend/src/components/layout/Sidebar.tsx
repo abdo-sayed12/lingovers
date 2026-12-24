@@ -30,24 +30,33 @@ export function Sidebar() {
     <>
       <button
         type="button"
-        aria-label={open ? (isRTL ? 'إغلاق القائمة الجانبية' : 'Close sidebar') : (isRTL ? 'فتح القائمة الجانبية' : 'Open sidebar')}
-        onClick={() => setOpen(!open)}
-        className="fixed start-4 top-4 z-50 rounded-xl border border-white/15 bg-[#120f24]/90 p-2 text-white backdrop-blur lg:hidden"
+        aria-label={isRTL ? 'فتح القائمة الجانبية' : 'Open sidebar'}
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="fixed start-3 top-2.5 z-50 rounded-xl border border-white/15 bg-[#120f24]/90 p-2 text-white backdrop-blur lg:hidden"
       >
-        {open ? <X size={20} /> : <Menu size={20} />}
+        <Menu size={20} />
       </button>
 
-      {open && <div className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} />}
+      {open && <div className="fixed inset-0 z-30 bg-black/70 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} />}
 
       <aside
-        className={`fixed top-0 z-40 flex h-screen w-64 flex-col border-e border-white/10 bg-[#0d0a1c]/95 backdrop-blur-xl transition-transform lg:sticky lg:translate-x-0 ${
+        className={`fixed inset-y-0 z-40 flex h-[100dvh] w-[min(17rem,86vw)] flex-col overflow-hidden border-e border-white/10 bg-[#0d0a1c] transition-transform lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:bg-[#0d0a1c]/95 lg:backdrop-blur-xl lg:translate-x-0 ${
           isRTL ? 'right-0' : 'left-0'
         } ${open ? 'translate-x-0' : isRTL ? 'translate-x-full' : '-translate-x-full'}`}
       >
-        <div className="border-b border-white/10 p-5">
-          <Link to="/" className="inline-flex items-center">
+        <div className="flex items-center gap-2 border-b border-white/10 p-4">
+          <Link to="/" className="inline-flex min-w-0 flex-1 items-center" onClick={() => setOpen(false)}>
             <LingoVerseLogo3D size="sm" subtitle="12 Languages · One World" />
           </Link>
+          <button
+            type="button"
+            aria-label={isRTL ? 'إغلاق القائمة الجانبية' : 'Close sidebar'}
+            onClick={() => setOpen(false)}
+            className="shrink-0 rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white lg:hidden"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <nav className="scroll-thin flex-1 space-y-1 overflow-y-auto p-3">

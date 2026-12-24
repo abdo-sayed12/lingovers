@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookmarkPlus, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { getStoryCoverUrl } from '@/lib/storyCovers';
 import { supabase } from '@/lib/supabase';
 import { bumpSkill, recalculateLanguageProgress, recordActivity } from '@/lib/learning';
@@ -41,6 +42,7 @@ export default function StoryReader() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { profile, refreshProfile } = useAuth();
+  const { isRTL } = useI18n();
   const [story, setStory] = useState<StoryDetail | null>(null);
   const [completed, setCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -84,7 +86,7 @@ export default function StoryReader() {
     if (savedWords.has(key)) return;
     // Optimistic UI update
     setSavedWords((prev) => new Set(prev).add(key));
-    setMessage(`Saved "${v.word}" to your vocabulary deck.`);
+    setMessage(isRTL ? `تم حفظ "${v.word}" في دفتر كلماتك.` : `Saved "${v.word}" to your vocabulary deck.`);
 
     const { error } = await supabase.from('vocabulary').upsert(
       {
@@ -107,7 +109,7 @@ export default function StoryReader() {
         next.delete(key);
         return next;
       });
-      setMessage(`Could not save "${v.word}". Please try again.`);
+      setMessage(isRTL ? `تعذر حفظ "${v.word}". حاول مرة أخرى.` : `Could not save "${v.word}". Please try again.`);
     }
   };
 
@@ -185,7 +187,7 @@ export default function StoryReader() {
           {(story.chapters || []).map((ch) => (
             <section key={ch.number}>
               <h2 className="mb-2 text-lg font-bold text-violet-200">
-                Chapter {ch.number}: {ch.title}
+                {isRTL ? `الفصل ${ch.number}: ${ch.title}` : `Chapter ${ch.number}: ${ch.title}`}
               </h2>
               <p className="font-serif text-lg leading-relaxed text-slate-200">{ch.content}</p>
             </section>
@@ -193,32 +195,49 @@ export default function StoryReader() {
         </div>
 
         <div className="mx-8 mb-8 flex items-center justify-between border-t border-white/10 pt-6">
-          <div className="text-sm text-slate-400">
-            {completed ? 'You have completed this story.' : 'Finished reading? Mark it complete to earn +20 XP.'}
+          <div className="min-w-0 flex-1 text-sm text-slate-400">
+            {completed
+              ? isRTL ? 'لقد أكملت هذه القصة.' : 'You have completed this story.'
+              : isRTL ? 'خلصت القراءة؟ علّم القصة كمكتملة لتكسب +20 XP.' : 'Finished reading? Mark it complete to earn +20 XP.'}
           </div>
           <Button onClick={handleComplete} disabled={saving} variant={completed ? 'secondary' : 'primary'}>
             <CheckCircle2 size={16} />
-            {saving ? 'Saving...' : completed ? 'Completed' : 'Mark as Complete (+20 XP)'}
+            {saving
+              ? isRTL ? 'جارٍ الحفظ...' : 'Saving...'
+              : completed
+                ? isRTL ? 'مكتملة' : 'Completed'
+                : isRTL ? 'علّم كمكتملة (+20 XP)' : 'Mark as Complete (+20 XP)'}
           </Button>
         </div>
       </Card>
 
       {story.vocab_words?.length > 0 && (
         <Card className="p-6">
-          <h3 className="mb-4 text-lg font-bold">Key Vocabulary</h3>
+          <h3 className="mb-4 text-lg font-bold">{isRTL ? 'الكلمات الأساسية' : 'Key Vocabulary'}</h3>
           <div className="grid gap-3 md:grid-cols-2">
             {story.vocab_words.map((v) => {
               const isSaved = savedWords.has(v.word.toLowerCase());
               return (
                 <div key={v.word} className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.05] p-3.5">
-                  <div>
-                    <div className="font-bold text-slate-900">
-                      {v.word} {v.ipa && <span className="text-xs font-normal text-slate-400">{v.ipa}</span>}
-                    </div>
-                    <div className="mt-0.5 text-xs text-slate-600">{v.meaning}</div>
+                  {/* Word, transcription and definition each own a block line, so
+                      they can never overlap at any width or in either direction. */}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="break-words text-base font-bold leading-snug text-slate-100">{v.word}</div>
+                    {v.ipa && (
+                      <div dir="ltr" className="break-words text-xs font-normal text-slate-400">
+                        {v.ipa}
+                      </div>
+                    )}
+                    <div className="break-words text-xs leading-relaxed text-slate-400">{v.meaning}</div>
                   </div>
-                  <Button size="sm" variant={isSaved ? 'secondary' : 'outline'} disabled={isSaved} onClick={() => handleSaveWord(v)}>
-                    <BookmarkPlus size={13} /> {isSaved ? 'Saved' : 'Save'}
+                  <Button
+                    size="sm"
+                    className="shrink-0"
+                    variant={isSaved ? 'secondary' : 'outline'}
+                    disabled={isSaved}
+                    onClick={() => handleSaveWord(v)}
+                  >
+                    <BookmarkPlus size={13} /> {isSaved ? (isRTL ? 'محفوظة' : 'Saved') : isRTL ? 'حفظ' : 'Save'}
                   </Button>
                 </div>
               );
