@@ -173,6 +173,51 @@ reads 33%, three of six German A0 units reads 50% in German at the same time, an
 one of six Arabic A0 units reads 17% for a second learner. Re-running 013 changes
 no count and no percentage.
 
+## The reading and listening libraries
+
+The app's Reading and Listening screens read `stories` and `podcasts`, while the
+content library shipped in 007 wrote `content_items`. Nothing copied one into the
+other, so both libraries were empty on a fresh database and the progress formula
+had nothing to count outside the units. Migration 014 copies the 007 library
+across, keeping the shapes the app already reads:
+
+| content_items | becomes | rows |
+| --- | --- | --- |
+| `reading` (body.chapters) | a story, chapters copied as chapters | 12 |
+| `dialogue` (body.turns) | a story, turns joined into one chapter, genre `dialogue` | 12 |
+| `listening` (body.turns + body.quiz) | a podcast episode, turns as transcript, quiz as the episode quiz | 2 |
+
+Two per language of reading and dialogue material, so every language has a
+reading library. `writing_topic` and `conversation_topic` are prompts, not library
+items, and stay in `content_items`.
+
+014 also adds two columns the Reading screen already selects and the schema never
+had (`stories.slug`, `stories.audio_minutes`), and makes `podcasts.quiz` default to
+an object, because Listening.tsx reads `episode.quiz.correct` rather than an array.
+
+With the libraries populated, the certificate arithmetic works the way
+`lib/progress.ts` describes. In English at A0: six units at 20, two stories at 20
+and one podcast at 15 is 175 weight; finishing the six units alone reads 69%, below
+the 80% threshold, and finishing the units plus the two stories reads 91%. In a
+language with no episode it is 160 weight, so units alone read 75% and units plus
+stories 100%.
+
+### The listening library is genuinely thin, and this is a content gap
+
+007 wrote two listening items in total: one Arabic, one English. So the Listening
+screen has an episode in Arabic and English and nothing in the other ten languages.
+That is not a mapping failure - there is no other listening material in
+`content_items` to copy.
+
+The obvious candidate to fill it, the curriculum's 529 unit dialogues, must not go
+in without a decision: progress counts *every* podcast of a language (weight 15)
+against *one level's* units (weight 20 each), so adding 46 episodes per language
+would put 690 weight against a level's 120 and drop a learner who finished every
+A0 unit from 69% to 14%. Making those episodes count would mean changing the
+progress model, which is exactly what 014 was told not to touch. The honest fix is
+to write real listening content, or to decide separately that the progress formula
+should be level-scoped for stories and podcasts too.
+
 ## Where the open data runs thin
 
 * **Korean.** Tatoeba holds only 15,953 Korean sentences, and only 1,127 words
