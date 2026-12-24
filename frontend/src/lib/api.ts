@@ -59,10 +59,11 @@ export class ApiTimeoutError extends Error {
 async function request<T>(path: string, init?: RequestInit, timeoutMs?: number): Promise<T> {
   const headers = await authHeaders();
   const controller = new AbortController();
+  // The deadline covers the body too: a server that answers with headers and then
+  // stalls would otherwise hang the caller forever.
   const timer = timeoutMs ? setTimeout(() => controller.abort(), timeoutMs) : null;
-  let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, {
+    const response = await fetch(`${API_BASE}${path}`, {
       ...init,
       signal: controller.signal,
       headers: {
@@ -70,25 +71,25 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs?: number):
         ...(init?.headers || {}),
       },
     });
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new Error(
+        response.ok
+          ? 'Unexpected server response (received HTML instead of JSON). Please check your API connection.'
+          : `Server error (${response.status}). Please try again.`,
+      );
+    }
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || `Request failed (${response.status})`);
+    }
+    return data as T;
   } catch (cause: any) {
     if (cause?.name === 'AbortError') throw new ApiTimeoutError();
     throw cause;
   } finally {
     if (timer) clearTimeout(timer);
   }
-  const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    throw new Error(
-      response.ok
-        ? 'Unexpected server response (received HTML instead of JSON). Please check your API connection.'
-        : `Server error (${response.status}). Please try again.`,
-    );
-  }
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || `Request failed (${response.status})`);
-  }
-  return data as T;
 }
 
 export async function generateStudyPlan(params: {

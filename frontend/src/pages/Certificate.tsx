@@ -49,16 +49,6 @@ export default function Certificate() {
         if (!mounted) return;
         if (cause instanceof NotEligibleError) {
           setBlocked({ progress: cause.progress, threshold: cause.threshold });
-          if (profile) {
-            loadLanguageProgress(profile.id, languageCode)
-              .then((result) => {
-                if (mounted) setBreakdown(result);
-              })
-              .catch((cause: unknown) => {
-                console.error('Certificate breakdown failed:', cause);
-                if (mounted) setBreakdownFailed(true);
-              });
-          }
         } else {
           setError(cause instanceof Error ? cause.message : 'Could not open this certificate.');
         }
@@ -71,6 +61,28 @@ export default function Certificate() {
       mounted = false;
     };
   }, [languageCode]);
+
+  // The breakdown needs the learner's id, which arrives with the profile. Loading
+  // it inside the issueCertificate catch meant that when the profile was still
+  // null at mount the request was skipped and never retried: the panel stayed
+  // empty with no error. It now loads, and retries, whenever the blocked state
+  // and the profile are both there.
+  useEffect(() => {
+    if (!blocked || !profile?.id) return;
+    let cancelled = false;
+    setBreakdownFailed(false);
+    loadLanguageProgress(profile.id, languageCode)
+      .then((result) => {
+        if (!cancelled) setBreakdown(result);
+      })
+      .catch((cause: unknown) => {
+        console.error('Certificate breakdown failed:', cause);
+        if (!cancelled) setBreakdownFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [blocked, profile?.id, languageCode]);
 
   if (loading) {
     return <Card className="mx-auto max-w-3xl p-8 text-center text-sm text-slate-400">Preparing your certificate…</Card>;

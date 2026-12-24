@@ -24,10 +24,11 @@ function buildFallbackPlan(input: {
 }): StudyPlan {
   const { languageName, level, goal, dailyMinutes, fullJourney, isRTL } = input;
   const next: Record<string, CEFRLevel> = { A0: 'A1', A1: 'A2', A2: 'B1', B1: 'B2', B2: 'C1', C1: 'C1' };
-  const week = (n: number, focus: string, tasks: string[]) => ({
+  const week = (n: number, phase: string, tasks: string[]) => ({
     week: n,
-    title: isRTL ? `الأسبوع ${n}` : `Week ${n}`,
-    focus,
+    // The dashboard already badges the week number, so the title carries the phase.
+    title: phase,
+    focus: isRTL ? `أسبوع ${n} من 4` : `Week ${n} of 4`,
     tasks,
   });
   return {
