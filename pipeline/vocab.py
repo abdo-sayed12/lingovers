@@ -117,9 +117,13 @@ def _pick_gloss(senses):
     return None, form_of_hits
 
 
+# A name entry is one whose definition *is* a name ("a male given name",
+# "a city in France").  A sense that merely mentions names is not a name entry:
+# the article "the" has a sense "used before a family name to refer to the whole
+# family", and rejecting the entry on that phrase lost the article entirely.
 NAME_GLOSS = re.compile(
     r"^(a|an)\s+(male|female|unisex)?\s*(given name|surname|patronymic|placename|place name)"
-    r"|\b(given name|surname|patronymic|family name)\b"
+    r"|^(a|an)?\s*(given name|surname|patronymic|family name)\b"
     r"|^a (city|town|village|province|region|river|mountain|country|state) in\b",
     re.IGNORECASE,
 )
