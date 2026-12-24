@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ClipboardList, Clock, Sparkles } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { generateStudyPlan, type StudyPlan } from '@/lib/api';
 import { recordActivity } from '@/lib/learning';
 import { supabase } from '@/lib/supabase';
@@ -27,6 +28,7 @@ interface QuestionRow {
 
 export default function PlacementTest() {
   const { profile, refreshProfile } = useAuth();
+  const { isRTL } = useI18n();
   const navigate = useNavigate();
   const [questions, setQuestions] = useState<QuestionRow[]>([]);
   const [started, setStarted] = useState(false);
