@@ -1,0 +1,605 @@
+{
+ "generated_from": "postgres schema built from supabase/migrations/001..012",
+ "totals": {
+  "units": 535,
+  "vocabulary": 21847,
+  "exercises": 37361,
+  "unit_texts": 1058
+ },
+ "exercises_by_kind": {
+  "multiple_choice": 21847,
+  "fill_blank": 7050,
+  "sentence_build": 4232,
+  "listening": 4232
+ },
+ "licences": {
+  "CC BY-SA 3.0": 43694,
+  "CC BY 2.0 FR": 17107
+ },
+ "levels": [
+  {
+   "language": "ar",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 276
+  },
+  {
+   "language": "ar",
+   "level": "A1",
+   "units": 8,
+   "words": 320,
+   "exercises": 560
+  },
+  {
+   "language": "ar",
+   "level": "A2",
+   "units": 8,
+   "words": 360,
+   "exercises": 558
+  },
+  {
+   "language": "ar",
+   "level": "B1",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "ar",
+   "level": "B2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "ar",
+   "level": "C1",
+   "units": 8,
+   "words": 360,
+   "exercises": 607
+  },
+  {
+   "language": "de",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 276
+  },
+  {
+   "language": "de",
+   "level": "A1",
+   "units": 8,
+   "words": 320,
+   "exercises": 559
+  },
+  {
+   "language": "de",
+   "level": "A2",
+   "units": 8,
+   "words": 360,
+   "exercises": 529
+  },
+  {
+   "language": "de",
+   "level": "B1",
+   "units": 8,
+   "words": 360,
+   "exercises": 536
+  },
+  {
+   "language": "de",
+   "level": "B2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "de",
+   "level": "C1",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "en",
+   "level": "A0",
+   "units": 6,
+   "words": 127,
+   "exercises": 268
+  },
+  {
+   "language": "en",
+   "level": "A1",
+   "units": 8,
+   "words": 315,
+   "exercises": 552
+  },
+  {
+   "language": "en",
+   "level": "A2",
+   "units": 8,
+   "words": 349,
+   "exercises": 594
+  },
+  {
+   "language": "en",
+   "level": "B1",
+   "units": 8,
+   "words": 346,
+   "exercises": 588
+  },
+  {
+   "language": "en",
+   "level": "B2",
+   "units": 8,
+   "words": 351,
+   "exercises": 595
+  },
+  {
+   "language": "en",
+   "level": "C1",
+   "units": 8,
+   "words": 347,
+   "exercises": 590
+  },
+  {
+   "language": "es",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 274
+  },
+  {
+   "language": "es",
+   "level": "A1",
+   "units": 8,
+   "words": 320,
+   "exercises": 559
+  },
+  {
+   "language": "es",
+   "level": "A2",
+   "units": 8,
+   "words": 360,
+   "exercises": 606
+  },
+  {
+   "language": "es",
+   "level": "B1",
+   "units": 8,
+   "words": 360,
+   "exercises": 602
+  },
+  {
+   "language": "es",
+   "level": "B2",
+   "units": 8,
+   "words": 359,
+   "exercises": 605
+  },
+  {
+   "language": "es",
+   "level": "C1",
+   "units": 8,
+   "words": 360,
+   "exercises": 606
+  },
+  {
+   "language": "fr",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 276
+  },
+  {
+   "language": "fr",
+   "level": "A1",
+   "units": 8,
+   "words": 319,
+   "exercises": 558
+  },
+  {
+   "language": "fr",
+   "level": "A2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "fr",
+   "level": "B1",
+   "units": 8,
+   "words": 358,
+   "exercises": 602
+  },
+  {
+   "language": "fr",
+   "level": "B2",
+   "units": 8,
+   "words": 360,
+   "exercises": 606
+  },
+  {
+   "language": "fr",
+   "level": "C1",
+   "units": 8,
+   "words": 356,
+   "exercises": 602
+  },
+  {
+   "language": "it",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 274
+  },
+  {
+   "language": "it",
+   "level": "A1",
+   "units": 8,
+   "words": 320,
+   "exercises": 557
+  },
+  {
+   "language": "it",
+   "level": "A2",
+   "units": 8,
+   "words": 358,
+   "exercises": 584
+  },
+  {
+   "language": "it",
+   "level": "B1",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "it",
+   "level": "B2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "it",
+   "level": "C1",
+   "units": 8,
+   "words": 360,
+   "exercises": 607
+  },
+  {
+   "language": "ja",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 276
+  },
+  {
+   "language": "ja",
+   "level": "A1",
+   "units": 8,
+   "words": 320,
+   "exercises": 560
+  },
+  {
+   "language": "ja",
+   "level": "A2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "ja",
+   "level": "B1",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "ja",
+   "level": "B2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "ja",
+   "level": "C1",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "ko",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 272
+  },
+  {
+   "language": "ko",
+   "level": "A1",
+   "units": 8,
+   "words": 320,
+   "exercises": 531
+  },
+  {
+   "language": "ko",
+   "level": "A2",
+   "units": 8,
+   "words": 360,
+   "exercises": 572
+  },
+  {
+   "language": "ko",
+   "level": "B1",
+   "units": 7,
+   "words": 315,
+   "exercises": 507
+  },
+  {
+   "language": "pt",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 275
+  },
+  {
+   "language": "pt",
+   "level": "A1",
+   "units": 8,
+   "words": 318,
+   "exercises": 556
+  },
+  {
+   "language": "pt",
+   "level": "A2",
+   "units": 8,
+   "words": 360,
+   "exercises": 603
+  },
+  {
+   "language": "pt",
+   "level": "B1",
+   "units": 8,
+   "words": 360,
+   "exercises": 604
+  },
+  {
+   "language": "pt",
+   "level": "B2",
+   "units": 8,
+   "words": 359,
+   "exercises": 606
+  },
+  {
+   "language": "pt",
+   "level": "C1",
+   "units": 8,
+   "words": 359,
+   "exercises": 605
+  },
+  {
+   "language": "ru",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 276
+  },
+  {
+   "language": "ru",
+   "level": "A1",
+   "units": 8,
+   "words": 320,
+   "exercises": 560
+  },
+  {
+   "language": "ru",
+   "level": "A2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "ru",
+   "level": "B1",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "ru",
+   "level": "B2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "ru",
+   "level": "C1",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "tr",
+   "level": "A0",
+   "units": 6,
+   "words": 131,
+   "exercises": 273
+  },
+  {
+   "language": "tr",
+   "level": "A1",
+   "units": 8,
+   "words": 318,
+   "exercises": 557
+  },
+  {
+   "language": "tr",
+   "level": "A2",
+   "units": 8,
+   "words": 358,
+   "exercises": 606
+  },
+  {
+   "language": "tr",
+   "level": "B1",
+   "units": 8,
+   "words": 353,
+   "exercises": 526
+  },
+  {
+   "language": "tr",
+   "level": "B2",
+   "units": 8,
+   "words": 356,
+   "exercises": 602
+  },
+  {
+   "language": "tr",
+   "level": "C1",
+   "units": 8,
+   "words": 357,
+   "exercises": 603
+  },
+  {
+   "language": "zh",
+   "level": "A0",
+   "units": 6,
+   "words": 132,
+   "exercises": 276
+  },
+  {
+   "language": "zh",
+   "level": "A1",
+   "units": 8,
+   "words": 320,
+   "exercises": 560
+  },
+  {
+   "language": "zh",
+   "level": "A2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "zh",
+   "level": "B1",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "zh",
+   "level": "B2",
+   "units": 8,
+   "words": 360,
+   "exercises": 608
+  },
+  {
+   "language": "zh",
+   "level": "C1",
+   "units": 8,
+   "words": 358,
+   "exercises": 605
+  }
+ ],
+ "audio": {
+  "recordings_usable": 48329,
+  "recordings_total": 1241049,
+  "accepted_licenses": [
+   "CC0 1.0",
+   "CC BY 4.0",
+   "CC BY-SA 4.0"
+  ],
+  "rejected_licenses": {
+   "CC BY-NC-ND 3.0": 949818,
+   "CC BY-NC 4.0": 167360,
+   "unstated": 75408
+  },
+  "vocabulary_examples_with_audio": 4216,
+  "vocabulary_examples": 21847,
+  "exercises_with_audio": 4682,
+  "exercises": 37361,
+  "listening_with_audio": 1619,
+  "listening": 4232,
+  "per_language": {
+   "ar": {
+    "vocab_with_audio": 0,
+    "vocab": 1892,
+    "text_sentences_with_audio": 0,
+    "text_sentences": 804
+   },
+   "de": {
+    "vocab_with_audio": 953,
+    "vocab": 1892,
+    "text_sentences_with_audio": 649,
+    "text_sentences": 768
+   },
+   "en": {
+    "vocab_with_audio": 1703,
+    "vocab": 1835,
+    "text_sentences_with_audio": 796,
+    "text_sentences": 828
+   },
+   "es": {
+    "vocab_with_audio": 37,
+    "vocab": 1891,
+    "text_sentences_with_audio": 42,
+    "text_sentences": 828
+   },
+   "fr": {
+    "vocab_with_audio": 446,
+    "vocab": 1885,
+    "text_sentences_with_audio": 491,
+    "text_sentences": 828
+   },
+   "it": {
+    "vocab_with_audio": 609,
+    "vocab": 1890,
+    "text_sentences_with_audio": 548,
+    "text_sentences": 826
+   },
+   "ja": {
+    "vocab_with_audio": 3,
+    "vocab": 1892,
+    "text_sentences_with_audio": 4,
+    "text_sentences": 828
+   },
+   "ko": {
+    "vocab_with_audio": 0,
+    "vocab": 1127,
+    "text_sentences_with_audio": 0,
+    "text_sentences": 518
+   },
+   "pt": {
+    "vocab_with_audio": 12,
+    "vocab": 1888,
+    "text_sentences_with_audio": 8,
+    "text_sentences": 828
+   },
+   "ru": {
+    "vocab_with_audio": 453,
+    "vocab": 1892,
+    "text_sentences_with_audio": 416,
+    "text_sentences": 828
+   },
+   "tr": {
+    "vocab_with_audio": 0,
+    "vocab": 1873,
+    "text_sentences_with_audio": 0,
+    "text_sentences": 790
+   },
+   "zh": {
+    "vocab_with_audio": 0,
+    "vocab": 1890,
+    "text_sentences_with_audio": 0,
+    "text_sentences": 828
+   }
+  }
+ }
+}

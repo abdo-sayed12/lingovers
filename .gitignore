@@ -22,3 +22,7 @@ frontend/public/covers/*.jpg
 frontend/public/earth-texture.jpg
 
 frontend/public/hero-cosmic-clean.jpg
+
+# curriculum pipeline scratch
+pipeline/__pycache__/
+pipeline/build/
