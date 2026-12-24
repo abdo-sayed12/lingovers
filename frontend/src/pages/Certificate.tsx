@@ -24,7 +24,7 @@ const DEFAULT_THRESHOLD = 80;
  * The learner's certificate for one language, in that language, printed from
  * the same fields the server renders into the PDF.
  *
- * Three states, matching the plan ladder the server enforces (migration 025):
+ * Three states, matching the plan ladder the server enforces (migration 026):
  *   Spark             a completion card inside the app, shown from day one
  *   Flow              the completion certificate, downloadable, not published
  *   Fluent and above  the verifiable certificate with its public check page

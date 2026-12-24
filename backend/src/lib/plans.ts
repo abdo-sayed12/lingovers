@@ -4,7 +4,7 @@
  * The database is the source of truth (public.plans / public.plan_limits);
  * this file is the typed mirror the API reads when it needs a limit without a
  * round trip, and the fallback when the database is unreachable. It must stay
- * equal to the seed in supabase/migrations/023_plans_and_entitlements.sql,
+ * equal to the seed in supabase/migrations/024_plans_and_entitlements.sql,
  * which itself comes from the live pricing page:
  *
  *   Spark    2 languages, A0–A1, 5 min audio a day, 0 AI calls, no certificate

@@ -1,5 +1,5 @@
 -- ============================================================
---  LingoVers · 024 · The owner's panel
+--  LingoVers · 026 · The owner's panel
 --
 --  Vodafone Cash, InstaPay and Fawry do not confirm themselves, so a plan
 --  is switched on by hand. This migration gives that hand a place to work:
@@ -1213,5 +1213,5 @@ grant execute on function public.submit_payment_request(text, text, text, text, 
 commit;
 
 -- ============================================================
---  Rollback: supabase/migrations/rollback/024_admin_panel_rollback.sql
+--  Rollback: supabase/migrations/rollback/025_admin_panel_rollback.sql
 -- ============================================================

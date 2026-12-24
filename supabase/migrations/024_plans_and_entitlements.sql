@@ -1,5 +1,5 @@
 -- ============================================================
---  LingoVers · 023 · Plans that are actually enforced
+--  LingoVers · 026 · Plans that are actually enforced
 --
 --  Until this migration the plans were words on a page. `profiles.plan`
 --  was a label nobody read on the server, so a free account could call the
@@ -698,5 +698,5 @@ grant execute on function public.level_rank(text) to anon, authenticated, servic
 commit;
 
 -- ============================================================
---  Rollback: supabase/migrations/rollback/023_plans_and_entitlements_rollback.sql
+--  Rollback: supabase/migrations/rollback/024_plans_and_entitlements_rollback.sql
 -- ============================================================

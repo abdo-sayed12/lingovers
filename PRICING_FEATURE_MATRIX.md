@@ -23,7 +23,7 @@
 - **Fluent (`Unlimited` Fair Use, 30 req/min rate limit)**: Flagship ARPU driver; 3-provider failover (`OpenAI → Gemini → Groq`) keeps unit cost low while ensuring 99.9% uptime.
 - **Guardian (`$99` one-time)**: Upfront cash-flow booster for early adopters; routes primarily through cost-efficient Gemini/Groq failover tiers.
 
-## Certificate ladder (migration 025)
+## Certificate ladder (migration 026)
 
 The certificate is not one thing, so the table names the three tiers the code
 now enforces:
