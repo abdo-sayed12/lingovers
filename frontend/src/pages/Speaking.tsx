@@ -399,16 +399,16 @@ export default function Speaking() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="mb-1 text-sm text-slate-400">
-            {isRTL ? 'استوديو التحدث · تلوين فوري للكلمات وسجل محفوظ' : 'Speaking Studio · Live Word Feedback & Saved History'}
+            {t('speaking.kicker')}
           </div>
           <h1 className="text-2xl font-bold text-white">
-            {isRTL ? 'مدرب النطق والمحادثة الذكي' : 'Pronunciation & Conversation Coach'}
+            {t('speaking.coach')}
           </h1>
           <div className="mt-2 flex items-center gap-2">
             <CEFRBadge level={profile?.activeLanguage.level || 'B1'} />
             <span className="text-xs font-semibold text-emerald-400">
               <CheckCircle2 size={12} className="me-1 inline" />
-              {isRTL ? <>المحاولة <Num>#{attemptCount + 1}</Num></> : <>Attempt <Num>#{attemptCount + 1}</Num></>}
+              {t('speaking.attempt', { n: attemptCount + 1 })}
             </span>
           </div>
         </div>
@@ -421,7 +421,7 @@ export default function Speaking() {
       <Card className="p-4 sm:p-6">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
           <div className="text-xs font-bold uppercase tracking-wider text-violet-300">
-            {isRTL ? `الجملة ${sentenceIdx + 1} من ${sentences.length}` : `Sentence ${sentenceIdx + 1} of ${sentences.length}`}
+            {t('speaking.sentenceOf', { n: sentenceIdx + 1, total: sentences.length })}
           </div>
           {/* Two columns on a phone, one row from sm up: the three actions can
               never spill past the 390px and 360px edges. */}
@@ -440,7 +440,7 @@ export default function Speaking() {
               className="px-2 text-center leading-snug"
               onClick={() => speakText(sentence, profile?.active_language || 'en', 0.82)}
             >
-              <Play size={14} /> {isRTL ? <>بطيء <Num>(0.7x)</Num></> : <>Slow <Num>(0.7x)</Num></>}
+              <Play size={14} /> {t('speaking.slow')}
             </Button>
             <Button
               size="sm"
@@ -452,7 +452,7 @@ export default function Speaking() {
                 setAttemptCount(0);
               }}
             >
-              {isRTL ? 'الجملة التالية' : 'Next'} <ArrowRight size={13} />
+              {t('speaking.next')} <ArrowRight size={13} />
             </Button>
           </div>
         </div>
@@ -464,13 +464,13 @@ export default function Speaking() {
         {/* Live Word-by-Word Color Highlighting (Green = Correct, Red = Wrong, Click any word to hear it!) */}
         <div className="mb-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5" dir={contentDirection(profile?.active_language)}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-            <span>{isRTL ? 'اضغط على أي كلمة لسماع نطقها الصحيح:' : 'Click any word to hear its exact pronunciation:'}</span>
+            <span>{t('speaking.clickWord')}</span>
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1 text-emerald-400">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> {isRTL ? 'نطق صحيح' : 'Correct'}
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> {t('speaking.correct')}
               </span>
               <span className="flex items-center gap-1 text-rose-400">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /> {isRTL ? 'يحتاج تصحيح' : 'Needs Practice'}
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /> {t('speaking.needsPractice')}
               </span>
             </div>
           </div>
@@ -487,7 +487,7 @@ export default function Speaking() {
                 key={idx}
                 type="button"
                 onClick={() => speakText(w.raw, profile?.active_language || 'en', 0.85)}
-                title={isRTL ? 'اضغط لسماع النطق' : 'Click to hear pronunciation'}
+                title={t('speaking.hearTitle')}
                 className={`rounded-xl border-2 px-3.5 py-2 text-lg font-bold transition-all hover:scale-105 ${
                   w.state === 'correct'
                     ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 shadow-[0_0_15px_rgba(16,185,129,0.25)]'
@@ -503,7 +503,7 @@ export default function Speaking() {
 
           {liveTranscript && (
             <div className="mt-4 rounded-xl bg-black/30 px-3.5 py-2 text-xs text-slate-300">
-              <strong className="text-violet-300">{isRTL ? 'اللي اتسمع منك:' : 'Heard:'}</strong> "{liveTranscript}"
+              <strong className="text-violet-300">{t('speaking.heard')}</strong> "{liveTranscript}"
             </div>
           )}
         </div>
@@ -512,7 +512,7 @@ export default function Speaking() {
         <div className="flex flex-col items-center py-3">
           {recording && (
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-4 py-1.5 text-xs font-bold text-rose-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" /> {isRTL ? 'جارٍ التسجيل...' : 'Recording...'} {formatTime(seconds)}
+              <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" /> {t('speaking.recording')} {formatTime(seconds)}
             </div>
           )}
 
@@ -530,8 +530,8 @@ export default function Speaking() {
 
           <div className="mt-2.5 text-xs text-slate-400">
             {recording
-              ? isRTL ? 'تحدث الآن ثم اضغط لإيقاف التسجيل' : 'Speak clearly, then click to stop'
-              : isRTL ? 'اضغط على المايك واقرأ الجملة بصوتك' : 'Tap the mic and read the sentence aloud'}
+              ? t('speaking.speakStop')
+              : t('speaking.tapMic')}
           </div>
 
           {audioUrl && !recording && (
@@ -552,7 +552,7 @@ export default function Speaking() {
       {result && (
         <div className="grid gap-5 md:grid-cols-2">
           <Card className="p-5">
-            <h3 className="mb-4 font-bold text-white">{isRTL ? 'نتيجة التحقق من النطق' : 'Pronunciation Verification'}</h3>
+            <h3 className="mb-4 font-bold text-white">{t('speaking.verification')}</h3>
             <div className="flex items-center gap-6">
               <ProgressRing value={result.score} size={110} stroke={10} />
               <div className="flex-1 space-y-2 text-sm text-slate-300">
@@ -560,7 +560,7 @@ export default function Speaking() {
                 {wrongWords.length > 0 && (
                   <div className="pt-1">
                     <div className="mb-1.5 text-xs font-bold text-rose-300">
-                      {isRTL ? 'اضغط على الكلمات الحمراء لسماع النطق الصح وحاول تاني:' : 'Tap missed words to hear them, then retry:'}
+                      {t('speaking.tapMissed')}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {wrongWords.map((w, i) => (
@@ -583,7 +583,7 @@ export default function Speaking() {
             <div>
               <div className="mb-2 flex items-center gap-2">
                 <Sparkles size={18} className="text-amber-400" />
-                <h3 className="font-bold text-white">{isRTL ? 'تدريب سريع قبل المحاولة الثانية' : 'Quick Coaching Tip (+15 XP)'}</h3>
+                <h3 className="font-bold text-white">{t('speaking.coachTip')}</h3>
               </div>
               <div className="space-y-2 text-sm text-slate-300">
                 {result.focus && <div className="rounded-xl bg-amber-500/10 p-3 text-amber-200">💡 {result.focus}</div>}
@@ -604,19 +604,19 @@ export default function Speaking() {
 
       {/* Saved Speaking History */}
       <Card className="p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <History size={18} className="text-violet-400" />
-            <h3 className="font-bold text-white">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <History size={18} className="shrink-0 text-violet-400" />
+            <h3 className="min-w-0 font-bold text-white">
               {t('speaking.history')} (<Num>{history.length}</Num>)
             </h3>
           </div>
-          <span className="text-xs text-slate-400">{isRTL ? 'محفوظ تلقائيًا في حسابك' : 'Auto-saved to your account'}</span>
+          <span className="text-xs text-slate-400">{t('speaking.autoSaved')}</span>
         </div>
 
         {history.length === 0 ? (
           <p className="text-sm text-slate-400">
-            {isRTL ? 'لسه مفيش محاولات محفوظة. سجل أول جملة واضغط "تحقق من النطق"!' : 'No attempts saved yet. Record a sentence and click Check Pronunciation!'}
+            {t('speaking.noAttempts')}
           </p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
@@ -624,7 +624,7 @@ export default function Speaking() {
               <div key={item.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="rounded-full bg-violet-500/20 px-2.5 py-0.5 text-xs font-bold text-violet-200">
-                    {isRTL ? 'النتيجة' : 'Score'}: <span dir="ltr">{item.score ?? 0}%</span>
+                    {t('speaking.score')}: <span dir="ltr">{item.score ?? 0}%</span>
                   </span>
                   <span className="text-[11px] text-slate-400">
                     <Num>{new Date(item.created_at).toLocaleDateString()}</Num>
@@ -647,7 +647,7 @@ export default function Speaking() {
                   )}
                 </div>
                 {item.transcript && (
-                  <p className="mb-3 text-xs italic text-slate-400">{isRTL ? 'اللي قلته:' : 'You said:'} "{item.transcript}"</p>
+                  <p className="mb-3 text-xs italic text-slate-400">{t('speaking.youSaid')} "{item.transcript}"</p>
                 )}
                 {item.localAudioUrl && <audio controls src={item.localAudioUrl} className="mb-3 h-8 w-full" />}
                 <div className="flex gap-2">
@@ -665,7 +665,7 @@ export default function Speaking() {
       <Card className="p-6">
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <Sparkles size={18} className="text-amber-400" />
-          <h3 className="font-bold text-white">{isRTL ? 'محادثة Roleplay ذكية' : 'Interactive AI Roleplay'}</h3>
+          <h3 className="font-bold text-white">{t('speaking.roleplay')}</h3>
           <div className="ms-auto flex flex-wrap gap-2">
             {ROLEPLAYS.map((r) => (
               <button
@@ -704,11 +704,11 @@ export default function Speaking() {
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && void handleSendRoleplay()}
-            placeholder={isRTL ? `رد على ${activeRole.id}...` : `Reply to ${activeRole.id}...`}
+            placeholder={t('speaking.replyTo', { role: activeRole.id })}
             className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-violet-500 focus:outline-none"
           />
           <Button onClick={() => void handleSendRoleplay()} disabled={chatBusy}>
-            <Send size={15} /> {chatBusy ? '...' : isRTL ? 'إرسال' : 'Send'}
+            <Send size={15} /> {chatBusy ? '...' : t('speaking.send')}
           </Button>
         </div>
       </Card>
