@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, Save, Sparkles } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { analyzeWriting, askWritingCoach } from '@/lib/api';
 import { bumpSkill, recordActivity } from '@/lib/learning';
 import { supabase } from '@/lib/supabase';
@@ -10,6 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import type { WritingSuggestion } from '@/types';
 import { XP } from '@/lib/xp';
+import { Num } from '@/components/ui/Num';
 
 interface WritingTopic {
   slug: string;
@@ -27,6 +29,7 @@ const COLOR_MAP: Record<string, string> = {
 
 export default function Writing() {
   const { profile, refreshProfile } = useAuth();
+  const { isRTL } = useI18n();
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
@@ -215,8 +218,21 @@ export default function Writing() {
             spellCheck="false"
           />
           <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-            <span>{wordCount} words</span>
-            <span>Click "Analyse with AI" to score and save feedback (+10 XP)</span>
+            <span>
+              <Num>{wordCount}</Num> {isRTL ? 'كلمة' : 'words'}
+            </span>
+            <span>
+              {isRTL ? (
+                <>
+                  اضغط "تحليل بالذكاء الاصطناعي" عشان تاخد تقييم وتحفظه{' '}
+                  <Num>(+10 XP)</Num>
+                </>
+              ) : (
+                <>
+                  Click &quot;Analyse with AI&quot; to score and save feedback <Num>(+10 XP)</Num>
+                </>
+              )}
+            </span>
           </div>
         </Card>
 

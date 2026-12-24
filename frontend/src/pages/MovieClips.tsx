@@ -244,7 +244,12 @@ export default function MovieClips() {
             </Card>
             <div className="flex justify-end">
               <Button onClick={() => void handleCompleteClip()} variant={completedIds.has(clip.id) ? 'secondary' : 'primary'}>
-                <CheckCircle2 size={15} /> {completedIds.has(clip.id) ? 'Scene Mastered' : 'Mark Scene Mastered (+15 XP)'}
+                <CheckCircle2 size={15} />{' '}
+                {completedIds.has(clip.id) ? (
+                  'Scene Mastered'
+                ) : (
+                  <>Mark Scene Mastered <Num>(+15 XP)</Num></>
+                )}
               </Button>
             </div>
           </div>
@@ -320,7 +325,7 @@ export default function MovieClips() {
           <div className="mb-4 rounded-xl border border-white/10 bg-white/[0.06] p-4 text-lg font-bold text-white">"{mainLine?.en}"</div>
           <div className="flex gap-2">
             <Button onClick={() => playLine(mainLine?.en)}><Play size={14} /> Play Model Audio</Button>
-            <Button variant="accent" onClick={() => void handleCompleteClip()}><CheckCircle2 size={14} /> Complete Drill (+15 XP)</Button>
+            <Button variant="accent" onClick={() => void handleCompleteClip()}><CheckCircle2 size={14} /> Complete Drill <Num>(+15 XP)</Num></Button>
           </div>
         </Card>
       )}
