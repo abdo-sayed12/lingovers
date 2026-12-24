@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, Award, BookMarked, BookOpen, CheckCircle2, ChevronRight, Clock, Flame,
-  GraduationCap, Headphones, Mic, PenLine, RefreshCw, Sparkles, X, Zap,
+  GraduationCap, Hand, Headphones, Mic, PenLine, RefreshCw, Sparkles, X, Zap,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { flagUrl, useI18n } from '@/context/I18nContext';
@@ -208,7 +208,7 @@ export default function Dashboard() {
           </div>
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-extrabold text-white">
-              {t('dash.hi')} {profile?.name || 'Learner'} <span aria-hidden="true">👋</span>
+              {t('dash.hi')} {profile?.name || 'Learner'} <Hand size={22} className="inline-block align-[-4px] text-amber-300" aria-hidden />
             </h1>
             <p className="mt-1 flex items-center gap-2 text-sm text-slate-400">
               <CEFRBadge level={activeLang?.level || 'A0'} />

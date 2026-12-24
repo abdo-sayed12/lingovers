@@ -142,7 +142,7 @@ export default function Languages() {
         <div className="mt-3 space-y-0.5 text-xs text-slate-300">
           <div><Num>{l.storyCount}</Num> {t('roadmap.stories')}</div>
           <div><Num>{l.xpTotal.toLocaleString()} XP</Num> · <Num>{l.streakDays}</Num> {isRTL ? 'يوم' : l.streakDays === 1 ? 'day' : 'days'}</div>
-          <div><Num>{Math.round(l.minutesStudied)} min</Num></div>
+          <div><Num>{Math.round(l.minutesStudied)}</Num> {isRTL ? 'دقيقة' : 'min'}</div>
         </div>
         {l.enrolled && certificateThreshold !== null && l.progress >= certificateThreshold && (
           <Button size="sm" variant="secondary" className="mt-3 w-full text-amber-300" onClick={() => navigate(`/app/certificate/${l.code}`)}>
@@ -192,7 +192,7 @@ export default function Languages() {
               viewMode === 'carousel' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'
             }`}
           >
-            <Layers size={14} /> 3D Coverflow
+            <Layers size={14} /> {isRTL ? 'عرض ثلاثي الأبعاد' : '3D Coverflow'}
           </button>
           <button
             type="button"
@@ -201,7 +201,7 @@ export default function Languages() {
               viewMode === 'grid' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'
             }`}
           >
-            <LayoutGrid size={14} /> Grid
+            <LayoutGrid size={14} /> {isRTL ? 'شبكة' : 'Grid'}
           </button>
         </div>
       </div>

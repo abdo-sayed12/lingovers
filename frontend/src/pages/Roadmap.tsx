@@ -182,7 +182,7 @@ export default function Roadmap() {
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-white">{t('roadmap.title')}</h1>
+          <h1 className="text-3xl font-extrabold leading-snug text-white">{t('roadmap.title')}</h1>
           <p className="mt-1 flex items-center gap-2 text-slate-400">
             <img src={flagUrl(profile?.activeLanguage.code || 'en')} alt="" className="h-3.5 w-5 rounded-[2px] object-cover" />
             <span>{profile?.activeLanguage.name} · {t('roadmap.subtitle')}</span>
@@ -204,6 +204,14 @@ export default function Roadmap() {
         <Card className="p-8 text-center text-sm text-slate-400">Loading CEFR curriculum...</Card>
       ) : (
         <>
+          {levels.length === 0 && (
+            <Card className="p-6 text-center text-sm text-slate-400">
+              {isRTL
+                ? 'لسه مفيش وحدات لهذه اللغة. جرّب لغة تانية من المبدّل.'
+                : 'No units for this language yet. Try another language from the switcher.'}
+            </Card>
+          )}
+          {levels.length > 0 && (
           <Card className="p-6">
             <div className="scroll-thin flex items-center justify-between overflow-x-auto pb-2">
               {levels.map((lv, i) => {
@@ -239,6 +247,7 @@ export default function Roadmap() {
               })}
             </div>
           </Card>
+          )}
 
           {activeLevelObj && (
             <Card className="p-6">
