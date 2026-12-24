@@ -28,7 +28,6 @@ export default function AITutor() {
 
   const [status, setStatus] = useState<AIStatus | null>(null);
   const [mode, setMode] = useState('conversation');
-  const [usedToday, setUsedToday] = useState(0);
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
     {
       role: 'assistant',
@@ -104,8 +103,9 @@ export default function AITutor() {
         controller.signal,
       );
 
-      setUsedToday((u) => u + 1);
       await recordActivity('ai_tutor_chat', 5, `AI Tutor (${mode})`, profile.active_language);
+      // Re-read the server's counter so the bar always shows what was really charged.
+      void getAIStatus().then(setStatus).catch(() => {});
       await refreshProfile();
     } catch (err: any) {
       if (err?.name !== 'AbortError') {
