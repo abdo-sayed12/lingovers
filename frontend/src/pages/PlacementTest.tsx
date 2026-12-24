@@ -81,6 +81,7 @@ export default function PlacementTest() {
       let plan: StudyPlan | null = null;
       try {
         plan = await generateStudyPlan({
+        locale: isRTL ? 'ar' : 'en',
           level: estimated,
           languageName: profile.activeLanguage.name,
           goal: profile.learning_goal || 'General Fluency',

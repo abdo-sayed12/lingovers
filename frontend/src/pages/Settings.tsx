@@ -33,7 +33,9 @@ export default function Settings() {
         // The column is `xp`; `xp_earned` never existed in any migration, so this
         // query failed and the export produced nothing.
         supabase.from('activity_log').select('action, xp, detail, created_at').eq('user_id', profile.id).limit(200),
-        supabase.from('writing_drafts').select('title, content, created_at').eq('user_id', profile.id),
+        // writing_drafts carries updated_at; it has no created_at, and the export
+        // used to fail on exactly that column.
+        supabase.from('writing_drafts').select('title, content, updated_at').eq('user_id', profile.id),
       ]);
 
       // supabase-js reports failures in `error` instead of throwing, so the old
@@ -59,10 +61,13 @@ export default function Settings() {
       URL.revokeObjectURL(url);
       setNotice(isRTL ? 'تم تصدير بياناتك بصيغة JSON بنجاح.' : 'Your personal data has been exported as JSON.');
     } catch (err: any) {
+      // The learner gets a plain sentence; the database's own words go to the
+      // console for us, never onto the screen.
+      console.error('Data export failed:', err);
       setNotice(
         isRTL
-          ? `تعذر تصدير بياناتك دلوقتي. جرّب تاني، ولو المشكلة كمّلت كلّمنا وهنبعتلك نسخة من بياناتك. (${err?.message || 'خطأ غير معروف'})`
-          : `Could not export your data right now. Try again, and if it keeps failing contact us and we will send you a copy. (${err?.message || 'unknown error'})`,
+          ? 'تعذر تصدير بياناتك دلوقتي. جرّب تاني، ولو المشكلة كمّلت كلّمنا وهنبعتلك نسخة من بياناتك. (حصل خطأ)'
+          : 'Could not export your data right now. Try again, and if it keeps failing contact us and we will send you a copy. (Something went wrong)',
       );
     } finally {
       setExporting(false);

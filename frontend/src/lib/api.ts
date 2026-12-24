@@ -78,6 +78,8 @@ export async function generateStudyPlan(params: {
   goal: string;
   dailyMinutes: number;
   fullJourney?: boolean;
+  /** Interface language, so the plan comes back in the language the learner reads. */
+  locale?: 'ar' | 'en';
 }): Promise<StudyPlan> {
   return request<StudyPlan>('/api/ai/study-plan', {
     method: 'POST',

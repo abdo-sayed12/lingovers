@@ -270,10 +270,14 @@ router.post('/study-plan', async (req: Request, res: Response) => {
   const goal = String(req.body?.goal || 'General Fluency').slice(0, 100);
   const dailyMinutes = Math.max(10, Math.min(180, Number(req.body?.dailyMinutes) || 20));
   const fullJourney = Boolean(req.body?.fullJourney);
+  // The plan is read inside the app, so it must speak the interface language.
+  const wantsArabic = String(req.body?.locale || 'en').toLowerCase().startsWith('ar');
+  const copyLanguage = wantsArabic ? 'Arabic' : 'English';
 
   const systemPrompt = `You are an experienced CEFR language curriculum designer. Return ONLY valid JSON with:
 {"summary":"short personalized summary","targetLevel":"A1|A2|B1|B2|C1","focusSkills":["skill1","skill2","skill3"],"weeklyPlan":[{"week":1,"title":"...","focus":"...","tasks":["task1","task2","task3"]}]}
-Include exactly 4 weeks aligned with the Council of Europe CEFR framework.`;
+Include exactly 4 weeks aligned with the Council of Europe CEFR framework.
+Write every human-readable value - summary, focusSkills, and each week's title, focus and tasks - in ${copyLanguage}. Keep JSON keys and CEFR codes in English.`;
   const userPrompt = `Language: ${languageName}\nCurrent CEFR Level: ${level}\nGoal: ${goal}\nDaily study time: ${dailyMinutes} minutes\nFull A0-C1 journey mode: ${fullJourney}`;
 
   const aiRes = await runWithAIFailover(systemPrompt, [], userPrompt, 0.4, true);

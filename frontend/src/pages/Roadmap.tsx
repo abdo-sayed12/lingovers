@@ -12,6 +12,7 @@ import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { StatCard } from '@/components/ui/StatCard';
 import { Num } from '@/components/ui/Num';
+import { levelDescription, levelTitle } from '@/lib/levelCopy';
 import type { CEFRLevel } from '@/types';
 
 interface CEFRUnit {
@@ -281,9 +282,13 @@ export default function Roadmap() {
                 <div>
                   <div className="flex items-center gap-2">
                     <CEFRBadge level={activeLevelObj.level} size="lg" />
-                    <h2 dir="auto" className="text-xl font-bold text-white">{activeLevelObj.title}</h2>
+                    <h2 dir="auto" className="text-xl font-bold text-white">
+                      {levelTitle(activeLevelObj.level, isRTL, activeLevelObj.title)}
+                    </h2>
                   </div>
-                  <p dir="auto" className="mt-1 text-sm text-slate-400">{activeLevelObj.description}</p>
+                  <p dir="auto" className="mt-1 text-sm text-slate-400">
+                    {levelDescription(activeLevelObj.level, isRTL, activeLevelObj.description)}
+                  </p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="secondary" onClick={() => navigate('/app/reading')}>

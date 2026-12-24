@@ -52,6 +52,7 @@ export default function Onboarding() {
     setError(null);
     try {
       const plan = await generateStudyPlan({
+        locale: isRTL ? 'ar' : 'en',
         level: fullJourney ? 'A0' : selectedLevel,
         languageName: profile.activeLanguage.name,
         goal,
