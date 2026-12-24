@@ -262,12 +262,12 @@ export default function Landing() {
               {/* Auth Action Buttons */}
               <div className="mt-5 grid grid-cols-2 gap-2.5">
                 <Link to="/auth" onClick={() => setMenuOpen(false)}>
-                  <Button variant="secondary" className="w-full py-2.5">
+                  <Button variant="secondary" className="w-full whitespace-nowrap px-2 py-2.5 text-[13px]">
                     <LogIn size={15} /> {t('landing.signIn')}
                   </Button>
                 </Link>
                 <Link to="/auth" onClick={() => setMenuOpen(false)}>
-                  <Button className="w-full py-2.5">
+                  <Button className="w-full whitespace-nowrap px-2 py-2.5 text-[13px]">
                     {isRTL ? 'ابدأ مجاناً' : 'Start Free'} <ArrowRight size={15} />
                   </Button>
                 </Link>
@@ -286,7 +286,7 @@ export default function Landing() {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="font-editorial mb-1.5 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest text-violet-200 backdrop-blur-md sm:text-[11px]"
+              className="font-editorial mb-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-violet-200 backdrop-blur-md sm:gap-2 sm:px-3.5 sm:text-[11px] sm:tracking-widest"
             >
               <Sparkles size={12} className="text-amber-300" />
               {t('landing.badge')}
@@ -308,7 +308,10 @@ export default function Landing() {
                   {
                     text: 'LingoVerse',
                     render: (
-                      <span className="inline-flex items-baseline">
+                      // The brand is Latin: dir="ltr" keeps it reading LingoVerse
+                      // even on the Arabic page, where the page direction would
+                      // otherwise lay the two halves out as "VerseLingo".
+                      <span dir="ltr" className="inline-flex items-baseline">
                         <span className="text-white">Lingo</span>
                         <span className="bg-gradient-to-r from-violet-300 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">
                           Verse

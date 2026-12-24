@@ -379,7 +379,13 @@ export default function Pricing() {
               )}
             </span>
 
-            <h1 className="mt-5 bg-gradient-to-b from-white via-[#f3eeff] to-[#c4b5fd] bg-clip-text text-[36px] font-bold leading-[1.08] tracking-[-0.03em] text-transparent [filter:drop-shadow(0_4px_12px_rgba(139,92,246,0.28))] sm:text-5xl lg:text-[58px]">
+            {/* Negative tracking squeezes the Arabic joins until they read as a
+                tatweel, so Arabic keeps its natural spacing. */}
+            <h1
+              className={`mt-5 bg-gradient-to-b from-white via-[#f3eeff] to-[#c4b5fd] bg-clip-text text-[36px] font-bold leading-[1.08] text-transparent [filter:drop-shadow(0_4px_12px_rgba(139,92,246,0.28))] sm:text-5xl lg:text-[58px] ${
+                isRTL ? 'tracking-normal' : 'tracking-[-0.03em]'
+              }`}
+            >
               {isRTL ? 'خطط واضحة وشفافة.' : 'Plans and Pricing'}
             </h1>
 

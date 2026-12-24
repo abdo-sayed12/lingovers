@@ -13,6 +13,7 @@ import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { speak } from '@/lib/tts';
+import { isUsablePracticeLine } from '@/lib/text';
 import { formatTime } from '@/lib/utils';
 
 const SENTENCES = [
@@ -104,7 +105,10 @@ export default function Speaking() {
         const lines = (data as { body?: { turns?: { text?: string }[] } }[])
           .flatMap((row) => row.body?.turns || [])
           .map((turn) => (turn.text || '').trim())
-          .filter((text) => text.split(/\s+/).length >= 4);
+          // Word counts mean nothing in Japanese or Chinese: the filter asks the
+          // script for its own unit, so those lines survive instead of falling
+          // back to the built-in English sentences.
+          .filter(isUsablePracticeLine);
         if (lines.length) {
           setSentences(lines.slice(0, 12));
           setSentenceIdx(0);
