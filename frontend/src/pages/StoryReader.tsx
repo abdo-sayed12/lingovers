@@ -214,7 +214,7 @@ export default function StoryReader() {
           ))}
         </div>
 
-        <div className="mx-8 mb-8 flex items-center justify-between border-t border-white/10 pt-6">
+        <div className="mx-4 mb-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 sm:mx-8">
           <div className="min-w-0 flex-1 text-sm text-slate-400">
             {completed
               ? isRTL ? 'لقد أكملت هذه القصة.' : 'You have completed this story.'
