@@ -32,6 +32,9 @@ export function flagUrl(countryOrLangCode: string): string {
 }
 
 export type TranslationKey =
+  | 'nav.aiTutor' | 'nav.openSidebar' | 'nav.closeSidebar'
+  | 'footer.platform' | 'footer.home' | 'footer.contact' | 'footer.legal'
+  | 'footer.privacy' | 'footer.terms' | 'footer.refund' | 'footer.createdBy' | 'footer.rights'
   | 'nav.dashboard' | 'nav.roadmap' | 'nav.languages' | 'nav.reading' | 'nav.listening'
   | 'nav.speaking' | 'nav.writing' | 'nav.clips' | 'nav.test' | 'nav.pricing'
   | 'nav.settings' | 'nav.signOut' | 'nav.upgradeTitle' | 'nav.upgradeSub' | 'nav.seePlans'
@@ -60,6 +63,18 @@ export type TranslationKey =
   | 'landing.weeklyStreak' | 'landing.aiConversation' | 'landing.speakNow';
 
 const EN: Record<TranslationKey, string> = {
+  'nav.aiTutor': 'AI Tutor',
+  'nav.openSidebar': 'Open sidebar',
+  'nav.closeSidebar': 'Close sidebar',
+  'footer.platform': 'Platform',
+  'footer.home': 'Home',
+  'footer.contact': 'Contact',
+  'footer.legal': 'Legal',
+  'footer.privacy': 'Privacy Policy',
+  'footer.terms': 'Terms of Service',
+  'footer.refund': 'Refund Policy',
+  'footer.createdBy': 'Created by',
+  'footer.rights': 'All rights reserved.',
   'nav.dashboard': 'Dashboard',
   'nav.roadmap': 'CEFR Roadmap',
   'nav.languages': 'Languages (12)',
@@ -164,6 +179,18 @@ const EN: Record<TranslationKey, string> = {
 const TRANSLATIONS: Record<string, Partial<Record<TranslationKey, string>>> = {
   en: EN,
   ar: {
+    'nav.aiTutor': 'المعلّم الذكي AI',
+    'nav.openSidebar': 'فتح القائمة الجانبية',
+    'nav.closeSidebar': 'إغلاق القائمة الجانبية',
+    'footer.platform': 'المنصة',
+    'footer.home': 'الرئيسية',
+    'footer.contact': 'تواصل معنا',
+    'footer.legal': 'السياسات والقانونية',
+    'footer.privacy': 'سياسة الخصوصية',
+    'footer.terms': 'شروط الاستخدام',
+    'footer.refund': 'سياسة الاسترجاع',
+    'footer.createdBy': 'تطوير وتصميم',
+    'footer.rights': 'جميع الحقوق محفوظة.',
     'nav.dashboard': 'لوحة التحكم',
     'nav.roadmap': 'خريطة CEFR',
     'nav.languages': 'اللغات (12)',
@@ -265,54 +292,54 @@ const TRANSLATIONS: Record<string, Partial<Record<TranslationKey, string>>> = {
     'landing.speakNow': 'تحدث الآن',
   },
   es: {
-    'dash.planSummaryDefault': 'Ruta CEFR personalizada según tu objetivo diario.', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': 'completado en {lang}', 'dash.certReady': 'Tu certificado de finalización está listo (PDF)',
-    'dash.certView': 'Ver y descargar el certificado', 'dash.deckHint': 'Pulsa las palabras en Lectura o Escucha para guardarlas aquí', 'dash.closeReview': 'Cerrar el repaso', 'dash.noMeaning': 'No hay definición guardada.',
-    'dash.showMeaning': 'Ver el significado', 'dash.again': 'Otra vez', 'dash.good': 'Bien', 'dash.easy': 'Fácil',
+    'nav.aiTutor': 'Tutor con IA', 'nav.openSidebar': 'Abrir el menú lateral', 'nav.closeSidebar': 'Cerrar el menú lateral', 'footer.platform': 'Plataforma',
+    'footer.home': 'Inicio', 'footer.contact': 'Contacto', 'footer.legal': 'Legal', 'footer.privacy': 'Política de privacidad',
+    'footer.terms': 'Términos del servicio', 'footer.refund': 'Política de reembolsos', 'footer.createdBy': 'Creado por', 'footer.rights': 'Todos los derechos reservados.',
   },
   fr: {
-    'dash.planSummaryDefault': 'Parcours CECRL personnalisé selon votre objectif quotidien.', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': 'terminé en {lang}', 'dash.certReady': 'Votre certificat de fin de parcours est prêt (PDF)',
-    'dash.certView': 'Voir et télécharger le certificat', 'dash.deckHint': 'Touchez les mots dans Lecture ou Écoute pour les garder ici', 'dash.closeReview': 'Fermer la révision', 'dash.noMeaning': 'Aucune définition enregistrée.',
-    'dash.showMeaning': 'Voir le sens', 'dash.again': 'Encore', 'dash.good': 'Bien', 'dash.easy': 'Facile',
+    'nav.aiTutor': 'Tuteur IA', 'nav.openSidebar': 'Ouvrir le menu latéral', 'nav.closeSidebar': 'Fermer le menu latéral', 'footer.platform': 'Plateforme',
+    'footer.home': 'Accueil', 'footer.contact': 'Contact', 'footer.legal': 'Mentions légales', 'footer.privacy': 'Politique de confidentialité',
+    'footer.terms': "Conditions d'utilisation", 'footer.refund': 'Politique de remboursement', 'footer.createdBy': 'Créé par', 'footer.rights': 'Tous droits réservés.',
   },
   de: {
-    'dash.planSummaryDefault': 'Persönlicher GER-Lernpfad, passend zu deinem Tagesziel.', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': 'abgeschlossen in {lang}', 'dash.certReady': 'Dein Abschlusszertifikat ist fertig (PDF)',
-    'dash.certView': 'Zertifikat ansehen und herunterladen', 'dash.deckHint': 'Tippe Wörter beim Lesen oder Hören an, um sie hier zu speichern', 'dash.closeReview': 'Wiederholung schließen', 'dash.noMeaning': 'Keine Bedeutung gespeichert.',
-    'dash.showMeaning': 'Bedeutung zeigen', 'dash.again': 'Nochmal', 'dash.good': 'Gut', 'dash.easy': 'Leicht',
+    'nav.aiTutor': 'KI-Tutor', 'nav.openSidebar': 'Seitenmenü öffnen', 'nav.closeSidebar': 'Seitenmenü schließen', 'footer.platform': 'Plattform',
+    'footer.home': 'Startseite', 'footer.contact': 'Kontakt', 'footer.legal': 'Rechtliches', 'footer.privacy': 'Datenschutzerklärung',
+    'footer.terms': 'Nutzungsbedingungen', 'footer.refund': 'Rückerstattungsrichtlinie', 'footer.createdBy': 'Entwickelt von', 'footer.rights': 'Alle Rechte vorbehalten.',
   },
   it: {
-    'dash.planSummaryDefault': 'Percorso QCER personalizzato sul tuo obiettivo giornaliero.', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': 'completato in {lang}', 'dash.certReady': 'Il tuo certificato di completamento è pronto (PDF)',
-    'dash.certView': 'Vedi e scarica il certificato', 'dash.deckHint': 'Tocca le parole in Lettura o Ascolto per salvarle qui', 'dash.closeReview': 'Chiudi il ripasso', 'dash.noMeaning': 'Nessuna definizione salvata.',
-    'dash.showMeaning': 'Mostra il significato', 'dash.again': 'Di nuovo', 'dash.good': 'Bene', 'dash.easy': 'Facile',
+    'nav.aiTutor': 'Tutor IA', 'nav.openSidebar': 'Apri il menu laterale', 'nav.closeSidebar': 'Chiudi il menu laterale', 'footer.platform': 'Piattaforma',
+    'footer.home': 'Home', 'footer.contact': 'Contatti', 'footer.legal': 'Note legali', 'footer.privacy': 'Informativa sulla privacy',
+    'footer.terms': 'Termini di servizio', 'footer.refund': 'Politica di rimborso', 'footer.createdBy': 'Creato da', 'footer.rights': 'Tutti i diritti riservati.',
   },
   tr: {
-    'dash.planSummaryDefault': 'Günlük hedefine göre kişiselleştirilmiş CEFR yol haritası.', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': '{lang} dilinde tamamlandı', 'dash.certReady': 'Tamamlama sertifikan hazır (PDF)',
-    'dash.certView': 'Sertifikayı görüntüle ve indir', 'dash.deckHint': 'Okuma veya Dinleme bölümünde kelimelere dokun, burada biriksin', 'dash.closeReview': 'Tekrarı kapat', 'dash.noMeaning': 'Kayıtlı anlam yok.',
-    'dash.showMeaning': 'Anlamı göster', 'dash.again': 'Tekrar', 'dash.good': 'İyi', 'dash.easy': 'Kolay',
+    'nav.aiTutor': 'Yapay zekâ öğretmeni', 'nav.openSidebar': 'Yan menüyü aç', 'nav.closeSidebar': 'Yan menüyü kapat', 'footer.platform': 'Platform',
+    'footer.home': 'Ana sayfa', 'footer.contact': 'İletişim', 'footer.legal': 'Yasal', 'footer.privacy': 'Gizlilik politikası',
+    'footer.terms': 'Kullanım koşulları', 'footer.refund': 'İade politikası', 'footer.createdBy': 'Geliştiren', 'footer.rights': 'Tüm hakları saklıdır.',
   },
   ru: {
-    'dash.planSummaryDefault': 'Персональный маршрут CEFR под вашу дневную цель.', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': 'пройдено в языке {lang}', 'dash.certReady': 'Ваш сертификат о прохождении готов (PDF)',
-    'dash.certView': 'Открыть и скачать сертификат', 'dash.deckHint': 'Нажимайте на слова в чтении или аудировании, чтобы сохранить их здесь', 'dash.closeReview': 'Закрыть повторение', 'dash.noMeaning': 'Определение не сохранено.',
-    'dash.showMeaning': 'Показать значение', 'dash.again': 'Ещё раз', 'dash.good': 'Хорошо', 'dash.easy': 'Легко',
+    'nav.aiTutor': 'ИИ-репетитор', 'nav.openSidebar': 'Открыть боковое меню', 'nav.closeSidebar': 'Закрыть боковое меню', 'footer.platform': 'Платформа',
+    'footer.home': 'Главная', 'footer.contact': 'Связаться с нами', 'footer.legal': 'Документы', 'footer.privacy': 'Политика конфиденциальности',
+    'footer.terms': 'Условия использования', 'footer.refund': 'Политика возврата', 'footer.createdBy': 'Разработано', 'footer.rights': 'Все права защищены.',
   },
   zh: {
-    'dash.planSummaryDefault': '根据你的每日目标定制的 CEFR 学习路线。', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': '已在{lang}完成', 'dash.certReady': '你的结业证书已就绪（PDF）',
-    'dash.certView': '查看并下载证书', 'dash.deckHint': '在阅读或听力里点单词，就能收进这里', 'dash.closeReview': '关闭复习', 'dash.noMeaning': '没有保存释义。',
-    'dash.showMeaning': '显示释义', 'dash.again': '再来一次', 'dash.good': '不错', 'dash.easy': '简单',
+    'nav.aiTutor': 'AI 辅导', 'nav.openSidebar': '打开侧边菜单', 'nav.closeSidebar': '关闭侧边菜单', 'footer.platform': '平台',
+    'footer.home': '首页', 'footer.contact': '联系我们', 'footer.legal': '法律条款', 'footer.privacy': '隐私政策',
+    'footer.terms': '服务条款', 'footer.refund': '退款政策', 'footer.createdBy': '开发者', 'footer.rights': '版权所有。',
   },
   ja: {
-    'dash.planSummaryDefault': '1日の目標に合わせたCEFR学習ルートです。', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': '{lang}で達成', 'dash.certReady': '修了証の準備ができました（PDF）',
-    'dash.certView': '修了証を見る・ダウンロード', 'dash.deckHint': 'リーディングやリスニングで単語をタップすると、ここに保存されます', 'dash.closeReview': '復習を閉じる', 'dash.noMeaning': '保存された意味はありません。',
-    'dash.showMeaning': '意味を見る', 'dash.again': 'もう一度', 'dash.good': 'よい', 'dash.easy': 'かんたん',
+    'nav.aiTutor': 'AIチューター', 'nav.openSidebar': 'サイドメニューを開く', 'nav.closeSidebar': 'サイドメニューを閉じる', 'footer.platform': 'プラットフォーム',
+    'footer.home': 'ホーム', 'footer.contact': 'お問い合わせ', 'footer.legal': '法的事項', 'footer.privacy': 'プライバシーポリシー',
+    'footer.terms': '利用規約', 'footer.refund': '返金ポリシー', 'footer.createdBy': '制作', 'footer.rights': 'All rights reserved.',
   },
   pt: {
-    'dash.planSummaryDefault': 'Percurso QECR personalizado para a sua meta diária.', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': 'concluído em {lang}', 'dash.certReady': 'Seu certificado de conclusão está pronto (PDF)',
-    'dash.certView': 'Ver e baixar o certificado', 'dash.deckHint': 'Toque nas palavras em Leitura ou Escuta para salvá-las aqui', 'dash.closeReview': 'Fechar a revisão', 'dash.noMeaning': 'Nenhuma definição salva.',
-    'dash.showMeaning': 'Ver o significado', 'dash.again': 'De novo', 'dash.good': 'Bom', 'dash.easy': 'Fácil',
+    'nav.aiTutor': 'Tutor com IA', 'nav.openSidebar': 'Abrir o menu lateral', 'nav.closeSidebar': 'Fechar o menu lateral', 'footer.platform': 'Plataforma',
+    'footer.home': 'Início', 'footer.contact': 'Contato', 'footer.legal': 'Jurídico', 'footer.privacy': 'Política de privacidade',
+    'footer.terms': 'Termos de uso', 'footer.refund': 'Política de reembolso', 'footer.createdBy': 'Criado por', 'footer.rights': 'Todos os direitos reservados.',
   },
   ko: {
-    'dash.planSummaryDefault': '하루 목표에 맞춘 CEFR 학습 경로입니다.', 'dash.certProgressPrefix': '', 'dash.certProgressSuffix': '{lang} 완료', 'dash.certReady': '수료증이 준비되었습니다(PDF)',
-    'dash.certView': '수료증 보기 및 내려받기', 'dash.deckHint': '읽기나 듣기에서 단어를 눌러 여기에 저장하세요', 'dash.closeReview': '복습 닫기', 'dash.noMeaning': '저장된 뜻이 없습니다.',
-    'dash.showMeaning': '뜻 보기', 'dash.again': '다시', 'dash.good': '좋아요', 'dash.easy': '쉬움',
+    'nav.aiTutor': 'AI 튜터', 'nav.openSidebar': '사이드 메뉴 열기', 'nav.closeSidebar': '사이드 메뉴 닫기', 'footer.platform': '플랫폼',
+    'footer.home': '홈', 'footer.contact': '문의하기', 'footer.legal': '법적 고지', 'footer.privacy': '개인정보 처리방침',
+    'footer.terms': '이용약관', 'footer.refund': '환불 정책', 'footer.createdBy': '제작', 'footer.rights': '모든 권리 보유.',
   },
 };
 

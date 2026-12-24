@@ -20,7 +20,7 @@ export function Sidebar() {
     { to: '/app/speaking', icon: Mic, label: t('nav.speaking') },
     { to: '/app/writing', icon: PenLine, label: t('nav.writing') },
     { to: '/app/clips', icon: Film, label: t('nav.clips') },
-    { to: '/app/ai-tutor', icon: Bot, label: isRTL ? 'المعلّم الذكي AI' : 'AI Tutor' },
+    { to: '/app/ai-tutor', icon: Bot, label: t('nav.aiTutor') },
     { to: '/app/test', icon: ClipboardList, label: t('nav.test') },
     { to: '/app/settings', icon: SettingsIcon, label: t('nav.settings') },
     { to: '/pricing', icon: Crown, label: t('nav.pricing') },
@@ -30,7 +30,7 @@ export function Sidebar() {
     <>
       <button
         type="button"
-        aria-label={isRTL ? 'فتح القائمة الجانبية' : 'Open sidebar'}
+        aria-label={t('nav.openSidebar')}
         aria-expanded={open}
         onClick={() => setOpen(true)}
         className="fixed start-3 top-2.5 z-50 rounded-xl border border-white/15 bg-[#120f24]/90 p-2 text-white backdrop-blur lg:hidden"
@@ -51,7 +51,7 @@ export function Sidebar() {
           </Link>
           <button
             type="button"
-            aria-label={isRTL ? 'إغلاق القائمة الجانبية' : 'Close sidebar'}
+            aria-label={t('nav.closeSidebar')}
             onClick={() => setOpen(false)}
             className="shrink-0 rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white lg:hidden"
           >
@@ -84,15 +84,15 @@ export function Sidebar() {
         <div className="border-t border-white/10 p-4">
           <div className="rounded-2xl border border-violet-400/25 bg-gradient-to-br from-violet-600/30 via-fuchsia-600/20 to-amber-500/15 p-4 text-white">
             <Crown size={18} className="mb-2 text-amber-400" />
-            <div className="text-sm font-bold">{isRTL ? 'ترقية إلى Fluent' : 'Upgrade to Fluent'}</div>
+            <div className="text-sm font-bold">{t('nav.upgradeTitle')}</div>
             <div className="mb-3 mt-1 text-xs text-slate-300">
-              {isRTL ? 'افتح الـ 12 لغة + ذكاء اصطناعي غير محدود' : 'Unlock all 12 languages + AI'}
+              {t('nav.upgradeSub')}
             </div>
             <Link
               to="/pricing"
               className="block rounded-xl bg-white py-2 text-center text-xs font-extrabold text-[#120f24] hover:bg-slate-100"
             >
-              {isRTL ? 'عرض الباقات ←' : 'See plans →'}
+              {t('nav.seePlans')}
             </Link>
           </div>
         </div>
