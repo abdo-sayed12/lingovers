@@ -255,12 +255,15 @@ def count_frequency(code, candidates, sentences_path):
             blob = fh.read()
         blob = "\n".join(line.split("\t", 1)[1] for line in blob.splitlines() if "\t" in line)
         candidate_strings = {w for (w, _p) in candidates}
+        candidate_keys = {}
+        for key in candidates:
+            candidate_keys.setdefault(key[0], set()).add(key)
         lo, hi = CJK_WINDOW
         for i in range(len(blob)):
             for L in range(lo, hi + 1):
                 frag = blob[i:i + L]
-                if frag in candidate_strings:
-                    counts[frag] += 1
+                for key in candidate_keys.get(frag, ()):
+                    counts[key] += 1
         token_total = len(blob.replace("\n", ""))
         sentence_total = blob.count("\n") + 1
     else:
@@ -280,8 +283,12 @@ def count_frequency(code, candidates, sentences_path):
                         # "tom", while "Der Mann" must still feed "der".
                         keys = {k for k in folded if k[1] in C.POS_FUNCTION}
                     if keys:
-                        for w in {key[0] for key in keys}:
-                            counts[w] += 1
+                        # Counted per reading, not per spelling: the verb "do"
+                        # is supported by did/does/done while the noun "do"
+                        # (a party) is not, and that evidence is what tells two
+                        # homographs apart.
+                        for key in keys:
+                            counts[key] += 1
 
     return counts, token_total, sentence_total
 
@@ -336,9 +343,22 @@ def build(code, force=False):
     # "be", "have" and "was" are verbs in a corpus of sentences, and their noun
     # homographs ("a do", "the letter be") are marginal.  Function readings
     # still win over both, which is what inflected languages need.
-    pos_priority = {"article": 0, "pron": 1, "det": 2, "prep": 3, "conj": 4,
-                    "postp": 5, "particle": 6, "verb": 7, "noun": 8, "adv": 9,
-                    "adj": 10, "num": 11, "interj": 12, "phrase": 13}
+    # Which reading of a homograph the unit teaches depends on the language.
+    # In a European language the dictionary form is the infinitive, so the verb
+    # reading is the one a learner meets ("do", "comer", "помочь"); its noun
+    # homograph is a marginal word.  In Arabic the script drops the short vowels
+    # that tell two words apart, and in Japanese and Chinese the corpus supplies
+    # bound and inflected forms (行き, して) that are not headwords, so there the
+    # noun or particle reading is the safe one and the verb reading is the odd
+    # one ("أين" is "where", not "to ionize"; "仕事" is "work", not "to work").
+    if code in ("ar", "ja", "zh", "ko"):
+        pos_priority = {"particle": 0, "prep": 1, "conj": 2, "pron": 3, "det": 4,
+                        "article": 5, "postp": 6, "noun": 7, "adj": 8, "adv": 9,
+                        "verb": 10, "num": 11, "interj": 12, "phrase": 13}
+    else:
+        pos_priority = {"article": 0, "pron": 1, "det": 2, "prep": 3, "conj": 4,
+                        "postp": 5, "particle": 6, "verb": 7, "noun": 8, "adv": 9,
+                        "adj": 10, "num": 11, "interj": 12, "phrase": 13}
     function_forms = {w.casefold() for (w, p) in candidates if p in C.POS_FUNCTION}
     by_lemma = {}
     for (word, pos), rec in candidates.items():
@@ -346,11 +366,13 @@ def build(code, force=False):
         # that collides with a function word is noise, not vocabulary.
         if pos == "noun" and word.casefold() in function_forms:
             continue
-        n = counts.get(word, 0)
+        n = counts.get((word, pos), 0)
         if n < C.MIN_OCCURRENCES:
             continue
         prev = by_lemma.get(word)
-        rank_key = (pos_priority.get(pos, 20), -n)
+        # The corpus decides between readings of one spelling; the part-of-speech
+        # order only breaks a tie between readings the corpus uses equally.
+        rank_key = (-n, pos_priority.get(pos, 20))
         if prev is None or rank_key < prev[0]:
             by_lemma[word] = (rank_key, dict(lemma=word, pos=pos, ipa=rec["ipa"],
                                              gloss=rec["gloss"], count=n,
