@@ -52,11 +52,15 @@ create table if not exists public.languages (
   is_active boolean not null default true
 );
 
+-- The catalogue has to hold every language the app ships, in the same
+-- migration that creates it: content_items (007) and the curriculum (011)
+-- reference these codes, and a missing row breaks the foreign key on a
+-- database that runs the migrations from scratch.
 insert into public.languages (code, name, flag) values
   ('en','English','GB'), ('es','Spanish','ES'), ('fr','French','FR'),
   ('de','German','DE'), ('ar','Arabic','SA'), ('zh','Chinese','CN'),
   ('ja','Japanese','JP'), ('it','Italian','IT'), ('tr','Turkish','TR'),
-  ('ru','Russian','RU')
+  ('ru','Russian','RU'), ('pt','Portuguese','PT'), ('ko','Korean','KR')
 on conflict (code) do nothing;
 
 -- ---------- 3. Progress per language ----------
