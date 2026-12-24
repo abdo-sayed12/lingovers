@@ -81,36 +81,37 @@ create table if not exists public.user_languages (
 -- ---------- 4. Public learning content ----------
 create table if not exists public.stories (
   id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
   title text not null,
-  author text,
+  author text not null default 'LingoVerse Studio',
   language_code text not null references public.languages(code),
   level text not null check (level in ('A0','A1','A2','B1','B2','C1')),
-  genre text,
-  cover_url text,
-  audio_url text,
-  audio_duration_seconds integer,
-  word_count integer,
-  chapters_count integer,
-  content jsonb not null default '[]'::jsonb,
+  genre text not null default 'Story',
+  cover text not null default '📖',
+  audio_minutes integer not null default 5,
+  word_count integer not null default 0,
+  chapters_count integer not null default 1,
+  chapters jsonb not null default '[]'::jsonb,
   vocab_words jsonb not null default '[]'::jsonb,
-  is_published boolean not null default false,
+  is_published boolean not null default true,
   created_at timestamptz not null default now()
 );
 
 create table if not exists public.podcasts (
   id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
   title text not null,
-  hosts text,
+  hosts text not null default 'LingoVerse Hosts',
   language_code text not null references public.languages(code),
   level text not null check (level in ('A0','A1','A2','B1','B2','C1')),
-  episode_number integer,
-  duration_seconds integer,
+  episode_number integer not null default 1,
+  duration_seconds integer not null default 300,
+  cover text not null default '🎙️',
   audio_url text,
-  cover_url text,
   transcript jsonb not null default '[]'::jsonb,
   words jsonb not null default '{}'::jsonb,
-  quiz jsonb not null default '[]'::jsonb,
-  is_published boolean not null default false,
+  quiz jsonb not null default '{}'::jsonb,
+  is_published boolean not null default true,
   created_at timestamptz not null default now()
 );
 

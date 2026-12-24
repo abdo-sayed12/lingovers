@@ -28,12 +28,9 @@ delete from public.stories
 delete from public.podcasts
  where slug in (select slug from public.content_items where slug not like 'cv1-%');
 
-drop index if exists public.stories_slug_key;
-drop index if exists public.podcasts_slug_key;
-
-alter table public.stories drop column if exists slug;
-alter table public.stories drop column if exists audio_minutes;
-alter table public.podcasts drop column if exists slug;
+-- slug, audio_minutes and the slug indexes are part of the base schema (001),
+-- not something 014 added, so they are left alone here: dropping them on a
+-- database that already had them would take the app's own columns with them.
 
 alter table public.podcasts alter column quiz set default '[]'::jsonb;
 

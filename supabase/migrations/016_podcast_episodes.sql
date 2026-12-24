@@ -146,7 +146,7 @@ episode as (
 )
 insert into public.podcasts
   (slug, title, hosts, language_code, level, episode_number, duration_seconds,
-   audio_url, cover_url, transcript, words, quiz, is_published, source_type,
+   audio_url, cover, transcript, words, quiz, is_published, source_type,
    source_title, source_author, source_url, license, license_url, is_adapted,
    adaptation_note)
 select e.slug || '-episode',
@@ -161,7 +161,7 @@ select e.slug || '-episode',
                                    coalesce(e.unit_number, 9999), e.slug),
        e.duration_seconds,
        null,
-       null,
+       '🎙️',
        e.turns,
        '{}'::jsonb,
        e.quiz,
@@ -180,6 +180,7 @@ select e.slug || '-episode',
 on conflict (slug) do update
   set title = excluded.title,
       hosts = excluded.hosts,
+      cover = excluded.cover,
       language_code = excluded.language_code,
       level = excluded.level,
       episode_number = excluded.episode_number,
