@@ -1,4 +1,4 @@
-/** Shapes returned by the panel's database functions (migrations 017–018). */
+/** Shapes returned by the panel's database functions (migrations 019–020). */
 
 export type PlanTier = 'spark' | 'flow' | 'fluent' | 'guardian';
 export type CEFRLevel = 'A0' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1';

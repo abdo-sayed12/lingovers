@@ -1,5 +1,5 @@
 -- ============================================================
---  018 · Proof that the panel is separated and audited
+--  020 · Proof that the panel is separated and audited
 --
 --  Run against a throwaway database that has every migration applied:
 --    ./scripts/db-check.sh

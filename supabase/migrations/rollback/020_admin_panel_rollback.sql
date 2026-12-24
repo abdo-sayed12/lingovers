@@ -1,5 +1,5 @@
 -- ============================================================
---  Rollback for 018_admin_panel.sql
+--  Rollback for 020_admin_panel.sql
 --
 --  Removes the panel's tables and functions. The audit log goes with it: if
 --  you need the record, export public.admin_audit_log first.

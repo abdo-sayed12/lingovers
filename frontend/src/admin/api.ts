@@ -12,7 +12,7 @@ import type {
 
 /**
  * Every panel action goes through a database function that checks the
- * caller's permission before it touches anything (migrations 017–018). The
+ * caller's permission before it touches anything (migrations 019–020). The
  * browser never writes these tables directly, so the same checks hold when
  * someone calls the API by hand.
  */

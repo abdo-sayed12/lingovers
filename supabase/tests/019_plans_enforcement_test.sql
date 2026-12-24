@@ -1,5 +1,5 @@
 -- ============================================================
---  017 · Proof that the plans are enforced
+--  019 · Proof that the plans are enforced
 --
 --  Run against a throwaway database that has every migration applied:
 --    ./scripts/db-check.sh

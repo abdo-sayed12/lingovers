@@ -1,5 +1,5 @@
 -- ============================================================
---  LingoVers · 018 · The owner's panel
+--  LingoVers · 020 · The owner's panel
 --
 --  Vodafone Cash, InstaPay and Fawry do not confirm themselves, so a plan
 --  is switched on by hand. This migration gives that hand a place to work:
@@ -32,9 +32,11 @@ create table if not exists public.platform_settings (
 );
 
 insert into public.platform_settings (key, value) values
-  -- The one account that can claim the root owner role. Change this row if
-  -- the owner's LingoVers login uses a different address.
-  ('root_email', 'abdo1.sayed6@gmail.com'),
+  -- The one account that can claim the root owner role. Confirmed by the
+  -- owner's side: oldest profile on the project, the only account with real
+  -- progress, last signed in Dec 23. Note the spelling "apdo", not "abdo".
+  -- Change this row if that ever stops being his login.
+  ('root_email', 'apdo.sayed48@gmail.com'),
   ('site_name', 'LingoVers')
 on conflict (key) do nothing;
 
@@ -1211,5 +1213,5 @@ grant execute on function public.submit_payment_request(text, text, text, text, 
 commit;
 
 -- ============================================================
---  Rollback: supabase/migrations/rollback/018_admin_panel_rollback.sql
+--  Rollback: supabase/migrations/rollback/020_admin_panel_rollback.sql
 -- ============================================================
