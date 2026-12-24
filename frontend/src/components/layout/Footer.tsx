@@ -52,7 +52,10 @@ export function Footer() {
         </div>
 
         <div className="mt-8 border-t border-white/10 pt-5 text-center text-xs text-slate-400">
-          © <span dir="ltr">2026</span> {BRAND_NAME}. {isRTL ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
+          © <span dir="ltr">2026</span> {BRAND_NAME} ·{' '}
+          {isRTL ? 'تطوير وتصميم ' : 'Created by '}
+          <strong className="font-semibold text-slate-200">Abdelrahman El-Sayed</strong>.{' '}
+          {isRTL ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
         </div>
       </div>
     </footer>

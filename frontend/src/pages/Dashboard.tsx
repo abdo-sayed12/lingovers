@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, BookMarked, BookOpen, CheckCircle2, ChevronRight, Clock, Flame,
+  ArrowRight, Award, BookMarked, BookOpen, CheckCircle2, ChevronRight, Clock, Flame,
   GraduationCap, Headphones, Mic, PenLine, RefreshCw, Sparkles, X, Zap,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -296,11 +296,39 @@ export default function Dashboard() {
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={BookOpen} label={t('dash.storiesCompleted')} value={String(stats?.storiesCompleted ?? 0)} sub={activeLang?.name} />
+        <StatCard
+          icon={BookOpen}
+          label={t('dash.storiesCompleted')}
+          value={String(Math.max(stats?.storiesCompleted ?? 0, activeLang?.lessonsCompleted ?? 0))}
+          sub={`${activeLang?.name || ''} · ${activeLang?.progress ?? 0}%`}
+        />
         <StatCard icon={Headphones} label={t('dash.listeningTime')} value={`${stats?.listeningMinutes ?? 0}m`} sub={t('dash.synced')} />
         <StatCard icon={Zap} label={t('dash.totalXp')} value={(activeLang?.xpTotal ?? 0).toLocaleString()} sub={activeLang?.name || t('dash.allTime')} />
         <StatCard icon={GraduationCap} label={t('dash.savedWords')} value={String(stats?.vocabularyCount ?? 0)} sub={`${stats?.dueCards.length ?? 0} ${t('dash.dueReview')}`} />
       </div>
+
+      {activeLang && activeLang.progress >= 80 && (
+        <Card className="border-amber-400/35 bg-gradient-to-r from-amber-500/20 via-violet-600/20 to-emerald-500/15 p-5 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-300">
+                <Award size={24} />
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  {isRTL ? `إنجاز ${activeLang.progress}% في ${activeLang.name}` : `${activeLang.progress}% Completed in ${activeLang.name}`}
+                </div>
+                <div className="mt-0.5 text-base font-extrabold text-white">
+                  {isRTL ? 'شهادتك المعتمدة جاهزة للإصدار والتحميل (PDF)' : 'Your Verifiable Certificate is Ready (PDF)'}
+                </div>
+              </div>
+            </div>
+            <Button size="sm" onClick={() => navigate(`/app/certificate/${activeLang.code}`)}>
+              <Award size={15} /> {isRTL ? 'عرض وتحميل الشهادة' : 'View & Download Certificate'}
+            </Button>
+          </div>
+        </Card>
+      )}
 
       {stats?.nextStory && (
         <Card className="border-violet-400/30 bg-gradient-to-r from-violet-600/30 via-indigo-900/50 to-fuchsia-600/25 p-6 text-white">

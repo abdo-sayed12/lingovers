@@ -212,7 +212,7 @@ export default function Auth() {
 
           <div className="mb-6">
             <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-violet-400/20 bg-violet-500/10 px-2.5 py-0.5 text-[11px] font-bold text-violet-300">
-              <Sparkles size={11} /> SUPABASE CLOUD AUTH
+              <Sparkles size={11} /> SECURE CLOUD AUTH
             </div>
             <h1 className="text-2xl font-bold text-white">
               {mode === 'login' ? t('auth.welcomeBack') : t('auth.startJourney')}

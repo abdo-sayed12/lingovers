@@ -28,7 +28,7 @@ export default function Writing() {
   const [title, setTitle] = useState('The Future of Remote Work');
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
-  const [savedLabel, setSavedLabel] = useState('Synced with Supabase');
+  const [savedLabel, setSavedLabel] = useState('Saved to cloud');
   const [analyzing, setAnalyzing] = useState(false);
   const [score, setScore] = useState<number | null>(null);
   const [cefr, setCefr] = useState<string | null>(null);
@@ -73,7 +73,11 @@ export default function Writing() {
       .limit(6)
       .then(({ data, error }) => {
         if (!mounted || error || !data) return;
-        setTopics(data as WritingTopic[]);
+        const list = data as WritingTopic[];
+        setTopics(list);
+        if (list.length > 0) {
+          setTitle((prev) => (prev === 'The Future of Remote Work' || prev === 'My Writing Draft' ? list[0].title : prev));
+        }
       });
     return () => {
       mounted = false;
@@ -155,7 +159,7 @@ export default function Writing() {
     <div className="mx-auto max-w-7xl space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="mb-1 text-sm text-slate-500">Writing Lab · Saved to Supabase</div>
+          <div className="mb-1 text-sm text-slate-400">Writing Lab · Cloud Sync</div>
           <input
             value={title}
             onChange={(e) => {

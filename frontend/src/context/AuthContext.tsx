@@ -113,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         flag: meta?.flag || '🌐',
         level: (ul.level || 'A0') as CEFRLevel,
         progress: ul.progress || 0,
-        xpTotal: activityResult.hasLanguage ? xpFromLog : Number(ul.xp_total) || 0,
+        xpTotal: Math.max(xpFromLog, Number(ul.xp_total) || 0),
         xpToday: rowsForLanguage
           .filter((r: any) => String(r.created_at || '').slice(0, 10) === todayIso)
           .reduce((sum: number, r: any) => sum + (Number(r.xp) || 0), 0),

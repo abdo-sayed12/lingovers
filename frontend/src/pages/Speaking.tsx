@@ -505,7 +505,7 @@ export default function Speaking() {
               {t('speaking.history')} ({history.length})
             </h3>
           </div>
-          <span className="text-xs text-slate-400">{isRTL ? 'محفوظ تلقائيًا في Supabase' : 'Synced to Supabase'}</span>
+          <span className="text-xs text-slate-400">{isRTL ? 'محفوظ تلقائيًا في حسابك' : 'Auto-saved to your account'}</span>
         </div>
 
         {history.length === 0 ? (

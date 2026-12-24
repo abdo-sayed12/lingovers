@@ -179,7 +179,7 @@ export default function Languages() {
         <div>
           <h1 className="text-3xl font-extrabold text-white">{t('nav.languages')}</h1>
           <p className="mt-1 text-slate-400">
-            {isRTL ? 'بدّل أو أضف أي لغة من الـ 12 لغة — محفوظة في حسابك.' : 'Switch or enroll in any of our 12 languages — synced to Supabase.'}
+            {isRTL ? 'بدّل أو أضف أي لغة من الـ 12 لغة — محفوظة في حسابك.' : 'Switch or enroll in any of our 12 languages — synced to your account.'}
           </p>
         </div>
 
