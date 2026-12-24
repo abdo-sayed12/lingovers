@@ -40,7 +40,7 @@ interface LevelItem {
 
 export default function Roadmap() {
   const { profile, refreshProfile } = useAuth();
-  const { t } = useI18n();
+  const { t, isRTL } = useI18n();
   const navigate = useNavigate();
   const [levels, setLevels] = useState<LevelItem[]>([]);
   const [selectedLevel, setSelectedLevel] = useState<CEFRLevel>(profile?.activeLanguage.level || 'A0');
