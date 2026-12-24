@@ -12,7 +12,7 @@ import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ProgressRing } from '@/components/ui/ProgressRing';
-import { speak } from '@/lib/tts';
+import { speak, speechLanguage } from '@/lib/tts';
 import { isUsablePracticeLine } from '@/lib/text';
 import { Num } from '@/components/ui/Num';
 import { formatTime } from '@/lib/utils';
@@ -50,7 +50,13 @@ interface SavedAttempt {
 }
 
 function normalizeWord(w: string) {
-  return w.toLowerCase().replace(/[^a-z0-9']/g, '');
+  // Script-aware: the old [a-z0-9] filter erased every Arabic, Cyrillic, CJK
+  // or accented letter, so only English ever matched the transcript.
+  return w
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/\p{M}+/gu, '')
+    .replace(/[^\p{L}\p{N}']/gu, '');
 }
 
 function speakText(text: string, languageCode: string, rate = 1) {
@@ -74,6 +80,9 @@ export default function Speaking() {
   const [attemptCount, setAttemptCount] = useState(0);
   const [history, setHistory] = useState<SavedAttempt[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // Set when the browser cannot transcribe this language live, so the page can
+  // say so instead of showing a sentence that never lights up.
+  const [liveNote, setLiveNote] = useState<string | null>(null);
 
   // Roleplay state
   const [activeRole, setActiveRole] = useState(ROLEPLAYS[0]);
@@ -186,9 +195,21 @@ export default function Speaking() {
       setAudioUrl(null);
 
       const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      if (SpeechRec) {
+      // The recogniser must listen in the language being practised, not en-US.
+      const speech = speechLanguage(profile?.active_language || 'en');
+      const noLiveNote = (label: string) =>
+        setLiveNote(
+          isRTL
+            ? `المتصفح ده مش بيقدر يتعرف على ${label} بشكل مباشر. سجّل براحتك، وهنحلل التسجيل بمجرد ما توقف.`
+            : `This browser cannot transcribe ${label} live. Record anyway - your take is analysed as soon as you stop.`,
+        );
+      setLiveNote(null);
+
+      if (!SpeechRec) {
+        noLiveNote(speech.label);
+      } else {
         const rec = new SpeechRec();
-        rec.lang = 'en-US';
+        rec.lang = speech.tag;
         rec.continuous = true;
         rec.interimResults = true;
         rec.onresult = (event: any) => {
@@ -199,8 +220,45 @@ export default function Speaking() {
           transcriptRef.current = full.trim();
           setLiveTranscript(full.trim());
         };
-        rec.start();
-        speechRecRef.current = rec;
+        rec.onerror = (event: any) => {
+          const reason = event?.error;
+          if (
+            reason === 'language-not-supported' ||
+            reason === 'service-not-allowed' ||
+            reason === 'not-allowed'
+          ) {
+            noLiveNote(speech.label);
+            speechRecRef.current = null;
+          }
+        };
+
+        try {
+          // Newer browsers can say up front that this language has no engine.
+          const probe = (SpeechRec as any).available;
+          if (typeof probe === 'function') {
+            probe
+              .call(SpeechRec, { langs: [speech.tag], processLocally: false })
+              .then((status: string) => {
+                if (status === 'unavailable') {
+                  noLiveNote(speech.label);
+                  try {
+                    rec.abort?.();
+                  } catch {
+                    /* recogniser never started */
+                  }
+                  speechRecRef.current = null;
+                }
+              })
+              .catch(() => {
+                /* probing is best-effort */
+              });
+          }
+          rec.start();
+          speechRecRef.current = rec;
+        } catch {
+          noLiveNote(speech.label);
+          speechRecRef.current = null;
+        }
       }
 
       mr.ondataavailable = (e) => {
@@ -393,6 +451,12 @@ export default function Speaking() {
               </span>
             </div>
           </div>
+
+          {liveNote && (
+            <div className="mb-3 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-200">
+              {liveNote}
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2">
             {wordStatuses.map((w, idx) => (
