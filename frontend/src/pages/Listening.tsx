@@ -243,21 +243,21 @@ export default function Listening() {
       </div>
 
       {/* Multi-Voice Player Card */}
-      <Card className="p-5">
-        <div className="flex items-center gap-4">
+      <Card className="p-4 sm:p-5">
+        <div className="flex items-center gap-3 sm:gap-4">
           <button
             onClick={() => setPlaying((p) => !p)}
             className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 via-fuchsia-500 to-amber-400 text-white shadow-lg shadow-violet-500/35 hover:scale-105 transition-transform"
           >
             {playing ? <Pause size={22} /> : <Play size={22} />}
           </button>
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
               <span className="flex min-w-0 items-center gap-2 font-semibold text-white">
                 {activeLine && (
                   <>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                      className={`inline-flex max-w-full items-center gap-1 truncate rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                         activeGender === 'male'
                           ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
                           : 'bg-pink-500/20 text-pink-300 border border-pink-400/30'
@@ -275,7 +275,7 @@ export default function Listening() {
                 {isRTL ? 'السطر' : 'Line'} <span dir="ltr">{currentLineIdx + 1} / {transcript.length}</span>
               </span>
             </div>
-            <div className="relative mb-2 flex h-12 items-end gap-0.5">
+            <div className="relative mb-2 flex h-12 items-end gap-0.5 overflow-hidden">
               {Array.from({ length: 72 }).map((_, i) => {
                 const isPlayed = (i / 72) * 100 <= progress;
                 const h = 20 + Math.sin(i * 0.5) * 15 + ((i * 37) % 30);
