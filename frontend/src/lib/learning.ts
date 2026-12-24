@@ -117,16 +117,35 @@ export async function recalculateLanguageProgress(userId: string, languageCode: 
  * explain why a language is not at the threshold yet.
  */
 export async function loadLanguageProgress(userId: string, languageCode: string) {
-  const [{ data: languageRow }, { data: units }, { data: stories }, { data: podcasts }, { data: progress }] =
-    await Promise.all([
-      supabase.from('user_languages').select('level').eq('user_id', userId).eq('language_code', languageCode).maybeSingle(),
-      // Units belong to a language (migration 013): a learner's progress in one
-      // language must never be measured against another language's curriculum.
-      supabase.from('cefr_units').select('id, level, xp_reward').eq('language_code', languageCode),
-      supabase.from('stories').select('id, level').eq('language_code', languageCode),
-      supabase.from('podcasts').select('id, level').eq('language_code', languageCode),
-      supabase.from('user_progress').select('content_id, status, language_code').eq('user_id', userId).eq('status', 'completed'),
-    ]);
+  const [{ data: languageRow }, { data: units }, { data: stories }, { data: podcasts }] = await Promise.all([
+    supabase.from('user_languages').select('level').eq('user_id', userId).eq('language_code', languageCode).maybeSingle(),
+    // Units belong to a language (migration 013): a learner's progress in one
+    // language must never be measured against another language's curriculum.
+    supabase.from('cefr_units').select('id, level, xp_reward').eq('language_code', languageCode),
+    supabase.from('stories').select('id, level').eq('language_code', languageCode),
+    supabase.from('podcasts').select('id, level').eq('language_code', languageCode),
+  ]);
+
+  // user_progress.language_code only exists once migration 005 is applied, so a
+  // database that predates it must still produce a breakdown instead of a
+  // silent zero: retry without the column, and report a real failure upward.
+  let progress: any[] | null = null;
+  const scoped = await supabase
+    .from('user_progress')
+    .select('content_id, status, language_code')
+    .eq('user_id', userId)
+    .eq('status', 'completed');
+  if (scoped.error) {
+    const unscoped = await supabase
+      .from('user_progress')
+      .select('content_id, status')
+      .eq('user_id', userId)
+      .eq('status', 'completed');
+    if (unscoped.error) throw new Error('progress_unavailable');
+    progress = unscoped.data;
+  } else {
+    progress = scoped.data;
+  }
 
   const completedIds = (progress || [])
     .filter((row: any) => !row.language_code || row.language_code === languageCode)

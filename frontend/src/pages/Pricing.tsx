@@ -243,8 +243,8 @@ export default function Pricing() {
         setNotice({
           type: 'info',
           text: isRTL
-            ? `وضع التجربة (Demo Mode): أضف مفاتيح الدفع الدولي (Paddle / Stripe) لتفعيل الدفع بعملة ${geo.currency}.`
-            : `Demo Mode: Configure international checkout keys in backend/.env to launch live ${geo.currency} checkout for ${tier.name}.`,
+            ? `الدفع بعملة ${geo.currency} غير متاح بعد. راسلنا لإتمام اشتراكك في ${tier.name}.`
+            : `Checkout in ${geo.currency} isn't open yet. Contact us to complete your ${tier.name} subscription.`,
         });
       } else {
         window.location.href = result.url;

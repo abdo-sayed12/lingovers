@@ -29,7 +29,7 @@ const COLOR_MAP: Record<string, string> = {
 
 export default function Writing() {
   const { profile, refreshProfile } = useAuth();
-  const { isRTL } = useI18n();
+  const { isRTL, t } = useI18n();
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
@@ -173,7 +173,7 @@ export default function Writing() {
     <div className="mx-auto max-w-7xl space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="mb-1 text-sm text-slate-400">Writing Lab · Cloud Sync</div>
+          <div className="mb-1 text-sm text-slate-400">{t('nav.writing')}</div>
           <input
             dir="auto"
             value={title}

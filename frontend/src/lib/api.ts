@@ -48,15 +48,34 @@ async function authHeaders(): Promise<Record<string, string>> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/** Raised when the API does not answer inside the caller's deadline. */
+export class ApiTimeoutError extends Error {
+  constructor() {
+    super('The request timed out.');
+    this.name = 'ApiTimeoutError';
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit, timeoutMs?: number): Promise<T> {
   const headers = await authHeaders();
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: {
-      ...headers,
-      ...(init?.headers || {}),
-    },
-  });
+  const controller = new AbortController();
+  const timer = timeoutMs ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        ...headers,
+        ...(init?.headers || {}),
+      },
+    });
+  } catch (cause: any) {
+    if (cause?.name === 'AbortError') throw new ApiTimeoutError();
+    throw cause;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) {
     throw new Error(
@@ -81,11 +100,16 @@ export async function generateStudyPlan(params: {
   /** Interface language, so the plan comes back in the language the learner reads. */
   locale?: 'ar' | 'en';
 }): Promise<StudyPlan> {
-  return request<StudyPlan>('/api/ai/study-plan', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
+  // The first screen a new learner sees: never let it hang on a slow model.
+  return request<StudyPlan>(
+    '/api/ai/study-plan',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    },
+    25_000,
+  );
 }
 
 export async function analyzeWriting(text: string): Promise<WritingAnalysis> {

@@ -30,6 +30,7 @@ export default function Certificate() {
   const [certificate, setCertificate] = useState<CertificateRecord | null>(null);
   const [blocked, setBlocked] = useState<{ progress: number; threshold: number } | null>(null);
   const [breakdown, setBreakdown] = useState<ProgressResult | null>(null);
+  const [breakdownFailed, setBreakdownFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -38,6 +39,7 @@ export default function Certificate() {
     setLoading(true);
     setError(null);
     setBlocked(null);
+    setBreakdownFailed(false);
 
     issueCertificate(languageCode)
       .then((result) => {
@@ -52,7 +54,10 @@ export default function Certificate() {
               .then((result) => {
                 if (mounted) setBreakdown(result);
               })
-              .catch(() => {});
+              .catch((cause: unknown) => {
+                console.error('Certificate breakdown failed:', cause);
+                if (mounted) setBreakdownFailed(true);
+              });
           }
         } else {
           setError(cause instanceof Error ? cause.message : 'Could not open this certificate.');
@@ -90,6 +95,13 @@ export default function Certificate() {
           <div className="text-sm text-slate-400">
             <Num>{blocked.progress}% / {blocked.threshold}%</Num>
           </div>
+          {breakdownFailed && !breakdown && (
+            <p className="border-t border-white/10 pt-3 text-xs text-amber-200">
+              {isRTL
+                ? 'تعذر تحميل تفصيل تقدمك الآن (الوحدات والقصص وحلقات الاستماع). حدّث الصفحة بعد قليل لتراه.'
+                : "Couldn't load the breakdown of your progress right now (units, stories, podcasts). Refresh in a moment to see it."}
+            </p>
+          )}
           {breakdown && (
             <div className="space-y-2 border-t border-white/10 pt-3 text-xs text-slate-400">
               <p className="text-slate-300">

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ClipboardList, Compass, Sparkles } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
-import { generateStudyPlan } from '@/lib/api';
+import { ApiTimeoutError, generateStudyPlan, type StudyPlan } from '@/lib/api';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { BRAND_NAME } from '@/config/constants';
 import { supabase } from '@/lib/supabase';
@@ -12,6 +12,71 @@ import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import type { CEFRLevel } from '@/types';
 import { dailyGoalForMinutes } from '@/lib/xp';
+
+/** A plan the learner can start on when the model never answers. */
+function buildFallbackPlan(input: {
+  languageName: string;
+  level: CEFRLevel;
+  goal: string;
+  dailyMinutes: number;
+  fullJourney: boolean;
+  isRTL: boolean;
+}): StudyPlan {
+  const { languageName, level, goal, dailyMinutes, fullJourney, isRTL } = input;
+  const next: Record<string, CEFRLevel> = { A0: 'A1', A1: 'A2', A2: 'B1', B1: 'B2', B2: 'C1', C1: 'C1' };
+  const week = (n: number, focus: string, tasks: string[]) => ({
+    week: n,
+    title: isRTL ? `الأسبوع ${n}` : `Week ${n}`,
+    focus,
+    tasks,
+  });
+  return {
+    language: languageName,
+    currentLevel: level,
+    targetLevel: next[level] || 'A2',
+    goal,
+    dailyMinutes,
+    fullJourney: Boolean(fullJourney),
+    summary: isRTL
+      ? `خطة أساسية لمدة ${dailyMinutes} دقيقة يومياً: مفردات وقواعد ومحادثة، خطوة بخطوة من مستواك الحالي.`
+      : `A basic plan for ${dailyMinutes} minutes a day: vocabulary, grammar and speaking, step by step from your current level.`,
+    focusSkills: isRTL
+      ? ['المفردات', 'القواعد', 'الاستماع', 'التحدث']
+      : ['Vocabulary', 'Grammar', 'Listening', 'Speaking'],
+    generatedAt: new Date().toISOString(),
+    engine: 'local',
+    weeklyPlan: [
+      week(
+        1,
+        isRTL ? 'الأساسيات والمفردات اليومية' : 'Foundations and everyday vocabulary',
+        isRTL
+          ? ['تعلّم 20 كلمة جديدة', 'درس قواعد قصير', 'استمع إلى حلقة واحدة', 'اكتب 3 جمل']
+          : ['Learn 20 new words', 'One short grammar lesson', 'Listen to one episode', 'Write 3 sentences'],
+      ),
+      week(
+        2,
+        isRTL ? 'الجمل الكاملة والمحادثة' : 'Full sentences and conversation',
+        isRTL
+          ? ['تدرّب على 5 جمل كاملة', 'محادثة قصيرة مع المعلّم الذكي', 'اقرأ قصة قصيرة', 'راجع كلمات الأسبوع']
+          : ['Practise 5 full sentences', 'A short conversation with the AI tutor', 'Read one short story', "Review the week's words"],
+      ),
+      week(
+        3,
+        isRTL ? 'الاستماع والقراءة' : 'Listening and reading',
+        isRTL
+          ? ['حلقتان استماع', 'قصة واحدة بفهم كامل', 'تدرّب على النطق', 'اختبار قصير']
+          : ['Two listening episodes', 'One story read for full understanding', 'Speaking practice', 'A short quiz'],
+      ),
+      week(
+        4,
+        isRTL ? 'التثبيت والمراجعة' : 'Consolidation and review',
+        isRTL
+          ? ['مراجعة كل مفردات الشهر', 'محادثة أطول', 'كتابة نص قصير', 'اختبر مستواك']
+          : ["Review the month's vocabulary", "A longer conversation", "Write a short text", "Take a level test"],
+      ),
+    ],
+  };
+}
 
 const LEVEL_CHOICES: { level: CEFRLevel; titleAr: string; titleEn: string; subtitle: string; descAr: string; descEn: string }[] = [
   { level: 'A0', titleAr: 'من الصفر خالص (Pre-A1)', titleEn: 'Complete Beginner (Pre-A1)', subtitle: 'Complete Beginner', descAr: 'أول مرة أتعلم اللغة أو أعرف كلمات بسيطة جداً.', descEn: 'Brand new to this language or know only a few words.' },
@@ -35,6 +100,7 @@ export default function Onboarding() {
   const [goal, setGoal] = useState(profile?.learning_goal || 'General Fluency');
   const [dailyMinutes, setDailyMinutes] = useState(30);
   const [generating, setGenerating] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Without this the tab kept the sign-in title on the setup screen.
@@ -46,46 +112,85 @@ export default function Onboarding() {
     path: '/app/onboarding',
   });
 
+  /** Saves a plan and moves the learner into the app. Throws only on a failed write. */
+  const persistPlan = async (plan: StudyPlan, level: CEFRLevel) => {
+    if (!profile) return;
+    const { error: languageError } = await supabase.from('user_languages').upsert(
+      {
+        user_id: profile.id,
+        language_code: profile.active_language,
+        level,
+        is_active: true,
+      },
+      { onConflict: 'user_id,language_code' },
+    );
+    if (languageError) throw new Error(languageError.message);
+
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update({
+        onboarding_completed: true,
+        learning_goal: goal,
+        study_plan: plan,
+        daily_goal_xp: dailyGoalForMinutes(dailyMinutes),
+      })
+      .eq('id', profile.id);
+    if (profileError) throw new Error(profileError.message);
+
+    await refreshProfile();
+    navigate('/app', { replace: true });
+  };
+
   const handleBuildPlan = async () => {
     if (!profile) return;
     setGenerating(true);
     setError(null);
+    setTimedOut(false);
+    const level: CEFRLevel = fullJourney ? 'A0' : selectedLevel;
     try {
       const plan = await generateStudyPlan({
         locale: isRTL ? 'ar' : 'en',
-        level: fullJourney ? 'A0' : selectedLevel,
+        level,
         languageName: profile.activeLanguage.name,
         goal,
         dailyMinutes,
         fullJourney,
       });
-
-      await supabase
-        .from('user_languages')
-        .upsert(
-          {
-            user_id: profile.id,
-            language_code: profile.active_language,
-            level: fullJourney ? 'A0' : selectedLevel,
-            is_active: true,
-          },
-          { onConflict: 'user_id,language_code' },
-        );
-
-      await supabase
-        .from('profiles')
-        .update({
-          onboarding_completed: true,
-          learning_goal: goal,
-          study_plan: plan,
-          daily_goal_xp: dailyGoalForMinutes(dailyMinutes),
-        })
-        .eq('id', profile.id);
-
-      await refreshProfile();
-      navigate('/app', { replace: true });
+      await persistPlan(plan, level);
     } catch (err: any) {
-      setError(err?.message || (isRTL ? 'تعذر إنشاء خطتك الدراسية الآن. حاول مرة أخرى.' : 'Could not generate your study plan. Please try again.'));
+      if (err instanceof ApiTimeoutError) {
+        setTimedOut(true);
+        setError(
+          isRTL
+            ? 'استغرق إنشاء الخطة وقتاً أطول من المعتاد. جرّب مرة أخرى، أو ابدأ الآن بخطة أساسية وعدّلها لاحقاً.'
+            : 'Building your plan took longer than expected. Try again, or start now with a basic plan and adjust it later.',
+        );
+      } else {
+        setError(err?.message || (isRTL ? 'تعذر إنشاء خطتك الدراسية الآن. حاول مرة أخرى.' : 'Could not generate your study plan. Please try again.'));
+      }
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  /** Never trap a new learner on this screen: a local plan is enough to start. */
+  const handleFallbackPlan = async () => {
+    if (!profile) return;
+    setGenerating(true);
+    setError(null);
+    const level: CEFRLevel = fullJourney ? 'A0' : selectedLevel;
+    try {
+      const plan = buildFallbackPlan({
+        languageName: profile.activeLanguage.name,
+        level,
+        goal,
+        dailyMinutes,
+        fullJourney,
+        isRTL,
+      });
+      await persistPlan(plan, level);
+    } catch (err: any) {
+      setError(err?.message || (isRTL ? 'تعذر حفظ خطتك الآن. حاول مرة أخرى.' : 'Could not save your plan. Please try again.'));
     } finally {
       setGenerating(false);
     }
@@ -238,7 +343,12 @@ export default function Onboarding() {
         </div>
       )}
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {timedOut && (
+          <Button size="lg" variant="ghost" onClick={() => void handleFallbackPlan()} disabled={generating}>
+            {isRTL ? 'ابدأ بخطة أساسية الآن' : 'Start with a basic plan now'}
+          </Button>
+        )}
         <Button size="lg" onClick={() => void handleBuildPlan()} disabled={generating}>
           <Sparkles size={16} />
           {generating
