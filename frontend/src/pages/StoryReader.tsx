@@ -218,7 +218,14 @@ export default function StoryReader() {
           <div className="min-w-0 flex-1 text-sm text-slate-400">
             {completed
               ? isRTL ? 'لقد أكملت هذه القصة.' : 'You have completed this story.'
-              : isRTL ? 'خلصت القراءة؟ علّم القصة كمكتملة لتكسب +20 XP.' : 'Finished reading? Mark it complete to earn +20 XP.'}
+              : isRTL ? (
+                  <>
+                    خلصت القراءة؟ علّم القصة كمكتملة لتكسب{' '}
+                    <span dir="ltr" className="inline-block">+20 XP</span>.
+                  </>
+                ) : (
+                  'Finished reading? Mark it complete to earn +20 XP.'
+                )}
           </div>
           <Button onClick={handleComplete} disabled={saving} variant={completed ? 'secondary' : 'primary'}>
             <CheckCircle2 size={16} />
