@@ -1,0 +1,347 @@
+{
+  "_meta": {
+    "note": "Source of truth for the LingoVerse content library. Everything here is either written for LingoVerse (source_type=original) or a public-domain text. Nothing is machine-translated: each item is written in its own language.",
+    "licence_original": "CC BY-NC 4.0",
+    "licence_original_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "author_original": "LingoVerse Studio"
+  },
+  "en": {
+    "reading": [
+      {
+        "slug": "the-tin-box-on-the-platform",
+        "title": "The Tin Box on the Platform",
+        "level": "A2",
+        "summary": "A short story about a station porter who keeps something for a stranger.",
+        "body": {
+          "chapters": [
+            { "number": 1, "title": "A box left behind", "content": "Every morning, Ada opened the little café on platform two. One cold Tuesday she found a tin box on the bench outside. It was not heavy. She did not open it. She put it under the counter and wrote the date on a napkin. 'Someone will come back for it,' she told the baker. He laughed. 'Nobody comes back for old tins.'" },
+            { "number": 2, "title": "Three weeks later", "content": "Three weeks later, an old man in a grey coat stood at the counter. He asked about a box with a red lid. Ada took it out and gave it to him without a word. Inside were letters from his wife, who had died in winter. He read one at the counter and cried quietly. Ada poured him coffee and did not ask anything. He comes every Tuesday now." }
+          ]
+        },
+        "source_type": "original",
+        "source_title": "LingoVerse Studio original",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["narrative", "everyday life"]
+      }
+    ],
+    "dialogue": [
+      {
+        "slug": "at-the-train-station-en",
+        "title": "At the Train Station",
+        "level": "A1",
+        "summary": "Buying a ticket and finding the right platform.",
+        "body": {
+          "setting": "A ticket office in a small station.",
+          "turns": [
+            { "speaker": "Clerk", "text": "Good morning. Where are you going today?" },
+            { "speaker": "Traveller", "text": "Morning. I need a ticket to Bristol, please." },
+            { "speaker": "Clerk", "text": "Single or return?" },
+            { "speaker": "Traveller", "text": "Return, please. I'm coming back on Sunday." },
+            { "speaker": "Clerk", "text": "That's twenty-four pounds. The next train leaves at nine fifteen from platform three." },
+            { "speaker": "Traveller", "text": "Thank you. Is there a café on the train?" },
+            { "speaker": "Clerk", "text": "There is, but it's small. Buy something before you get on." },
+            { "speaker": "Traveller", "text": "Good advice. Thanks a lot." }
+          ]
+        },
+        "source_type": "original",
+        "source_title": "LingoVerse Studio original",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["travel", "service"]
+      }
+    ],
+    "listening": [
+      {
+        "slug": "a-morning-in-the-market-en",
+        "title": "A Morning in the Market",
+        "level": "A2",
+        "summary": "Two friends talk about shopping at a weekend market.",
+        "body": {
+          "turns": [
+            { "speaker": "Nora", "text": "You're up early for a Saturday." },
+            { "speaker": "Sam", "text": "The market opens at seven. By nine, the good bread is gone." },
+            { "speaker": "Nora", "text": "Is it cheaper than the supermarket?" },
+            { "speaker": "Sam", "text": "Not always. But the vegetables are fresher, and you can taste before you buy." },
+            { "speaker": "Nora", "text": "I never know what to do with half of those vegetables." },
+            { "speaker": "Sam", "text": "Ask the woman at the third stall. She writes recipes on little cards." }
+          ],
+          "quiz": {
+            "question": "Why does Sam go to the market early?",
+            "options": ["To meet friends", "Because the best bread sells out", "Because it is cheaper", "To avoid the rain"],
+            "correct": 1,
+            "explanation": "Sam says that by nine o'clock the good bread is already gone."
+          }
+        },
+        "source_type": "original",
+        "source_title": "LingoVerse Studio original",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["shopping", "conversation"]
+      }
+    ],
+    "writing_topic": [
+      {
+        "slug": "write-about-a-place-you-return-to-en",
+        "title": "A place you keep going back to",
+        "level": "A2",
+        "summary": "Describe a place you visit again and again.",
+        "body": {
+          "prompt": "Describe a place you go back to often: a street, a café, a room, a bench. Explain what you do there and why it matters to you.",
+          "guidance": ["Use the past tense for one memory there.", "Include one detail about sound or smell.", "Finish with why you will go again."],
+          "min_words": 80
+        },
+        "source_type": "original",
+        "source_title": "LingoVerse Studio original",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["descriptive", "personal"]
+      },
+      {
+        "slug": "a-letter-to-a-new-neighbour-en",
+        "title": "A letter to a new neighbour",
+        "level": "B1",
+        "summary": "Write a short welcome letter with practical information.",
+        "body": {
+          "prompt": "A family has just moved into the flat next door. Write them a short letter: welcome them, tell them two useful things about the area, and invite them for coffee.",
+          "guidance": ["Use a friendly but not too informal tone.", "Give one piece of practical information (bins, buses, shops).", "End with a clear invitation and a time."],
+          "min_words": 100
+        },
+        "source_type": "original",
+        "source_title": "LingoVerse Studio original",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["letter", "community"]
+      }
+    ],
+    "conversation_topic": [
+      {
+        "slug": "small-talk-about-the-weekend-en",
+        "title": "Small talk: the weekend",
+        "level": "A1",
+        "summary": "Easy questions for a first conversation.",
+        "body": {
+          "prompt": "Practise light small talk with a classmate or the AI tutor.",
+          "questions": ["What did you do at the weekend?", "Do you prefer Saturdays or Sundays? Why?", "What is one thing you want to do next weekend?", "Do you like busy weekends or quiet ones?"]
+        },
+        "source_type": "original",
+        "source_title": "LingoVerse Studio original",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["small talk"]
+      },
+      {
+        "slug": "agreeing-and-disagreeing-politely-en",
+        "title": "Agreeing and disagreeing politely",
+        "level": "B1",
+        "summary": "Practise disagreeing without sounding rude.",
+        "body": {
+          "prompt": "Take one of these statements and disagree politely, then find one point you can agree with.",
+          "questions": ["Cities are better places to live than villages.", "Everyone should learn to cook before they leave home.", "Working from home makes people less ambitious.", "Museums should be free for everyone."]
+        },
+        "source_type": "original",
+        "source_title": "LingoVerse Studio original",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["discussion", "opinions"]
+      }
+    ]
+  },
+  "ar": {
+    "reading": [
+      {
+        "slug": "al-mifta7-al-saghir",
+        "title": "المفتاح الصغير",
+        "level": "A2",
+        "summary": "قصة قصيرة عن مفتاح قديم يفتح بابًا لم يتوقعه أحد.",
+        "body": {
+          "chapters": [
+            { "number": 1, "title": "في درج المطبخ", "content": "وجدت سلمى مفتاحًا صغيرًا في درج المطبخ. كان المفتاح صدئًا وثقيلًا، ومعه ورقة صفراء مكتوب عليها: «للباب الذي لا يُستخدم». لم تفهم سلمى المعنى، لكنها وضعت المفتاح في جيبها وذهبت إلى بيت جدتها." },
+            { "number": 2, "title": "الباب في آخر الممر", "content": "في بيت الجدة ممر طويل لا يدخله أحد. في آخره باب خشبي صغير. جرّبت سلمى المفتاح، فانفتح الباب بسهولة. كانت الغرفة مليئة بالصور والرسائل القديمة. قالت الجدة: «هذه ذاكرة العائلة. كنت أنتظر من يسأل عنها». جلسنا نقرأ حتى المغرب." }
+          ]
+        },
+        "source_type": "original",
+        "source_title": "نص أصلي من لينغو فيرس",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["قصة", "عائلة"]
+      }
+    ],
+    "dialogue": [
+      {
+        "slug": "fi-al-makhlab-al-ar",
+        "title": "في المخبز",
+        "level": "A1",
+        "summary": "حوار قصير لشراء الخبز والسؤال عن السعر.",
+        "body": {
+          "setting": "مخبز صغير في الصباح.",
+          "turns": [
+            { "speaker": "البائع", "text": "صباح الخير، تفضل." },
+            { "speaker": "الزبون", "text": "صباح النور. عايز خمسة أرغفة، لو سمحت." },
+            { "speaker": "البائع", "text": "خمسة أرغفة. فيه خبز سخن لسه طالع من الفرن." },
+            { "speaker": "الزبون", "text": "طيب، خلّيهم سخنين. بكام؟" },
+            { "speaker": "البائع", "text": "خمسة جنيهات بس." },
+            { "speaker": "الزبون", "text": "اتفضل. شكرًا جزيلًا." },
+            { "speaker": "البائع", "text": "العفو، يوم سعيد." }
+          ]
+        },
+        "source_type": "original",
+        "source_title": "نص أصلي من لينغو فيرس",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["حياة يومية", "شراء"]
+      }
+    ],
+    "listening": [
+      {
+        "slug": "maw3id-al-tabib-ar",
+        "title": "موعد عند الطبيب",
+        "level": "A2",
+        "summary": "مكالمة قصيرة لحجز موعد في العيادة.",
+        "body": {
+          "turns": [
+            { "speaker": "السكرتيرة", "text": "عيادة النور، صباح الخير." },
+            { "speaker": "المريض", "text": "صباح الخير، عايز أحجز موعد مع الدكتور كريم." },
+            { "speaker": "السكرتيرة", "text": "تحب بكرة الصبح الساعة عشرة؟" },
+            { "speaker": "المريض", "text": "بكرة مش ممكن، عندي شغل. فيه يوم الخميس بعد الضهر؟" },
+            { "speaker": "السكرتيرة", "text": "أيوه، الخميس الساعة أربعة. تجيب معاك التحاليل القديمة." },
+            { "speaker": "المريض", "text": "تمام، شكرًا. الخميس الساعة أربعة." }
+          ],
+          "quiz": {
+            "question": "إمتى الموعد النهائي؟",
+            "options": ["بكرة الصبح", "الخميس الساعة أربعة", "الخميس الصبح", "النهاردة"],
+            "correct": 1,
+            "explanation": "المريض اختار الخميس بعد الضهر، والسكرتيرة قالت الساعة أربعة."
+          }
+        },
+        "source_type": "original",
+        "source_title": "نص أصلي من لينغو فيرس",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["صحة", "مكالمة"]
+      }
+    ],
+    "writing_topic": [
+      {
+        "slug": "ekteb-3an-madina-ar",
+        "title": "اكتب عن مدينة تحبها",
+        "level": "A2",
+        "summary": "وصف مدينة زرتها أو تعيش فيها.",
+        "body": {
+          "prompt": "اكتب عن مدينة تحبها: أين تقع، ماذا تفعل فيها، ولماذا تحبها أكثر من غيرها.",
+          "guidance": ["استخدم الماضي في جملة واحدة عن زيارة سابقة.", "اذكر صوتًا أو رائحة تتذكرها.", "اختم بجملة عن زيارتك القادمة."],
+          "min_words": 70
+        },
+        "source_type": "original",
+        "source_title": "نص أصلي من لينغو فيرس",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["وصف", "سفر"]
+      },
+      {
+        "slug": "resala-le-sadiq-ar",
+        "title": "رسالة إلى صديق قديم",
+        "level": "B1",
+        "summary": "رسالة ودّية لإعادة التواصل.",
+        "body": {
+          "prompt": "اكتب رسالة إلى صديق لم تتحدث معه منذ سنوات. ذكّره بموقف جمعكما، واسأله عن حياته، واقترح لقاءً.",
+          "guidance": ["ابدأ بتحية مناسبة لصديق.", "اذكر ذكرى واحدة بتفاصيل صغيرة.", "اسأل سؤالين واضحين.", "اقترح وقتًا ومكانًا للقاء."],
+          "min_words": 90
+        },
+        "source_type": "original",
+        "source_title": "نص أصلي من لينغو فيرس",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["رسالة", "علاقات"]
+      }
+    ],
+    "conversation_topic": [
+      {
+        "slug": "ta3aruf-ar",
+        "title": "التعارف الأول",
+        "level": "A1",
+        "summary": "أسئلة بسيطة للتعارف.",
+        "body": {
+          "prompt": "تحدّث مع زميل أو مع المعلّم الذكي واستخدم هذه الأسئلة.",
+          "questions": ["اسمك إيه ومنين؟", "بتشتغل إيه أو بتدرس إيه؟", "بتحب تعمل إيه في وقت فراغك؟", "إيه أكلك المفضل؟"]
+        },
+        "source_type": "original",
+        "source_title": "نص أصلي من لينغو فيرس",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["تعارف"]
+      },
+      {
+        "slug": "ikhtilaf-al-ra2y-ar",
+        "title": "الاختلاف في الرأي بأدب",
+        "level": "B1",
+        "summary": "تدرّب على الاعتراض المهذّب.",
+        "body": {
+          "prompt": "اختر رأيًا واعترض عليه بأدب، ثم اذكر نقطة توافق فيها مع صاحبه.",
+          "questions": ["العمل من البيت أفضل من المكتب.", "التعلّم أونلاين مساوي للتعلّم في الفصل.", "المدن الكبيرة أفضل للشباب.", "لازم كل واحد يتعلم الطبخ."]
+        },
+        "source_type": "original",
+        "source_title": "نص أصلي من لينغو فيرس",
+        "source_author": "LingoVerse Studio",
+        "source_url": null,
+        "license": "CC BY-NC 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false,
+        "adaptation_note": null,
+        "tags": ["نقاش", "آراء"]
+      }
+    ]
+  }
+}

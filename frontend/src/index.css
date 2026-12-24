@@ -170,3 +170,47 @@
 .dark-compat select {
   color: #f8fafc;
 }
+
+/* ============================================================
+   Certificate printing — A4, no app chrome, nothing else on the page.
+   Only the certificate sheet is printed; the rest of the screen is
+   hidden at print time. Screen styling is untouched.
+   ============================================================ */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print,
+  aside,
+  header {
+    display: none !important;
+  }
+
+  main,
+  .app-shell {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .certificate-sheet {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    border-width: 2px !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .certificate-sheet * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

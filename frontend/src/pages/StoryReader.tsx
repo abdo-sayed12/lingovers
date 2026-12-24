@@ -133,7 +133,7 @@ export default function StoryReader() {
       if (!wasCompleted) {
         // Run independent post-completion updates in parallel
         await Promise.allSettled([
-          recordActivity('reading_completed', 20, story.title),
+          recordActivity('reading_completed', 20, story.title, story.language_code),
           bumpSkill(profile.id, story.language_code, story.level, 'reading', 10),
           recalculateLanguageProgress(profile.id, story.language_code),
         ]);

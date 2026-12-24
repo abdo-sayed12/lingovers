@@ -6,6 +6,7 @@ import { useI18n } from '@/context/I18nContext';
 import { usePlan } from '@/context/PlanContext';
 import { getAIStatus, streamAITutorMessage, type AIStatus } from '@/lib/api';
 import { recordActivity } from '@/lib/learning';
+import { speak } from '@/lib/tts';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -64,11 +65,8 @@ export default function AITutor() {
   const quotaPct = isUnlimited ? 0 : dailyLimit === 0 ? 100 : Math.min(100, Math.round((usedToday / dailyLimit) * 100));
 
   const speakReply = (text: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = /[\u0600-\u06FF]/.test(text) ? 'ar-EG' : 'en-US';
-    window.speechSynthesis.speak(u);
+    // The tutor answers in the language being learned, so it speaks in it too.
+    void speak(text, { lang: profile?.active_language || 'en' });
   };
 
   const handleStop = () => {
@@ -115,7 +113,7 @@ export default function AITutor() {
       );
 
       setUsedToday((u) => u + 1);
-      await recordActivity('ai_tutor_chat', 5, `AI Tutor (${mode})`);
+      await recordActivity('ai_tutor_chat', 5, `AI Tutor (${mode})`, profile.active_language);
       await refreshProfile();
     } catch (err: any) {
       if (err?.name !== 'AbortError') {

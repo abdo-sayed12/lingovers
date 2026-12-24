@@ -10,6 +10,10 @@ import geoRoutes from './routes/geo.js';
 import lemonSqueezyRoutes, { handleLemonSqueezyWebhook, hasLemonSqueezy } from './routes/lemonsqueezy.js';
 import paddleRoutes, { handlePaddleWebhook, hasPaddle } from './routes/paddle.js';
 import stripeRoutes, { handleStripeWebhook } from './routes/stripe.js';
+import ttsRoutes from './routes/tts.js';
+import { createCertificateRouter } from './routes/certificates.js';
+import { createSupabaseCertificateStore } from './lib/certificateStore.js';
+import { requireSupabaseAuth } from './middleware/supabaseAuth.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -65,6 +69,22 @@ const aiLimiter = rateLimit({
   message: { error: 'Too many AI requests. Please wait a minute and try again.' },
 });
 
+const ttsLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 90,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many voice requests. Please wait a minute and try again.' },
+});
+
+const certificateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many certificate requests. Please wait a minute and try again.' },
+});
+
 const billingLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 10,
@@ -94,6 +114,17 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/ai', aiLimiter, aiRoutes);
+app.use('/api/tts', ttsLimiter, ttsRoutes);
+app.use(
+  '/api/certificates',
+  certificateLimiter,
+  createCertificateRouter({
+    store: createSupabaseCertificateStore(),
+    authenticate: requireSupabaseAuth,
+    secret: process.env.CERTIFICATE_SIGNING_SECRET || '',
+    siteUrl: (process.env.PUBLIC_SITE_URL || 'https://lingovers.vercel.app').replace(/\/+$/, ''),
+  }),
+);
 app.use('/api/contact', contactRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/stripe', billingLimiter, stripeRoutes);

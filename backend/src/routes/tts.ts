@@ -1,0 +1,82 @@
+import { Router } from 'express';
+import { speak, voiceList, LANGUAGE_VOICES } from '../lib/edgeTts.js';
+
+const router = Router();
+
+/**
+ * GET /api/tts/voices — the engine's coverage, per app language.
+ * Useful for the client and for verifying that every language has a voice.
+ */
+router.get('/voices', (_req, res) => {
+  const voices = voiceList();
+  res.json({
+    engine: 'edge-tts',
+    provider: 'Microsoft Edge neural voices',
+    languages: voices.map((v) => v.language_code),
+    covered: voices.length === Object.keys(LANGUAGE_VOICES).length,
+    voices,
+  });
+});
+
+/**
+ * POST /api/tts
+ * body: { text, lang, role?: 'female' | 'male', rate?: number, lesson?: boolean }
+ * returns: audio/mpeg
+ *
+ * The voice is chosen from `lang`, never from a fixed default, so Arabic is
+ * never read by an English voice. The client falls back to the browser's
+ * speech engine if this endpoint is unavailable.
+ */
+router.post('/', async (req, res) => {
+  const { text, lang, role, rate, lesson } = (req.body || {}) as {
+    text?: string;
+    lang?: string;
+    role?: string;
+    rate?: number;
+    lesson?: boolean;
+  };
+
+  if (!text || typeof text !== 'string' || !text.trim()) {
+    res.status(400).json({ error: 'text is required' });
+    return;
+  }
+  if (!lang || typeof lang !== 'string') {
+    res.status(400).json({ error: 'lang is required so the right voice can be chosen' });
+    return;
+  }
+  if (!LANGUAGE_VOICES[lang.toLowerCase().split(/[-_]/)[0]]) {
+    res.status(400).json({ error: `No neural voice for language "${lang}"`, fallback: 'browser' });
+    return;
+  }
+
+  try {
+    const result = await speak({
+      text,
+      languageCode: lang,
+      role: role === 'male' ? 'male' : 'female',
+      rate: typeof rate === 'number' && Number.isFinite(rate) ? rate : undefined,
+      lesson: Boolean(lesson),
+    });
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Content-Length', String(result.audio.length));
+    // Deterministic per phrase: replay comes from the browser cache, not a
+    // fresh synthesis.
+    res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+    res.setHeader('X-TTS-Voice', result.voice);
+    res.setHeader('X-TTS-Locale', result.locale);
+    res.setHeader('X-TTS-Rate', result.rate);
+    res.setHeader('X-TTS-Key', result.cacheKey);
+    res.setHeader('X-TTS-Cache', result.cached ? 'hit' : 'miss');
+    res.end(result.audio);
+  } catch (error: any) {
+    console.error('[tts] synthesis failed:', error?.message);
+    res.status(503).json({
+      error: 'Voice engine unavailable',
+      detail: error?.message || 'unknown error',
+      fallback: 'browser',
+    });
+  }
+});
+
+export default router;

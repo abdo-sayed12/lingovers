@@ -1,0 +1,278 @@
+{
+  "es": {
+    "reading": [
+      {
+        "slug": "el-autobus-de-las-siete",
+        "title": "El autobús de las siete",
+        "level": "A2",
+        "summary": "Una vecina descubre por qué el mismo hombre toma el autobús cada mañana.",
+        "body": {
+          "chapters": [
+            { "number": 1, "title": "Todas las mañanas", "content": "Cada mañana, Lucía espera el autobús de las siete en la misma esquina. También espera un señor mayor con un sombrero gris. Nunca hablan, pero siempre suben juntos y se sientan cerca. Un día el autobús llega tarde y el señor dice: «Hoy no hay prisa». Lucía sonríe y le pregunta adónde va todos los días." },
+            { "number": 2, "title": "La respuesta", "content": "«Voy al hospital», dice él. «Mi mujer está allí desde marzo. No habla mucho, pero le gusta que le lea el periódico». Lucía no sabe qué decir. Al día siguiente lleva dos cafés. Desde entonces, los martes leen el periódico juntos." }
+          ]
+        },
+        "source_type": "original", "source_title": "Texto original de LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["narrativa", "vida cotidiana"]
+      }
+    ],
+    "dialogue": [
+      {
+        "slug": "en-la-farmacia-es",
+        "title": "En la farmacia",
+        "level": "A1",
+        "summary": "Pedir algo para el dolor de cabeza.",
+        "body": {
+          "setting": "Una farmacia de barrio por la tarde.",
+          "turns": [
+            { "speaker": "Farmacéutica", "text": "Buenas tardes, ¿qué necesita?" },
+            { "speaker": "Cliente", "text": "Buenas tardes. Me duele mucho la cabeza desde esta mañana." },
+            { "speaker": "Farmacéutica", "text": "¿Tiene fiebre?" },
+            { "speaker": "Cliente", "text": "No, solo dolor de cabeza." },
+            { "speaker": "Farmacéutica", "text": "Tome una pastilla cada ocho horas, con comida. Son cuatro euros." },
+            { "speaker": "Cliente", "text": "Gracias. ¿Puedo tomar café?" },
+            { "speaker": "Farmacéutica", "text": "Mejor no, hoy no." }
+          ],
+          "quiz": { "question": "¿Cada cuántas horas debe tomar la pastilla?", "options": ["Cada cuatro horas", "Cada ocho horas", "Una vez al día", "Cada dos horas"], "correct": 1, "explanation": "La farmacéutica dice: «una pastilla cada ocho horas»." }
+        },
+        "source_type": "original", "source_title": "Texto original de LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["salud", "servicios"]
+      }
+    ],
+    "writing_topic": [
+      { "slug": "escribe-sobre-tu-barrio-es", "title": "Tu barrio", "level": "A2", "summary": "Describe dónde vives.", "body": { "prompt": "Describe tu barrio: qué hay, qué te gusta y qué cambiarías.", "guidance": ["Usa hay / está correctamente.", "Menciona un lugar que visitas cada semana.", "Termina con una recomendación para un visitante."], "min_words": 70 },
+        "source_type": "original", "source_title": "Texto original de LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["descripción"] },
+      { "slug": "carta-a-un-companero-es", "title": "Una carta a un compañero de trabajo", "level": "B1", "summary": "Pedir ayuda de forma educada.", "body": { "prompt": "Escribe un correo a un compañero para pedirle ayuda con un informe. Explica el problema, propón una fecha y agradece su tiempo.", "guidance": ["Usa un saludo profesional pero cercano.", "Explica el problema en dos frases.", "Propón una fecha concreta.", "Cierra con una fórmula de cortesía."], "min_words": 90 },
+        "source_type": "original", "source_title": "Texto original de LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["correo", "trabajo"] }
+    ],
+    "conversation_topic": [
+      { "slug": "conversacion-comida-es", "title": "Comida y costumbres", "level": "A1", "summary": "Hablar de lo que comes cada día.", "body": { "prompt": "Habla con un compañero sobre la comida.", "questions": ["¿Qué desayunas normalmente?", "¿Cocinas o comes fuera?", "¿Cuál es tu plato favorito?", "¿Hay comida que no te gusta?"] },
+        "source_type": "original", "source_title": "Texto original de LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["comida"] },
+      { "slug": "dar-consejos-es", "title": "Dar consejos", "level": "B1", "summary": "Practicar el consejo y la recomendación.", "body": { "prompt": "Un amigo tiene un problema. Dale tres consejos y explica por qué.", "questions": ["Mi jefe me escribe los domingos.", "Quiero aprender inglés pero no tengo tiempo.", "Me he mudado y no conozco a nadie.", "No consigo dormir bien."] },
+        "source_type": "original", "source_title": "Texto original de LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["consejos", "opiniones"] }
+    ]
+  },
+  "fr": {
+    "reading": [
+      {
+        "slug": "la-boulangerie-de-la-rue-haute",
+        "title": "La boulangerie de la rue Haute",
+        "level": "A2",
+        "summary": "Une boulangère change ses horaires pour un seul client.",
+        "body": {
+          "chapters": [
+            { "number": 1, "title": "Six heures du matin", "content": "Chaque matin, Madame Roux ouvre sa boulangerie à six heures. Un homme en bleu de travail attend déjà devant la vitrine. Il achète toujours la même chose : un pain complet et un café. Un jour, il n'y a plus de pain complet. « Je suis désolée », dit-elle. L'homme hausse les épaules et part sans rien acheter." },
+            { "number": 2, "title": "Une décision", "content": "Le lendemain, Madame Roux prépare deux pains complets. Elle les met de côté. Quand l'homme arrive, elle lui dit : « Celui-ci est pour vous. Je l'ai gardé ». Il la regarde longtemps, puis il sourit. Depuis, ils parlent un peu chaque matin, surtout du temps et du football." }
+          ]
+        },
+        "source_type": "original", "source_title": "Texte original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["récit", "vie quotidienne"]
+      }
+    ],
+    "dialogue": [
+      {
+        "slug": "au-guet-fr",
+        "title": "Au guichet",
+        "level": "A1",
+        "summary": "Acheter un billet de train.",
+        "body": {
+          "setting": "Une gare, un matin calme.",
+          "turns": [
+            { "speaker": "Employé", "text": "Bonjour, je peux vous aider ?" },
+            { "speaker": "Voyageuse", "text": "Bonjour, je voudrais un billet pour Lyon, s'il vous plaît." },
+            { "speaker": "Employé", "text": "Aller simple ou aller-retour ?" },
+            { "speaker": "Voyageuse", "text": "Aller-retour, je reviens dimanche soir." },
+            { "speaker": "Employé", "text": "C'est cinquante-deux euros. Le train part à dix heures, voie six." },
+            { "speaker": "Voyageuse", "text": "Merci. Il faut arriver combien de temps avant ?" },
+            { "speaker": "Employé", "text": "Dix minutes suffisent, mais c'est souvent plein le vendredi." }
+          ],
+          "quiz": { "question": "Quel type de billet achète la voyageuse ?", "options": ["Un aller simple", "Un aller-retour", "Un abonnement", "Deux billets"], "correct": 1, "explanation": "Elle dit : « Aller-retour, je reviens dimanche soir. »" }
+        },
+        "source_type": "original", "source_title": "Texte original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["voyage", "services"]
+      }
+    ],
+    "writing_topic": [
+      { "slug": "decrire-sa-rue-fr", "title": "Décrire sa rue", "level": "A2", "summary": "Un lieu familier.", "body": { "prompt": "Décrivez la rue où vous habitez : les commerces, les bruits, les gens. Dites ce que vous aimez et ce qui vous dérange.", "guidance": ["Utilisez il y a et les prépositions de lieu.", "Décrivez un bruit et une odeur.", "Terminez par une phrase au futur."], "min_words": 70 },
+        "source_type": "original", "source_title": "Texte original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["description"] },
+      { "slug": "courriel-reclamation-fr", "title": "Un courriel de réclamation", "level": "B1", "summary": "Écrire pour demander un remboursement.", "body": { "prompt": "Vous avez reçu un article abîmé. Écrivez un courriel au service client : décrivez le problème, citez le numéro de commande et demandez une solution.", "guidance": ["Utilisez un ton ferme mais poli.", "Rappelez la date de la commande.", "Proposez une solution précise.", "Terminez par une formule de politesse."], "min_words": 90 },
+        "source_type": "original", "source_title": "Texte original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["courriel", "consommation"] }
+    ],
+    "conversation_topic": [
+      { "slug": "parler-de-ses-vacances-fr", "title": "Parler de ses vacances", "level": "A1", "summary": "Questions simples sur les vacances.", "body": { "prompt": "Échangez avec un camarade sur les vacances.", "questions": ["Où êtes-vous allé cet été ?", "Vous préférez la mer ou la montagne ?", "Quel souvenir gardez-vous de vos meilleures vacances ?", "Où voulez-vous aller l'année prochaine ?"] },
+        "source_type": "original", "source_title": "Texte original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["vacances"] },
+      { "slug": "nuance-fr", "title": "Nuancer son opinion", "level": "B1", "summary": "Exprimer un accord partiel.", "body": { "prompt": "Prenez une affirmation et nuancez votre réponse : un accord, une réserve, un exemple.", "questions": ["Le télétravail convient à tout le monde.", "Les réseaux sociaux rapprochent les gens.", "Il faut supprimer les notes à l'école.", "Les grandes villes sont plus agréables que les villages."] },
+        "source_type": "original", "source_title": "Texte original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["débat", "opinions"] }
+    ]
+  },
+  "de": {
+    "reading": [
+      {
+        "slug": "der-schlussel-im-garten",
+        "title": "Der Schlüssel im Garten",
+        "level": "A2",
+        "summary": "Ein Junge findet einen Schlüssel und sucht das passende Schloss.",
+        "body": {
+          "chapters": [
+            { "number": 1, "title": "Unter dem Apfelbaum", "content": "Jonas gräbt im Garten, weil er einen Schatz finden will. Nach einer Stunde findet er keinen Schatz, sondern einen kleinen rostigen Schlüssel. Er passt in keine Tür im Haus. Jonas fragt die Nachbarn, aber niemand kennt den Schlüssel. Am Abend zeigt er ihn seiner Großmutter." },
+            { "number": 2, "title": "Die alte Kiste", "content": "Die Großmutter schweigt lange. Dann geht sie zum Schrank und holt eine hölzerne Kiste heraus. „Der Schlüssel gehört deinem Urgroßvater“, sagt sie. In der Kiste liegen Fotos, eine Brille und ein Brief. Jonas liest den Brief laut vor. Es dauert den ganzen Abend." }
+          ]
+        },
+        "source_type": "original", "source_title": "Originaltext von LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["Erzählung", "Familie"]
+      }
+    ],
+    "dialogue": [
+      {
+        "slug": "im-cafe-de",
+        "title": "Im Café",
+        "level": "A1",
+        "summary": "Etwas bestellen und bezahlen.",
+        "body": {
+          "setting": "Ein kleines Café am Nachmittag.",
+          "turns": [
+            { "speaker": "Kellner", "text": "Guten Tag, was darf ich Ihnen bringen?" },
+            { "speaker": "Gast", "text": "Einen Kaffee, bitte. Und ein Stück Kuchen." },
+            { "speaker": "Kellner", "text": "Wir haben Apfelkuchen oder Schokoladenkuchen." },
+            { "speaker": "Gast", "text": "Apfelkuchen, bitte. Ist er warm?" },
+            { "speaker": "Kellner", "text": "Ja, frisch aus dem Ofen. Zusammen sind das sechs Euro fünfzig." },
+            { "speaker": "Gast", "text": "Danke. Kann ich mit Karte zahlen?" },
+            { "speaker": "Kellner", "text": "Natürlich. Ich bringe alles an den Tisch." }
+          ],
+          "quiz": { "question": "Welchen Kuchen bestellt der Gast?", "options": ["Schokoladenkuchen", "Apfelkuchen", "Käsekuchen", "Keinen Kuchen"], "correct": 1, "explanation": "Der Gast sagt: „Apfelkuchen, bitte.“" }
+        },
+        "source_type": "original", "source_title": "Originaltext von LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["Alltag", "Restaurant"]
+      }
+    ],
+    "writing_topic": [
+      { "slug": "mein-weg-zur-arbeit-de", "title": "Mein Weg zur Arbeit", "level": "A2", "summary": "Einen Weg beschreiben.", "body": { "prompt": "Beschreiben Sie Ihren Weg zur Arbeit oder zur Schule: Verkehrsmittel, Dauer, was Sie unterwegs sehen.", "guidance": ["Benutzen Sie zuerst, dann, danach.", "Nennen Sie eine Zeitangabe.", "Beschreiben Sie eine Sache, die Sie jeden Tag sehen."], "min_words": 70 },
+        "source_type": "original", "source_title": "Originaltext von LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["Beschreibung"] },
+      { "slug": "beschwerde-email-de", "title": "Eine Beschwerde per E-Mail", "level": "B1", "summary": "Höflich reklamieren.", "body": { "prompt": "Sie haben eine falsche Lieferung erhalten. Schreiben Sie eine E-Mail an den Kundenservice: Problem, Bestellnummer, gewünschte Lösung.", "guidance": ["Formelle Anrede und Gruß.", "Sachlich bleiben, keine Vorwürfe.", "Eine klare Frist nennen.", "Um eine schriftliche Bestätigung bitten."], "min_words": 90 },
+        "source_type": "original", "source_title": "Originaltext von LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["E-Mail", "Konsum"] }
+    ],
+    "conversation_topic": [
+      { "slug": "wochenende-de", "title": "Das Wochenende", "level": "A1", "summary": "Über das Wochenende sprechen.", "body": { "prompt": "Sprechen Sie mit einem Partner über das Wochenende.", "questions": ["Was machen Sie am Samstag?", "Stehen Sie am Sonntag früh auf?", "Was haben Sie letztes Wochenende gemacht?", "Was möchten Sie nächstes Wochenende machen?"] },
+        "source_type": "original", "source_title": "Originaltext von LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["Smalltalk"] },
+      { "slug": "hoeflich-widersprechen-de", "title": "Höflich widersprechen", "level": "B1", "summary": "Meinungen vorsichtig ausdrücken.", "body": { "prompt": "Widersprechen Sie höflich und nennen Sie einen Punkt, dem Sie zustimmen.", "questions": ["Homeoffice ist für alle besser.", "Man sollte erst mit 25 entscheiden, was man studiert.", "Städte sollten autofrei sein.", "Jeder sollte eine zweite Sprache lernen."] },
+        "source_type": "original", "source_title": "Originaltext von LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["Diskussion"] }
+    ]
+  },
+  "it": {
+    "reading": [
+      {
+        "slug": "il-caffe-di-marco",
+        "title": "Il caffè di Marco",
+        "level": "A2",
+        "summary": "Un barista ricorda un cliente speciale.",
+        "body": {
+          "chapters": [
+            { "number": 1, "title": "Ogni mattina alle sette", "content": "Marco apre il bar alle sei e mezza. Alle sette arriva sempre la stessa donna, con un cappotto blu, e ordina un caffè e un bicchiere d'acqua. Non parla molto. Un giorno non arriva. Marco guarda la porta per un'ora, poi smette di aspettare." },
+            { "number": 2, "title": "Dopo due settimane", "content": "Dopo due settimane la donna torna. È più magra e cammina piano. «Sono stata in ospedale», dice. «Mi sono mancati il suo caffè e la sua faccia». Marco non risponde subito. Poi le mette davanti il caffè e un biscotto. «Offro io», dice. «Benvenuta a casa»." }
+          ]
+        },
+        "source_type": "original", "source_title": "Testo originale LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["racconto", "vita quotidiana"]
+      }
+    ],
+    "dialogue": [
+      {
+        "slug": "in-farmacia-it",
+        "title": "In farmacia",
+        "level": "A1",
+        "summary": "Chiedere qualcosa per la tosse.",
+        "body": {
+          "setting": "Una farmacia in centro.",
+          "turns": [
+            { "speaker": "Farmacista", "text": "Buongiorno, mi dica." },
+            { "speaker": "Cliente", "text": "Buongiorno. Ho la tosse da tre giorni." },
+            { "speaker": "Farmacista", "text": "Ha la febbre?" },
+            { "speaker": "Cliente", "text": "No, solo la tosse di notte." },
+            { "speaker": "Farmacista", "text": "Prenda questo sciroppo due volte al giorno, dopo i pasti." },
+            { "speaker": "Cliente", "text": "Quanto costa?" },
+            { "speaker": "Farmacista", "text": "Otto euro. Se non passa in una settimana, vada dal medico." }
+          ],
+          "quiz": { "question": "Quante volte al giorno deve prendere lo sciroppo?", "options": ["Una volta", "Due volte", "Tre volte", "Solo la notte"], "correct": 1, "explanation": "Il farmacista dice: «due volte al giorno, dopo i pasti»." }
+        },
+        "source_type": "original", "source_title": "Testo originale LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["salute", "servizi"]
+      }
+    ],
+    "writing_topic": [
+      { "slug": "descrivi-la-tua-citta-it", "title": "Descrivi la tua città", "level": "A2", "summary": "Un luogo e le sue abitudini.", "body": { "prompt": "Descrivi la tua città: cosa si può fare, dove vai di solito, cosa cambieresti.", "guidance": ["Usa c'è e ci sono.", "Parla di un luogo che ami e di uno che eviti.", "Chiudi con un consiglio per un turista."], "min_words": 70 },
+        "source_type": "original", "source_title": "Testo originale LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["descrizione"] },
+      { "slug": "email-formale-it", "title": "Un'email formale", "level": "B1", "summary": "Chiedere informazioni.", "body": { "prompt": "Scrivi un'email a una scuola di lingue per chiedere informazioni su un corso serale: orari, prezzo, livello richiesto.", "guidance": ["Usa Lei.", "Formula tre domande chiare.", "Spiega il tuo obiettivo.", "Chiudi con i tuoi dati di contatto."], "min_words": 90 },
+        "source_type": "original", "source_title": "Testo originale LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["email", "studio"] }
+    ],
+    "conversation_topic": [
+      { "slug": "tempo-libero-it", "title": "Tempo libero", "level": "A1", "summary": "Cosa fai quando non lavori.", "body": { "prompt": "Parla con un compagno del tempo libero.", "questions": ["Cosa fai nel tempo libero?", "Preferisci stare a casa o uscire?", "Qual è l'ultima cosa che hai fatto per divertirti?", "C'è un hobby che vuoi provare?"] },
+        "source_type": "original", "source_title": "Testo originale LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["tempo libero"] },
+      { "slug": "esprimere-dubbio-it", "title": "Esprimere un dubbio", "level": "B1", "summary": "Non essere d'accordo con gentilezza.", "body": { "prompt": "Esprimi un dubbio su una di queste affermazioni e poi trova un punto condivisibile.", "questions": ["Lavorare da casa è sempre meglio.", "I social network ci fanno bene.", "Bisogna imparare a programmare a scuola.", "Vivere in città è meglio che in campagna."] },
+        "source_type": "original", "source_title": "Testo originale LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["discussione"] }
+    ]
+  },
+  "pt": {
+    "reading": [
+      {
+        "slug": "o-guarda-chuva-verde",
+        "title": "O guarda-chuva verde",
+        "level": "A2",
+        "summary": "Um objeto esquecido aproxima dois desconhecidos.",
+        "body": {
+          "chapters": [
+            { "number": 1, "title": "Na porta do prédio", "content": "Chove forte quando Renata chega em casa. Na porta do prédio há um guarda-chuva verde esquecido. Ela pensa: «Alguém vai voltar». No dia seguinte o guarda-chuva ainda está lá. No terceiro dia, ela o leva para casa e deixa um bilhete na portaria: «Guardei o guarda-chuva verde, apartamento 42»." },
+            { "number": 2, "title": "O bilhete", "content": "Dois dias depois alguém bate na porta. É um homem velho, com uma sacola de feira. «O guarda-chuva era da minha esposa», diz. «Ela morreu em janeiro». Renata devolve o guarda-chuva e faz um café. Eles conversam por uma hora. Agora ele passa toda quinta-feira." }
+          ]
+        },
+        "source_type": "original", "source_title": "Texto original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["conto", "cotidiano"]
+      }
+    ],
+    "dialogue": [
+      {
+        "slug": "na-padaria-pt",
+        "title": "Na padaria",
+        "level": "A1",
+        "summary": "Comprar pão e perguntar o preço.",
+        "body": {
+          "setting": "Uma padaria de bairro pela manhã.",
+          "turns": [
+            { "speaker": "Atendente", "text": "Bom dia! O que vai querer?" },
+            { "speaker": "Cliente", "text": "Bom dia. Quero seis pães franceses, por favor." },
+            { "speaker": "Cliente", "text": "E tem bolo de cenoura?" },
+            { "speaker": "Atendente", "text": "Tem sim, acabou de sair. Um pedaço ou o bolo inteiro?" },
+            { "speaker": "Cliente", "text": "Um pedaço. Quanto fica tudo?" },
+            { "speaker": "Atendente", "text": "Doze reais." },
+            { "speaker": "Cliente", "text": "Pode ser no cartão?" },
+            { "speaker": "Atendente", "text": "Pode. Obrigada e bom dia!" }
+          ],
+          "quiz": { "question": "O que o cliente compra além do pão?", "options": ["Um café", "Um pedaço de bolo de cenoura", "Um bolo inteiro", "Nada"], "correct": 1, "explanation": "O cliente pede «um pedaço» de bolo de cenoura." }
+        },
+        "source_type": "original", "source_title": "Texto original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null,
+        "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "is_adapted": false, "adaptation_note": null, "tags": ["compras", "comida"]
+      }
+    ],
+    "writing_topic": [
+      { "slug": "minha-rotina-pt", "title": "Minha rotina", "level": "A2", "summary": "Descrever um dia normal.", "body": { "prompt": "Descreva a sua rotina de segunda a sexta: horários, tarefas e o momento do dia de que você mais gosta.", "guidance": ["Use verbos no presente.", "Inclua três horários.", "Explique por que gosta de um momento."], "min_words": 70 },
+        "source_type": "original", "source_title": "Texto original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["rotina"] },
+      { "slug": "email-reclamacao-pt", "title": "E-mail de reclamação", "level": "B1", "summary": "Resolver um problema com educação.", "body": { "prompt": "Você comprou um produto que chegou com defeito. Escreva um e-mail ao atendimento: descreva o problema, informe o número do pedido e peça uma solução.", "guidance": ["Use tratamento formal.", "Seja objetivo e educado.", "Peça um prazo de resposta.", "Agradeça no final."], "min_words": 90 },
+        "source_type": "original", "source_title": "Texto original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["email", "consumo"] }
+    ],
+    "conversation_topic": [
+      { "slug": "familia-pt", "title": "Família e casa", "level": "A1", "summary": "Falar sobre quem mora com você.", "body": { "prompt": "Converse com um colega sobre a sua família.", "questions": ["Quantas pessoas moram na sua casa?", "Você tem irmãos?", "Quem cozinha na sua casa?", "Como é um domingo na sua família?"] },
+        "source_type": "original", "source_title": "Texto original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["família"] },
+      { "slug": "concordar-em-parte-pt", "title": "Concordar em parte", "level": "B1", "summary": "Discordar com delicadeza.", "body": { "prompt": "Escolha uma afirmação, discorde em parte e apresente um exemplo.", "questions": ["Trabalho remoto serve para todas as profissões.", "Estudar online é igual a estudar presencialmente.", "Cidades grandes oferecem mais oportunidades.", "Todo mundo deveria morar sozinho antes de casar."] },
+        "source_type": "original", "source_title": "Texto original LingoVerse", "source_author": "LingoVerse Studio", "source_url": null, "license": "CC BY-NC 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/", "is_adapted": false, "adaptation_note": null, "tags": ["debate"] }
+    ]
+  }
+}

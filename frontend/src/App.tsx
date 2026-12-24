@@ -22,6 +22,8 @@ const Writing = lazy(() => import('@/pages/Writing'));
 const MovieClips = lazy(() => import('@/pages/MovieClips'));
 const PlacementTest = lazy(() => import('@/pages/PlacementTest'));
 const AITutor = lazy(() => import('@/pages/AITutor'));
+const CertificatePage = lazy(() => import('@/pages/Certificate'));
+const VerifyCertificatePage = lazy(() => import('@/pages/VerifyCertificate'));
 const Pricing = lazy(() => import('@/pages/Pricing'));
 const Settings = lazy(() => import('@/pages/Settings'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
@@ -62,6 +64,7 @@ export default function App() {
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/refund" element={<RefundPolicy />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/verify/:certificateId" element={<VerifyCertificatePage />} />
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
@@ -78,6 +81,7 @@ export default function App() {
                 <Route path="/app/ai-tutor" element={<AITutor />} />
                 <Route path="/app/test" element={<PlacementTest />} />
                 <Route path="/app/settings" element={<Settings />} />
+                <Route path="/app/certificate/:languageCode" element={<CertificatePage />} />
               </Route>
             </Route>
 

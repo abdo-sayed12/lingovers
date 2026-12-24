@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bookmark, CheckCircle2, Film, Mic, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { recordActivity } from '@/lib/learning';
+import { speak, stopSpeech } from '@/lib/tts';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -55,25 +56,20 @@ export default function MovieClips() {
   const mainLine = clip?.subtitles?.[0];
 
   const playLine = (text?: string) => {
-    if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.95;
-    u.onend = () => {
+    if (!text || !clip) return;
+    setPlaying(true);
+    void speak(text, { lang: clip.language_code, rate: 0.95, lesson: true }).then(() => {
       if (loopOn) {
         playLine(text);
       } else {
         setPlaying(false);
       }
-    };
-    setPlaying(true);
-    window.speechSynthesis.speak(u);
+    });
   };
 
   const togglePlay = () => {
     if (playing) {
-      window.speechSynthesis?.cancel();
+      stopSpeech();
       setPlaying(false);
     } else if (mainLine) {
       playLine(mainLine.en);
@@ -112,7 +108,7 @@ export default function MovieClips() {
       { onConflict: 'user_id,content_type,content_id' },
     );
     if (!completedIds.has(clip.id)) {
-      await recordActivity('clip_completed', 15, clip.title);
+      await recordActivity('clip_completed', 15, clip.title, clip.language_code);
       setCompletedIds((prev) => new Set(prev).add(clip.id));
       await refreshProfile();
     }
@@ -141,7 +137,7 @@ export default function MovieClips() {
             <button
               key={c.id}
               onClick={() => {
-                window.speechSynthesis?.cancel();
+                stopSpeech();
                 setPlaying(false);
                 setClipIdx(i);
               }}
@@ -165,14 +161,14 @@ export default function MovieClips() {
           showNavigation
           loop={false}
           onActiveIndexChange={(idx) => {
-            window.speechSynthesis?.cancel();
+            stopSpeech();
             setPlaying(false);
             setClipIdx(idx);
           }}
           renderItem={(c, i) => (
             <Card
               onClick={() => {
-                window.speechSynthesis?.cancel();
+                stopSpeech();
                 setPlaying(false);
                 setClipIdx(i);
               }}

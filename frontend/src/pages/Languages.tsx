@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, Clock, Globe, Layers, LayoutGrid, Plus, TrendingUp } from 'lucide-react';
+import { Award, Check, Clock, Globe, Layers, LayoutGrid, Plus, TrendingUp } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { flagUrl, useI18n } from '@/context/I18nContext';
+import { getCertificatePolicy } from '@/lib/certificates';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -18,6 +19,9 @@ interface LanguageRow {
   level: CEFRLevel;
   progress: number;
   minutesStudied: number;
+  xpTotal: number;
+  streakDays: number;
+  lessonsCompleted: number;
   enrolled: boolean;
   isCurrent: boolean;
   storyCount: number;
@@ -31,6 +35,14 @@ export default function Languages() {
   const [viewMode, setViewMode] = useState<'carousel' | 'grid'>('carousel');
   const [rows, setRows] = useState<LanguageRow[]>([]);
   const [busyCode, setBusyCode] = useState<string | null>(null);
+  // The earning rule is read from the server; this screen never assumes a number.
+  const [certificateThreshold, setCertificateThreshold] = useState<number | null>(null);
+
+  useEffect(() => {
+    getCertificatePolicy()
+      .then((policy) => setCertificateThreshold(policy.threshold))
+      .catch(() => setCertificateThreshold(null));
+  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -59,6 +71,9 @@ export default function Languages() {
           level: (ul?.level || 'A0') as CEFRLevel,
           progress: ul?.progress || 0,
           minutesStudied: ul?.minutes_studied || 0,
+          xpTotal: Number(ul?.xp_total) || 0,
+          streakDays: Number(ul?.streak_days) || 0,
+          lessonsCompleted: Number(ul?.lessons_completed) || 0,
           enrolled: Boolean(ul),
           isCurrent: profile!.active_language === l.code,
           storyCount: storyCounts.get(l.code) || 0,
@@ -125,8 +140,14 @@ export default function Languages() {
         <ProgressBar value={l.progress} />
         <div className="mt-3 space-y-0.5 text-xs text-slate-300">
           <div>{l.storyCount} {t('roadmap.stories')}</div>
+          <div>{l.xpTotal.toLocaleString()} XP · {l.streakDays} {isRTL ? 'يوم' : l.streakDays === 1 ? 'day' : 'days'}</div>
           <div>{Math.round(l.minutesStudied)} min</div>
         </div>
+        {l.enrolled && certificateThreshold !== null && l.progress >= certificateThreshold && (
+          <Button size="sm" variant="secondary" className="mt-3 w-full text-amber-300" onClick={() => navigate(`/app/certificate/${l.code}`)}>
+            <Award size={14} /> {isRTL ? 'الشهادة' : 'Certificate'}
+          </Button>
+        )}
         <Button
           size="sm"
           variant={l.isCurrent ? 'accent' : l.enrolled ? 'primary' : 'secondary'}

@@ -98,7 +98,7 @@ export default function PlacementTest() {
         .eq('id', profile.id);
 
       setGeneratedPlan(plan);
-      await recordActivity('placement_completed', 25, `Placement: ${estimated}`);
+      await recordActivity('placement_completed', 25, `Placement: ${estimated}`, profile.active_language);
       await refreshProfile();
       setFinished(true);
     } finally {

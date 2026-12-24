@@ -9,6 +9,14 @@ import { Card } from '@/components/ui/Card';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import type { WritingSuggestion } from '@/types';
 
+interface WritingTopic {
+  slug: string;
+  title: string;
+  summary: string | null;
+  cefr_level: string;
+  body: { prompt?: string; guidance?: string[]; min_words?: number };
+}
+
 const COLOR_MAP: Record<string, string> = {
   amber: 'bg-amber-50 border-amber-200 text-amber-900',
   teal: 'bg-teal-50 border-teal-200 text-teal-900',
@@ -31,6 +39,7 @@ export default function Writing() {
   const [coachQuestion, setCoachQuestion] = useState('');
   const [coachReply, setCoachReply] = useState<string | null>(null);
   const [coachBusy, setCoachBusy] = useState(false);
+  const [topics, setTopics] = useState<WritingTopic[]>([]);
 
   useEffect(() => {
     if (!profile) return;
@@ -44,6 +53,27 @@ export default function Writing() {
         if (!mounted || !data) return;
         setTitle(data.title || 'My Writing Draft');
         setText(data.content || '');
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [profile]);
+
+  // Writing topics for this language, from the content library.
+  useEffect(() => {
+    if (!profile) return;
+    let mounted = true;
+    supabase
+      .from('content_items')
+      .select('slug, title, summary, cefr_level, body')
+      .eq('language_code', profile.active_language)
+      .eq('category', 'writing_topic')
+      .eq('is_published', true)
+      .order('cefr_level')
+      .limit(6)
+      .then(({ data, error }) => {
+        if (!mounted || error || !data) return;
+        setTopics(data as WritingTopic[]);
       });
     return () => {
       mounted = false;
@@ -83,7 +113,7 @@ export default function Writing() {
         suggestions: result.suggestions,
         engine: result.engine,
       });
-      await recordActivity('writing_analysis', 10, title);
+      await recordActivity('writing_analysis', 10, title, profile.active_language);
       await bumpSkill(profile.id, profile.active_language, profile.activeLanguage.level, 'writing', 4);
       await refreshProfile();
     } catch (err: any) {
@@ -220,6 +250,32 @@ export default function Writing() {
               </div>
             </Card>
           ))}
+
+          {topics.length > 0 && (
+            <Card className="space-y-3 p-4">
+              <div className="text-xs font-bold uppercase text-violet-300">Topic library</div>
+              {topics.map((topic) => (
+                <button
+                  key={topic.slug}
+                  type="button"
+                  onClick={() => {
+                    setTitle(topic.title);
+                    setSavedLabel('Unsaved changes');
+                  }}
+                  className="w-full rounded-xl border border-white/10 bg-white/[0.04] p-3 text-start transition-all hover:border-violet-400/50"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">{topic.cefr_level}</span>
+                    <span className="text-sm font-bold text-white">{topic.title}</span>
+                  </div>
+                  {topic.body?.prompt && <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{topic.body.prompt}</p>}
+                  {topic.body?.min_words ? (
+                    <div className="mt-1 text-[11px] text-slate-500">{topic.body.min_words}+ words</div>
+                  ) : null}
+                </button>
+              ))}
+            </Card>
+          )}
 
           <Card className="p-4 space-y-3">
             <div className="text-xs font-bold text-slate-600">Ask AI Writing Coach</div>
