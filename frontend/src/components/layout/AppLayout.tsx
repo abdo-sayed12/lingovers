@@ -4,7 +4,7 @@ import { Topbar } from './Topbar';
 
 export function AppLayout() {
   return (
-    <div className="dark-compat flex min-h-screen overflow-x-clip bg-[#090714] text-slate-100">
+    <div className="dark-compat flex min-h-screen bg-[#090714] text-slate-100">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
