@@ -29,13 +29,18 @@ interface LevelItem {
   level: CEFRLevel;
   title: string;
   description: string;
+  /** Weighted across the three tracks, the same weights lib/progress.ts uses. */
   progress: number;
   completedUnits: number;
   totalUnits: number;
+  completedStories: number;
+  totalStories: number;
+  completedPodcasts: number;
+  totalPodcasts: number;
+  /** True only when every unit, story and podcast of the level is completed. */
+  complete: boolean;
   status: 'done' | 'active' | 'open';
   units: CEFRUnit[];
-  storiesCount: number;
-  podcastsCount: number;
 }
 
 export default function Roadmap() {
@@ -102,22 +107,34 @@ export default function Roadmap() {
         const lvUnits = (unitRows || []).filter((u: any) => u.level === lv.level) as CEFRUnit[];
         const lvStories = (stories || []).filter((s: any) => s.level === lv.level);
         const lvPodcasts = (podcasts || []).filter((p: any) => p.level === lv.level);
-        const totalUnits = lvUnits.length;
         const completedUnits = lvUnits.filter((u) => doneSet.has(u.id)).length;
-        const status: 'done' | 'active' | 'open' = idx < currentIdx ? 'done' : idx === currentIdx ? 'active' : 'open';
-        const progressPct = totalUnits > 0 ? Math.round((completedUnits / totalUnits) * 100) : status === 'done' ? 100 : 0;
+        const completedStories = lvStories.filter((s: any) => doneSet.has(s.id)).length;
+        const completedPodcasts = lvPodcasts.filter((p: any) => doneSet.has(p.id)).length;
+
+        // A level's progress is the weighted share of its own material, the same
+        // way the database measures it: unit 20, story 20, podcast 15. Counting
+        // every completed item as a unit is what made three units plus a story
+        // plus a podcast read as five completed units.
+        const totalWeight = lvUnits.length * 20 + lvStories.length * 20 + lvPodcasts.length * 15;
+        const doneWeight = completedUnits * 20 + completedStories * 20 + completedPodcasts * 15;
+        const progressPct = totalWeight > 0 ? Math.round((doneWeight / totalWeight) * 100) : 0;
+        const complete = totalWeight > 0 && doneWeight === totalWeight;
+        const status: 'done' | 'active' | 'open' = complete ? 'done' : idx === currentIdx ? 'active' : 'open';
 
         return {
           level: lv.level as CEFRLevel,
           title: lv.title,
           description: lv.description,
-          progress: status === 'done' ? Math.max(progressPct, 100) : progressPct,
+          progress: progressPct,
           completedUnits,
-          totalUnits,
+          totalUnits: lvUnits.length,
+          completedStories,
+          totalStories: lvStories.length,
+          completedPodcasts,
+          totalPodcasts: lvPodcasts.length,
+          complete,
           status,
           units: lvUnits,
-          storiesCount: lvStories.length,
-          podcastsCount: lvPodcasts.length,
         };
       });
 
@@ -179,7 +196,11 @@ export default function Roadmap() {
   };
 
   const activeLevelObj = levels.find((l) => l.level === selectedLevel) || levels[0];
-  const completedLevelsCount = levels.filter((l) => l.status === 'done' || l.progress === 100).length;
+  // A level counts as completed only when all three tracks are; a unit counts as
+  // completed only when it is a unit.
+  const completedLevelsCount = levels.filter((l) => l.complete).length;
+  const unitIdSet = new Set(levels.flatMap((l) => l.units.map((u) => u.id)));
+  const completedUnitCount = [...completedIds].filter((id) => unitIdSet.has(id)).length;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -198,9 +219,11 @@ export default function Roadmap() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard icon={TrendingUp} label={t('roadmap.currentLevel')} value={profile?.activeLanguage.level || 'A0'} sub="CEFR" />
-        <StatCard icon={Award} label={t('roadmap.cefrUnits')} value={`${completedIds.size}`} sub={t('roadmap.completed')} />
+        <StatCard icon={Award} label={t('roadmap.cefrUnits')} value={`${completedUnitCount}`} sub={t('roadmap.completed')} />
         <StatCard icon={CheckCircle2} label={t('roadmap.completedLevels')} value={<Num>{completedLevelsCount} / 6</Num>} sub={t('roadmap.allUnlocked')} />
-        <StatCard icon={Zap} label={t('dash.totalXp')} value={(profile?.totalXp ?? 0).toLocaleString()} sub={t('dash.synced')} />
+        {/* XP is per language everywhere else (dashboard, user_languages), so the
+            roadmap reads the active language's XP, not the sum of all of them. */}
+        <StatCard icon={Zap} label={t('dash.totalXp')} value={(profile?.activeLanguage.xpTotal ?? 0).toLocaleString()} sub={t('dash.synced')} />
       </div>
 
       {loading ? (
@@ -264,20 +287,34 @@ export default function Roadmap() {
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="secondary" onClick={() => navigate('/app/reading')}>
-                    <BookOpen size={14} /> {t('roadmap.stories')} ({activeLevelObj.storiesCount})
+                    <BookOpen size={14} /> {t('roadmap.stories')} (<Num>{activeLevelObj.totalStories}</Num>)
                   </Button>
                   <Button size="sm" variant="secondary" onClick={() => navigate('/app/listening')}>
-                    <Headphones size={14} /> {t('roadmap.podcasts')} ({activeLevelObj.podcastsCount})
+                    <Headphones size={14} /> {t('roadmap.podcasts')} (<Num>{activeLevelObj.totalPodcasts}</Num>)
                   </Button>
                 </div>
               </div>
 
-              <div className="mb-5">
-                <div className="mb-1 flex justify-between text-xs text-slate-400">
-                  <span>{t('roadmap.levelProgress')}</span>
+              <div className="mb-5 space-y-2">
+                <div className="flex justify-between text-xs text-slate-400">
+                  <span>{t('roadmap.cefrUnits')}</span>
                   <span className="font-bold text-white"><Num>{activeLevelObj.completedUnits}/{activeLevelObj.totalUnits}</Num></span>
                 </div>
-                <ProgressBar value={activeLevelObj.progress} />
+                <div className="flex justify-between text-xs text-slate-400">
+                  <span>{t('roadmap.stories')}</span>
+                  <span className="font-bold text-white"><Num>{activeLevelObj.completedStories}/{activeLevelObj.totalStories}</Num></span>
+                </div>
+                <div className="flex justify-between text-xs text-slate-400">
+                  <span>{t('roadmap.podcasts')}</span>
+                  <span className="font-bold text-white"><Num>{activeLevelObj.completedPodcasts}/{activeLevelObj.totalPodcasts}</Num></span>
+                </div>
+                <div className="pt-1">
+                  <div className="mb-1 flex justify-between text-xs text-slate-400">
+                    <span>{t('roadmap.levelProgress')}</span>
+                    <span className="font-bold text-white"><Num>{activeLevelObj.progress}%</Num></span>
+                  </div>
+                  <ProgressBar value={activeLevelObj.progress} />
+                </div>
               </div>
 
               <div className="grid gap-4 md:grid-cols-3">
