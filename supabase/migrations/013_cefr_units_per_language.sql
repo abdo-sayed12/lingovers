@@ -41,6 +41,18 @@
 
 begin;
 
+-- ---------- 0. live-schema compatibility ----------
+-- The live project's cefr_units was created by the app's own migration, which
+-- has no is_published column and keeps can_do and grammar_focus NOT NULL. The
+-- repo's 002 describes the other shape, but it is create-if-not-exists, so on
+-- the live database it never reconciled the two. Bring whichever shape is
+-- present up to the one this migration needs. On a database built from 001/002
+-- every statement below is a no-op.
+alter table public.cefr_units
+  add column if not exists is_published boolean not null default true;
+alter table public.cefr_units alter column can_do drop not null;
+alter table public.cefr_units alter column grammar_focus drop not null;
+
 -- ---------- 1. a unit belongs to a language ----------
 alter table public.cefr_units
   add column if not exists language_code text references public.languages(code);

@@ -11,15 +11,21 @@
 --
 --  The shapes line up, which is why this is a copy rather than a
 --  re-modelling:
---    content_items.body.chapters  [{number,title,content}]  ->  stories.content
+--    content_items.body.chapters  [{number,title,content}]  ->  stories.chapters
 --    content_items.body.turns     [{speaker,text}]          ->  podcasts.transcript
 --    content_items.body.quiz      {question,options,correct,explanation}
 --                                                          ->  podcasts.quiz
 --  and the provenance columns 006 added to both tables carry over
 --  row by row, so a story still says where it came from.
 --
---  Two columns the app already selects were missing from the schema
---  and are added here: stories.slug and stories.audio_minutes.
+--  The column names here are the ones the live database and the app
+--  actually use: stories.chapters (not content), stories.cover and
+--  stories.audio_minutes (not cover_url / audio_url / audio_duration_seconds),
+--  podcasts.cover (not cover_url). 001 now defines those tables in that
+--  shape, so a fresh database and the live project agree. slug and
+--  audio_minutes are part of the base schema now; the if-not-exists
+--  statements below stay so this still runs on a database created before
+--  that correction.
 --  podcasts.quiz is an object in the app (Listening.tsx reads
 --  episode.quiz.correct), so its default becomes an empty object.
 --
@@ -56,8 +62,8 @@ alter table public.podcasts alter column quiz set default '{}'::jsonb;
 
 -- ---------- 2. reading and dialogue material becomes stories ----------
 insert into public.stories
-  (slug, title, author, language_code, level, genre, cover_url, audio_url,
-   audio_duration_seconds, word_count, chapters_count, content, vocab_words,
+  (slug, title, author, language_code, level, genre, cover, audio_minutes,
+   word_count, chapters_count, chapters, vocab_words,
    is_published, source_type, source_title, source_author, source_url, license,
    license_url, is_adapted, adaptation_note)
 select c.slug,
@@ -67,9 +73,8 @@ select c.slug,
        c.cefr_level,
        case when c.category = 'dialogue' then 'dialogue'
             else coalesce(c.tags[1], 'reading') end,
-       null,
-       null,
-       null,
+       '📖',
+       greatest(1, round(coalesce(c.word_count, 0) / 150.0))::integer,
        coalesce(c.word_count, 0),
        case when c.category = 'reading'
             then greatest(1, coalesce(jsonb_array_length(c.body -> 'chapters'), 1))
@@ -107,7 +112,9 @@ on conflict (slug) do update
       genre = excluded.genre,
       word_count = excluded.word_count,
       chapters_count = excluded.chapters_count,
-      content = excluded.content,
+      cover = excluded.cover,
+      audio_minutes = excluded.audio_minutes,
+      chapters = excluded.chapters,
       is_published = excluded.is_published,
       source_type = excluded.source_type,
       source_title = excluded.source_title,
@@ -121,7 +128,7 @@ on conflict (slug) do update
 -- ---------- 3. listening material becomes podcasts ----------
 insert into public.podcasts
   (slug, title, hosts, language_code, level, episode_number, duration_seconds,
-   audio_url, cover_url, transcript, words, quiz, is_published, source_type,
+   audio_url, cover, transcript, words, quiz, is_published, source_type,
    source_title, source_author, source_url, license, license_url, is_adapted,
    adaptation_note)
 select c.slug,
@@ -134,7 +141,7 @@ select c.slug,
        -- with its neural voice, so the duration is the reading time at 150 wpm.
        greatest(30, round(coalesce(c.word_count, 0) * 60.0 / 150.0)::integer),
        null,
-       null,
+       '🎙️',
        coalesce(c.body -> 'turns', '[]'::jsonb),
        coalesce(c.body -> 'words', '{}'::jsonb),
        case when jsonb_typeof(c.body -> 'quiz') = 'object'
@@ -154,6 +161,7 @@ select c.slug,
 on conflict (slug) do update
   set title = excluded.title,
       hosts = excluded.hosts,
+      cover = excluded.cover,
       language_code = excluded.language_code,
       level = excluded.level,
       episode_number = excluded.episode_number,
