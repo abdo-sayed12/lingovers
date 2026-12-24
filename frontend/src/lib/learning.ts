@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { computeLanguageProgress, type UnitRef } from './progress';
 import type { CEFRLevel } from '@/types';
 
 const LEVEL_ORDER: CEFRLevel[] = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
@@ -60,36 +61,80 @@ export async function bumpSkill(
   );
 }
 
+/**
+ * Recomputes a language's progress from everything the learner has completed in
+ * it: CEFR units, stories and podcasts, weighted by effort (see lib/progress.ts).
+ * Called after any completion so the certificate bar and the roadmap agree.
+ */
 export async function recalculateLanguageProgress(userId: string, languageCode: string) {
-  const [{ count: storyTotal }, { count: podcastTotal }, { data: stories }, { data: podcasts }, { data: progress }] =
+  const [{ data: languageRow }, { data: units }, { data: stories }, { data: podcasts }, { data: progress }] =
     await Promise.all([
-      supabase.from('stories').select('id', { count: 'exact', head: true }).eq('language_code', languageCode),
-      supabase.from('podcasts').select('id', { count: 'exact', head: true }).eq('language_code', languageCode),
+      supabase
+        .from('user_languages')
+        .select('level')
+        .eq('user_id', userId)
+        .eq('language_code', languageCode)
+        .maybeSingle(),
+      supabase.from('cefr_units').select('id, level, xp_reward'),
       supabase.from('stories').select('id').eq('language_code', languageCode),
       supabase.from('podcasts').select('id').eq('language_code', languageCode),
-      supabase.from('user_progress').select('content_id, status').eq('user_id', userId).eq('status', 'completed'),
+      supabase
+        .from('user_progress')
+        .select('content_id, status, language_code')
+        .eq('user_id', userId)
+        .eq('status', 'completed'),
     ]);
 
-  const validIds = new Set([...(stories || []).map((s: any) => s.id), ...(podcasts || []).map((p: any) => p.id)]);
-  const completedCount = (progress || []).filter((p: any) => validIds.has(p.content_id)).length;
-  const total = (storyTotal || 0) + (podcastTotal || 0);
-  const pct = total > 0 ? Math.min(100, Math.round((completedCount / total) * 100)) : 0;
+  // Rows written before progress carried a language are attributed to this one,
+  // which is what the migration did for them as well.
+  const completedIds = (progress || [])
+    .filter((row: any) => !row.language_code || row.language_code === languageCode)
+    .map((row: any) => row.content_id);
 
-  const { data: doneRows } = await supabase
-    .from('user_progress')
-    .select('content_id, status')
-    .eq('user_id', userId)
-    .eq('status', 'completed');
-
-  const completedForLanguage = (doneRows || []).filter((p: any) => validIds.has(p.content_id)).length;
+  const result = computeLanguageProgress({
+    units: (units || []) as UnitRef[],
+    storyIds: (stories || []).map((s: any) => s.id),
+    podcastIds: (podcasts || []).map((p: any) => p.id),
+    completedIds,
+    currentLevel: languageRow?.level || 'A0',
+  });
 
   await supabase
     .from('user_languages')
     .update({
-      progress: pct,
-      lessons_completed: completedForLanguage,
+      progress: result.percent,
+      lessons_completed: result.completedItems,
       last_active_at: new Date().toISOString(),
     })
     .eq('user_id', userId)
     .eq('language_code', languageCode);
+
+  return result;
+}
+
+/**
+ * The same measurement, without writing anything: used where the UI has to
+ * explain why a language is not at the threshold yet.
+ */
+export async function loadLanguageProgress(userId: string, languageCode: string) {
+  const [{ data: languageRow }, { data: units }, { data: stories }, { data: podcasts }, { data: progress }] =
+    await Promise.all([
+      supabase.from('user_languages').select('level').eq('user_id', userId).eq('language_code', languageCode).maybeSingle(),
+      supabase.from('cefr_units').select('id, level, xp_reward'),
+      supabase.from('stories').select('id').eq('language_code', languageCode),
+      supabase.from('podcasts').select('id').eq('language_code', languageCode),
+      supabase.from('user_progress').select('content_id, status, language_code').eq('user_id', userId).eq('status', 'completed'),
+    ]);
+
+  const completedIds = (progress || [])
+    .filter((row: any) => !row.language_code || row.language_code === languageCode)
+    .map((row: any) => row.content_id);
+
+  return computeLanguageProgress({
+    units: (units || []) as UnitRef[],
+    storyIds: (stories || []).map((s: any) => s.id),
+    podcastIds: (podcasts || []).map((p: any) => p.id),
+    completedIds,
+    currentLevel: languageRow?.level || 'A0',
+  });
 }

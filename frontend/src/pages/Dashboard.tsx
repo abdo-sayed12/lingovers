@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { flagUrl, useI18n } from '@/context/I18nContext';
 import { supabase } from '@/lib/supabase';
 import { recordActivity } from '@/lib/learning';
+import { getCertificatePolicy } from '@/lib/certificates';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
@@ -42,8 +43,17 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
+  // The earning rule comes from the API; the banner must never assume a number
+  // of its own, or it can disagree with the button on the language card.
+  const [certificateThreshold, setCertificateThreshold] = useState<number | null>(null);
   const [cardIdx, setCardIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    getCertificatePolicy()
+      .then((policy) => setCertificateThreshold(policy.threshold))
+      .catch(() => setCertificateThreshold(null));
+  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -307,7 +317,7 @@ export default function Dashboard() {
         <StatCard icon={GraduationCap} label={t('dash.savedWords')} value={String(stats?.vocabularyCount ?? 0)} sub={`${stats?.dueCards.length ?? 0} ${t('dash.dueReview')}`} />
       </div>
 
-      {activeLang && activeLang.progress >= 80 && (
+      {activeLang && certificateThreshold !== null && activeLang.progress >= certificateThreshold && (
         <Card className="border-amber-400/35 bg-gradient-to-r from-amber-500/20 via-violet-600/20 to-emerald-500/15 p-5 text-white">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
@@ -319,7 +329,7 @@ export default function Dashboard() {
                   {isRTL ? `إنجاز ${activeLang.progress}% في ${activeLang.name}` : `${activeLang.progress}% Completed in ${activeLang.name}`}
                 </div>
                 <div className="mt-0.5 text-base font-extrabold text-white">
-                  {isRTL ? 'شهادتك المعتمدة جاهزة للإصدار والتحميل (PDF)' : 'Your Verifiable Certificate is Ready (PDF)'}
+                  {isRTL ? 'شهادة إتمامك جاهزة للعرض والتحميل (PDF)' : 'Your certificate of completion is ready (PDF)'}
                 </div>
               </div>
             </div>

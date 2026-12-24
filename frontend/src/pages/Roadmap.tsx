@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { flagUrl, useI18n } from '@/context/I18nContext';
 import { cachedQuery } from '@/lib/cache';
 import { supabase } from '@/lib/supabase';
-import { bumpSkill, levelIndex, recordActivity } from '@/lib/learning';
+import { bumpSkill, levelIndex, recalculateLanguageProgress, recordActivity } from '@/lib/learning';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
@@ -153,6 +153,9 @@ export default function Roadmap() {
       if (!wasDone) {
         await Promise.allSettled([
           recordActivity('cefr_unit_completed', unit.xp_reward, `${unit.level} Unit ${unit.unit_number}: ${unit.title}`, profile.active_language),
+          // A finished unit is part of the language's progress, so the certificate
+          // bar has to move when one is completed.
+          recalculateLanguageProgress(profile.id, profile.active_language),
           bumpSkill(profile.id, profile.active_language, unit.level, 'reading', 6),
         ]);
         await refreshProfile();

@@ -7,6 +7,8 @@ import { CertificateSeal, SignaturePlaceholder } from '@/components/ui/Certifica
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { loadLanguageProgress } from '@/lib/learning';
+import type { ProgressResult } from '@/lib/progress';
 import {
   NotEligibleError,
   certificatePdfUrl,
@@ -26,6 +28,7 @@ export default function Certificate() {
 
   const [certificate, setCertificate] = useState<CertificateRecord | null>(null);
   const [blocked, setBlocked] = useState<{ progress: number; threshold: number } | null>(null);
+  const [breakdown, setBreakdown] = useState<ProgressResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -43,6 +46,13 @@ export default function Certificate() {
         if (!mounted) return;
         if (cause instanceof NotEligibleError) {
           setBlocked({ progress: cause.progress, threshold: cause.threshold });
+          if (profile) {
+            loadLanguageProgress(profile.id, languageCode)
+              .then((result) => {
+                if (mounted) setBreakdown(result);
+              })
+              .catch(() => {});
+          }
         } else {
           setError(cause instanceof Error ? cause.message : 'Could not open this certificate.');
         }
@@ -79,6 +89,29 @@ export default function Certificate() {
           <div className="text-sm text-slate-400">
             {blocked.progress}% / {blocked.threshold}%
           </div>
+          {breakdown && (
+            <div className="space-y-2 border-t border-white/10 pt-3 text-xs text-slate-400">
+              <p className="text-slate-300">
+                {isRTL
+                  ? 'التقدم يشمل الوحدات والقراءة والاستماع معاً، بوزن يعكس الجهد: الوحدة 20 نقطة، القصة 20، الحلقة 15.'
+                  : 'Progress covers units, reading and listening together, weighted by effort: a unit 20 XP, a story 20, a podcast 15.'}
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { label: isRTL ? 'الوحدات' : 'Units', track: breakdown.tracks.units },
+                  { label: isRTL ? 'القصص' : 'Stories', track: breakdown.tracks.stories },
+                  { label: isRTL ? 'الاستماع' : 'Podcasts', track: breakdown.tracks.podcasts },
+                ].map((row) => (
+                  <div key={row.label} className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-center">
+                    <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{row.label}</div>
+                    <div className="mt-0.5 font-bold text-white">
+                      {row.track.done} / {row.track.total}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </Card>
       </div>
     );
