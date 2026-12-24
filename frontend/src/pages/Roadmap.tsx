@@ -182,7 +182,7 @@ export default function Roadmap() {
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold leading-snug text-white">{t('roadmap.title')}</h1>
+          <h1 className="pt-2 text-3xl font-extrabold leading-snug text-white">{t('roadmap.title')}</h1>
           <p className="mt-1 flex items-center gap-2 text-slate-400">
             <img src={flagUrl(profile?.activeLanguage.code || 'en')} alt="" className="h-3.5 w-5 rounded-[2px] object-cover" />
             <span>{profile?.activeLanguage.name} · {t('roadmap.subtitle')}</span>
