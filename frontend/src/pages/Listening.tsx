@@ -252,8 +252,8 @@ export default function Listening() {
             {playing ? <Pause size={22} /> : <Play size={22} />}
           </button>
           <div className="flex-1">
-            <div className="mb-2 flex items-center justify-between text-xs">
-              <span className="flex items-center gap-2 font-semibold text-white">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
+              <span className="flex min-w-0 items-center gap-2 font-semibold text-white">
                 {activeLine && (
                   <>
                     <span
@@ -271,7 +271,7 @@ export default function Listening() {
                   </>
                 )}
               </span>
-              <span className="text-slate-400">
+              <span className="shrink-0 text-slate-400">
                 {isRTL ? 'السطر' : 'Line'} <span dir="ltr">{currentLineIdx + 1} / {transcript.length}</span>
               </span>
             </div>

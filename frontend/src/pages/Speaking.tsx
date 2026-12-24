@@ -618,7 +618,7 @@ export default function Speaking() {
             onChange={(e) => setChatInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && void handleSendRoleplay()}
             placeholder={isRTL ? `رد على ${activeRole.id}...` : `Reply to ${activeRole.id}...`}
-            className="flex-1 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-violet-500 focus:outline-none"
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-violet-500 focus:outline-none"
           />
           <Button onClick={() => void handleSendRoleplay()} disabled={chatBusy}>
             <Send size={15} /> {chatBusy ? '...' : isRTL ? 'إرسال' : 'Send'}
