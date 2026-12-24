@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { CoverflowCarousel } from '@/components/ui/CoverflowCarousel';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { Num } from '@/components/ui/Num';
 import type { CEFRLevel } from '@/types';
 
 const LEVELS: ('all' | CEFRLevel)[] = ['all', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
@@ -105,15 +106,15 @@ export default function Reading() {
         <h3 className="text-base font-extrabold leading-tight text-white">{s.title}</h3>
         <p className="mt-0.5 text-xs text-slate-400">{s.author}</p>
         <div className="mt-3 space-y-1 text-xs text-slate-400">
-          <div className="flex items-center gap-1.5"><Headphones size={12} className="text-violet-400" /> {s.audio_minutes} min</div>
-          <div className="flex items-center gap-1.5"><BookMarked size={12} className="text-fuchsia-400" /> {s.word_count} words</div>
-          <div className="flex items-center gap-1.5"><BookOpen size={12} className="text-amber-400" /> {s.chapters_count} chapters</div>
+          <div className="flex items-center gap-1.5"><Headphones size={12} className="text-violet-400" /> <Num>{s.audio_minutes} min</Num></div>
+          <div className="flex items-center gap-1.5"><BookMarked size={12} className="text-fuchsia-400" /> <Num>{s.word_count} words</Num></div>
+          <div className="flex items-center gap-1.5"><BookOpen size={12} className="text-amber-400" /> <Num>{s.chapters_count} chapters</Num></div>
         </div>
         {s.progress > 0 && !s.completed && (
           <div className="mt-3">
             <div className="mb-1 flex justify-between text-[11px] text-slate-400">
               <span>{isRTL ? 'التقدم' : 'Progress'}</span>
-              <span className="font-bold text-white">{s.progress}%</span>
+              <span className="font-bold text-white"><Num>{s.progress}%</Num></span>
             </div>
             <ProgressBar value={s.progress} />
           </div>

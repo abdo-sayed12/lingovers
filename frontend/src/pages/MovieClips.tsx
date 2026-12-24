@@ -12,6 +12,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { formatTime } from '@/lib/utils';
 import type { CEFRLevel } from '@/types';
 import { XP } from '@/lib/xp';
+import { Num } from '@/components/ui/Num';
 
 interface ClipRow {
   id: string;
@@ -249,7 +250,7 @@ export default function MovieClips() {
           </div>
 
           <Card className="p-5">
-            <h3 className="mb-3 font-bold">Key Phrases ({savedInClip}/{clip.phrases.length} saved)</h3>
+            <h3 className="mb-3 font-bold">Key Phrases (<Num>{savedInClip}/{clip.phrases.length}</Num> saved)</h3>
             <div className="space-y-2">
               {clip.phrases.map((p, i) => {
                 const saved = savedPhrases.has(p.phrase.toLowerCase());
@@ -329,7 +330,7 @@ export default function MovieClips() {
           <h3 className="font-bold">Clip Mastery</h3>
           <ProgressBar value={completedIds.has(clip.id) ? 100 : masteryPct} color="bg-brand-primary" />
           <p className="text-sm text-slate-600">
-            {savedInClip} of {clip.phrases.length} key phrases saved · {completedIds.size} of {clips.length} scenes mastered.
+            <Num>{savedInClip} of {clip.phrases.length}</Num> key phrases saved · <Num>{completedIds.size} of {clips.length}</Num> scenes mastered.
           </p>
         </Card>
       )}

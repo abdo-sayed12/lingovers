@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { CoverflowCarousel } from '@/components/ui/CoverflowCarousel';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { Num } from '@/components/ui/Num';
 import type { CEFRLevel } from '@/types';
 
 interface LanguageRow {
@@ -135,13 +136,13 @@ export default function Languages() {
         </div>
         <div className="mb-1.5 flex items-center justify-between text-xs text-slate-300">
           <span>{isRTL ? 'التقدم' : 'Progress'}</span>
-          <span className="font-bold text-white">{l.progress}%</span>
+          <span className="font-bold text-white"><Num>{l.progress}%</Num></span>
         </div>
         <ProgressBar value={l.progress} />
         <div className="mt-3 space-y-0.5 text-xs text-slate-300">
-          <div>{l.storyCount} {t('roadmap.stories')}</div>
-          <div>{l.xpTotal.toLocaleString()} XP · {l.streakDays} {isRTL ? 'يوم' : l.streakDays === 1 ? 'day' : 'days'}</div>
-          <div>{Math.round(l.minutesStudied)} min</div>
+          <div><Num>{l.storyCount}</Num> {t('roadmap.stories')}</div>
+          <div><Num>{l.xpTotal.toLocaleString()} XP</Num> · <Num>{l.streakDays}</Num> {isRTL ? 'يوم' : l.streakDays === 1 ? 'day' : 'days'}</div>
+          <div><Num>{Math.round(l.minutesStudied)} min</Num></div>
         </div>
         {l.enrolled && certificateThreshold !== null && l.progress >= certificateThreshold && (
           <Button size="sm" variant="secondary" className="mt-3 w-full text-amber-300" onClick={() => navigate(`/app/certificate/${l.code}`)}>
@@ -207,13 +208,13 @@ export default function Languages() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="glass-panel flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-slate-200">
-          <Globe size={14} className="text-violet-400" /> <strong>{enrolledCount}</strong> / {rows.length}
+          <Globe size={14} className="text-violet-400" /> <Num><strong>{enrolledCount}</strong> / {rows.length}</Num>
         </div>
         <div className="glass-panel flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-slate-200">
-          <Clock size={14} className="text-violet-400" /> <strong>{Math.round(totalMinutes / 60)}h {totalMinutes % 60}m</strong>
+          <Clock size={14} className="text-violet-400" /> <Num><strong>{Math.round(totalMinutes / 60)}h {totalMinutes % 60}m</strong></Num>
         </div>
         <div className="glass-panel flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-slate-200">
-          <TrendingUp size={14} className="text-violet-400" /> <strong>{avgProgress}%</strong>
+          <TrendingUp size={14} className="text-violet-400" /> <Num><strong>{avgProgress}%</strong></Num>
         </div>
         <div className="ms-auto flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
           {([['all', isRTL ? 'الكل' : 'All'], ['enrolled', isRTL ? 'لغاتي' : 'My Languages'], ['available', isRTL ? 'استكشف' : 'Discover']] as const).map(([k, label]) => (

@@ -24,7 +24,9 @@ export function ProgressRing({ value, size = 96, stroke = 8 }: { value: number; 
           </linearGradient>
         </defs>
       </svg>
-      <div className="absolute inset-0 flex items-center justify-center text-xl font-extrabold text-white">{value}%</div>
+      <div className="absolute inset-0 flex items-center justify-center text-xl font-extrabold text-white">
+        <span dir="ltr" className="inline-block">{value}%</span>
+      </div>
     </div>
   );
 }

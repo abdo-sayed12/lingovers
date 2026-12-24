@@ -7,6 +7,7 @@ import { CertificateSeal, SignaturePlaceholder } from '@/components/ui/Certifica
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { Num } from '@/components/ui/Num';
 import { loadLanguageProgress } from '@/lib/learning';
 import type { ProgressResult } from '@/lib/progress';
 import {
@@ -82,12 +83,12 @@ export default function Certificate() {
           </div>
           <p className="text-white">
             {isRTL
-              ? `أكمل ${blocked.threshold}% من هذه اللغة للحصول على شهادتها.`
-              : `Reach ${blocked.threshold}% in this language to earn its certificate.`}
+              ? <>أكمل <Num>{blocked.threshold}%</Num> من هذه اللغة للحصول على شهادتها.</>
+              : <>Reach <Num>{blocked.threshold}%</Num> in this language to earn its certificate.</>}
           </p>
           <ProgressBar value={blocked.progress} />
           <div className="text-sm text-slate-400">
-            {blocked.progress}% / {blocked.threshold}%
+            <Num>{blocked.progress}% / {blocked.threshold}%</Num>
           </div>
           {breakdown && (
             <div className="space-y-2 border-t border-white/10 pt-3 text-xs text-slate-400">
@@ -105,7 +106,7 @@ export default function Certificate() {
                   <div key={row.label} className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-center">
                     <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{row.label}</div>
                     <div className="mt-0.5 font-bold text-white">
-                      {row.track.done} / {row.track.total}
+                      <Num>{row.track.done} / {row.track.total}</Num>
                     </div>
                   </div>
                 ))}

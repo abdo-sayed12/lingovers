@@ -14,6 +14,7 @@ import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { StatCard } from '@/components/ui/StatCard';
+import { Num } from '@/components/ui/Num';
 import { XP, DEFAULT_DAILY_GOAL_XP } from '@/lib/xp';
 
 interface VocabCard {
@@ -243,10 +244,10 @@ export default function Dashboard() {
                 {dailyPct >= 100 ? t('dash.goalReached') : t('dash.keepGoing')}
               </div>
               <div className="mt-1 text-sm text-slate-400">
-                {xpToday} / {dailyGoal} XP
+                <Num>{xpToday} / {dailyGoal}</Num> XP
               </div>
               <div className="mt-3 inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
-                +{xpToday} {t('dash.xpToday')}
+                <Num>+{xpToday}</Num> {t('dash.xpToday')}
               </div>
             </div>
           </div>
@@ -311,11 +312,11 @@ export default function Dashboard() {
           icon={BookOpen}
           label={t('dash.storiesCompleted')}
           value={String(Math.max(stats?.storiesCompleted ?? 0, activeLang?.lessonsCompleted ?? 0))}
-          sub={`${activeLang?.name || ''} · ${activeLang?.progress ?? 0}%`}
+          sub={<>{activeLang?.name || ''} · <Num>{activeLang?.progress ?? 0}%</Num></>}
         />
-        <StatCard icon={Headphones} label={t('dash.listeningTime')} value={`${stats?.listeningMinutes ?? 0}m`} sub={t('dash.synced')} />
+        <StatCard icon={Headphones} label={t('dash.listeningTime')} value={<Num>{stats?.listeningMinutes ?? 0}m</Num>} sub={t('dash.synced')} />
         <StatCard icon={Zap} label={t('dash.totalXp')} value={(activeLang?.xpTotal ?? 0).toLocaleString()} sub={activeLang?.name || t('dash.allTime')} />
-        <StatCard icon={GraduationCap} label={t('dash.savedWords')} value={String(stats?.vocabularyCount ?? 0)} sub={`${stats?.dueCards.length ?? 0} ${t('dash.dueReview')}`} />
+        <StatCard icon={GraduationCap} label={t('dash.savedWords')} value={String(stats?.vocabularyCount ?? 0)} sub={<><Num>{stats?.dueCards.length ?? 0}</Num> {t('dash.dueReview')}</>} />
       </div>
 
       {activeLang && certificateThreshold !== null && activeLang.progress >= certificateThreshold && (
@@ -327,7 +328,7 @@ export default function Dashboard() {
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                  {isRTL ? `إنجاز ${activeLang.progress}% في ${activeLang.name}` : `${activeLang.progress}% Completed in ${activeLang.name}`}
+                  {isRTL ? <>إنجاز <Num>{activeLang.progress}%</Num> في {activeLang.name}</> : <><Num>{activeLang.progress}%</Num> Completed in {activeLang.name}</>}
                 </div>
                 <div className="mt-0.5 text-base font-extrabold text-white">
                   {isRTL ? 'شهادة إتمامك جاهزة للعرض والتحميل (PDF)' : 'Your certificate of completion is ready (PDF)'}
@@ -350,8 +351,8 @@ export default function Dashboard() {
               </div>
               <h2 className="text-2xl font-bold">{stats.nextStory.title}</h2>
               <div className="mt-3 flex items-center gap-4 text-sm text-slate-200">
-                <span className="flex items-center gap-1"><Clock size={14} /> {stats.nextStory.audio_minutes} min</span>
-                <span className="flex items-center gap-1"><Zap size={14} /> +20 XP</span>
+                <span className="flex items-center gap-1"><Clock size={14} /> <Num>{stats.nextStory.audio_minutes} min</Num></span>
+                <span className="flex items-center gap-1"><Zap size={14} /> <Num>+20 XP</Num></span>
                 <span className="flex items-center gap-1"><GraduationCap size={14} /> CEFR {stats.nextStory.level}</span>
               </div>
             </div>
@@ -421,9 +422,7 @@ export default function Dashboard() {
               <span className="text-xs font-bold uppercase text-violet-300">
                 {/* dir="ltr" keeps the ratio reading position / total in both
                     directions; bidi used to flip it to "26 / 2" in Arabic. */}
-                <span dir="ltr" className="inline-block">
-                  {cardIdx + 1} / {stats!.dueCards.length}
-                </span>
+                <Num>{cardIdx + 1} / {stats!.dueCards.length}</Num>
               </span>
               <button onClick={() => setReviewOpen(false)} aria-label={isRTL ? 'إغلاق المراجعة' : 'Close review'}>
                 <X size={18} className="text-slate-400" />

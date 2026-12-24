@@ -12,6 +12,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { formatTime } from '@/lib/utils';
 import type { CEFRLevel } from '@/types';
 import { XP } from '@/lib/xp';
+import { Num } from '@/components/ui/Num';
 
 const TIMER = 25 * 60;
 
@@ -162,11 +163,11 @@ export default function PlacementTest() {
           <div className="mb-3 text-6xl">🎉</div>
           <h1 className="text-3xl font-bold">Test Complete!</h1>
           <p className="mb-6 mt-2 text-slate-500">
-            You answered {correct} of {questions.length} questions correctly. Your CEFR level and AI Study Plan are saved!
+            You answered <Num>{correct} of {questions.length}</Num> questions correctly. Your CEFR level and AI Study Plan are saved!
           </p>
           <div className="mb-6 inline-block rounded-2xl border border-violet-400/30 bg-violet-500/15 p-6">
             <CEFRBadge level={estimated} size="lg" />
-            <div className="mt-2 text-4xl font-bold">{pct}%</div>
+            <div className="mt-2 text-4xl font-bold"><Num>{pct}%</Num></div>
             <div className="text-sm text-slate-500">Verified CEFR Level</div>
           </div>
 
@@ -175,7 +176,7 @@ export default function PlacementTest() {
               <div key={s.sec}>
                 <div className="mb-1 flex justify-between text-xs font-semibold">
                   <span>{s.sec}</span>
-                  <span>{s.pct}%</span>
+                  <span><Num>{s.pct}%</Num></span>
                 </div>
                 <ProgressBar value={s.pct} color="bg-brand-accent" />
               </div>
@@ -235,7 +236,7 @@ export default function PlacementTest() {
       <div className="flex items-center justify-between">
         <div>
           <div className="text-xs text-slate-500">
-            QUESTION {currentQ + 1} OF {questions.length} · {Math.round(progress)}% COMPLETED
+            QUESTION <Num>{currentQ + 1} OF {questions.length}</Num> · <Num>{Math.round(progress)}%</Num> COMPLETED
           </div>
           <div className="mt-2 w-64">
             <ProgressBar value={progress} color="bg-amber-500" />
@@ -296,7 +297,7 @@ export default function PlacementTest() {
 
         <Card className="p-5">
           <h3 className="mb-3 flex items-center gap-2 font-bold">
-            <Sparkles size={16} className="text-brand-primary" /> Question Matrix ({Object.keys(answers).length}/{questions.length})
+            <Sparkles size={16} className="text-brand-primary" /> Question Matrix (<Num>{Object.keys(answers).length}/{questions.length}</Num>)
           </h3>
           <div className="grid grid-cols-6 gap-1.5">
             {questions.map((_, i) => (

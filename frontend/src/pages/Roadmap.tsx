@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { StatCard } from '@/components/ui/StatCard';
+import { Num } from '@/components/ui/Num';
 import type { CEFRLevel } from '@/types';
 
 interface CEFRUnit {
@@ -195,7 +196,7 @@ export default function Roadmap() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard icon={TrendingUp} label={t('roadmap.currentLevel')} value={profile?.activeLanguage.level || 'A0'} sub="CEFR" />
         <StatCard icon={Award} label={t('roadmap.cefrUnits')} value={`${completedIds.size}`} sub={t('roadmap.completed')} />
-        <StatCard icon={CheckCircle2} label={t('roadmap.completedLevels')} value={`${completedLevelsCount} / 6`} sub={t('roadmap.allUnlocked')} />
+        <StatCard icon={CheckCircle2} label={t('roadmap.completedLevels')} value={<Num>{completedLevelsCount} / 6</Num>} sub={t('roadmap.allUnlocked')} />
         <StatCard icon={Zap} label={t('dash.totalXp')} value={(profile?.totalXp ?? 0).toLocaleString()} sub={t('dash.synced')} />
       </div>
 
@@ -262,7 +263,7 @@ export default function Roadmap() {
               <div className="mb-5">
                 <div className="mb-1 flex justify-between text-xs text-slate-400">
                   <span>{t('roadmap.levelProgress')}</span>
-                  <span className="font-bold text-white">{activeLevelObj.completedUnits}/{activeLevelObj.totalUnits}</span>
+                  <span className="font-bold text-white"><Num>{activeLevelObj.completedUnits}/{activeLevelObj.totalUnits}</Num></span>
                 </div>
                 <ProgressBar value={activeLevelObj.progress} />
               </div>
@@ -282,7 +283,7 @@ export default function Roadmap() {
                           {t('roadmap.unit')} {u.unit_number}
                         </span>
                         <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
-                          +{u.xp_reward} XP
+                          +<Num>{u.xp_reward}</Num> XP
                         </span>
                       </div>
                       <h3 className="font-bold text-white">{u.title}</h3>
@@ -308,7 +309,7 @@ export default function Roadmap() {
                           ) : busyUnit === u.id ? (
                             '...'
                           ) : (
-                            `${t('roadmap.completeUnit')} (+${u.xp_reward} XP)`
+                            <>{t('roadmap.completeUnit')} (<Num>+{u.xp_reward} XP</Num>)</>
                           )}
                         </Button>
                       </div>

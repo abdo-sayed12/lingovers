@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 import { Toggle } from '@/components/ui/Toggle';
+import { Num } from '@/components/ui/Num';
 import { formatTime } from '@/lib/utils';
 import type { CEFRLevel, TranscriptLine, WordDef } from '@/types';
 import { XP } from '@/lib/xp';
@@ -212,7 +213,7 @@ export default function Listening() {
           <div className="mt-2 flex items-center gap-2">
             <CEFRBadge level={episode.level} />
             <span className="text-sm text-slate-400">
-              {formatTime(episode.duration_seconds)} · {episode.hosts}
+              <Num>{formatTime(episode.duration_seconds)}</Num> · {episode.hosts}
             </span>
           </div>
         </div>
@@ -234,7 +235,7 @@ export default function Listening() {
                     : 'border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
                 }`}
               >
-                Ep {ep.episode_number} · {ep.level}
+                <Num>Ep {ep.episode_number}</Num> · {ep.level}
               </button>
             ))}
           </div>

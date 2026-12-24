@@ -14,6 +14,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { speak } from '@/lib/tts';
 import { isUsablePracticeLine } from '@/lib/text';
+import { Num } from '@/components/ui/Num';
 import { formatTime } from '@/lib/utils';
 import { XP } from '@/lib/xp';
 
@@ -326,7 +327,7 @@ export default function Speaking() {
             <CEFRBadge level={profile?.activeLanguage.level || 'B1'} />
             <span className="text-xs font-semibold text-emerald-400">
               <CheckCircle2 size={12} className="me-1 inline" />
-              {isRTL ? `المحاولة #${attemptCount + 1}` : `Attempt #${attemptCount + 1}`}
+              {isRTL ? <>المحاولة <Num>#{attemptCount + 1}</Num></> : <>Attempt <Num>#{attemptCount + 1}</Num></>}
             </span>
           </div>
         </div>
@@ -350,7 +351,7 @@ export default function Speaking() {
               className="px-2 text-center leading-snug"
               onClick={() => speakText(sentence, profile?.active_language || 'en', 1.0)}
             >
-              <Volume2 size={14} /> {t('speaking.listenCorrect')} (1.0x)
+              <Volume2 size={14} /> {t('speaking.listenCorrect')} <Num>(1.0x)</Num>
             </Button>
             <Button
               size="sm"
@@ -358,7 +359,7 @@ export default function Speaking() {
               className="px-2 text-center leading-snug"
               onClick={() => speakText(sentence, profile?.active_language || 'en', 0.82)}
             >
-              <Play size={14} /> {isRTL ? 'بطيء (0.7x)' : 'Slow (0.7x)'}
+              <Play size={14} /> {isRTL ? <>بطيء <Num>(0.7x)</Num></> : <>Slow <Num>(0.7x)</Num></>}
             </Button>
             <Button
               size="sm"
@@ -520,7 +521,7 @@ export default function Speaking() {
           <div className="flex items-center gap-2">
             <History size={18} className="text-violet-400" />
             <h3 className="font-bold text-white">
-              {t('speaking.history')} ({history.length})
+              {t('speaking.history')} (<Num>{history.length}</Num>)
             </h3>
           </div>
           <span className="text-xs text-slate-400">{isRTL ? 'محفوظ تلقائيًا في حسابك' : 'Auto-saved to your account'}</span>
@@ -539,7 +540,7 @@ export default function Speaking() {
                     {isRTL ? 'النتيجة' : 'Score'}: <span dir="ltr">{item.score ?? 0}%</span>
                   </span>
                   <span className="text-[11px] text-slate-400">
-                    {new Date(item.created_at).toLocaleDateString()}
+                    <Num>{new Date(item.created_at).toLocaleDateString()}</Num>
                   </span>
                 </div>
                 <div className="mb-2 flex flex-wrap gap-1" dir="ltr">
