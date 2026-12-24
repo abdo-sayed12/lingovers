@@ -120,6 +120,20 @@ on conflict (curriculum_slug) do update
       xp_reward = excluded.xp_reward,
       is_published = true;
 
+-- ---------- 3a. rows the curriculum does not know about ----------
+-- The old roadmap numbered units 1-3 inside every level, the curriculum numbers
+-- them across levels (A1 starts at unit 7), so only the A0 rows above can be
+-- adopted. Any row still without a curriculum slot is a leftover with no
+-- content behind it: it would show as a dead card on the roadmap and inflate
+-- the unit count the progress formula divides by. Remove those, but never one a
+-- learner has completed a unit against.
+delete from public.cefr_units c
+ where c.curriculum_slug is null
+   and not exists (
+     select 1 from public.user_progress up
+      where up.content_id = c.id and up.content_type = 'unit'
+   );
+
 -- ---------- 3b. a completed roadmap unit is a progress row ----------
 -- The app writes user_progress with content_type 'unit' when a roadmap unit is
 -- finished (Roadmap.tsx), but the constraint from 001 only knew the four older
@@ -134,6 +148,22 @@ alter table public.user_progress
 -- Weights are the ones lib/progress.ts uses: unit 20, story 20, podcast 15.
 -- Scope is one level: the highest level in which the learner completed a unit,
 -- never above the level stored on their row.
+--
+-- 015 replaces both functions below with the level-scoped version, which also
+-- measures stories and podcasts inside that same level. This block must not
+-- undo it: re-running 013 is a normal thing to do, and without the guard it
+-- would quietly rewrite every learner's percentage with the older formula.
+-- So the functions are only created when the level-scoped one is absent.
+do $do$
+declare
+  r record;
+begin
+  if to_regprocedure('public.language_progress(uuid,text)') is not null then
+    raise notice '013: level-scoped progress functions already present (015 has run); leaving them alone';
+    return;
+  end if;
+
+  execute $fn$
 create or replace function public.language_progress_percent(p_user uuid, p_language text)
 returns integer
 language sql
@@ -207,7 +237,9 @@ as $$
                  unit_done * 20 + story_done * 20 + podcast_done * 15 as done_weight
             from totals) t;
 $$;
+$fn$;
 
+  execute $fn$
 create or replace function public.recalculate_language_progress(p_user uuid, p_language text)
 returns integer
 language plpgsql
@@ -235,23 +267,20 @@ begin
   return v_percent;
 end;
 $$;
+$fn$;
 
-revoke all on function public.language_progress_percent(uuid, text) from public;
-revoke all on function public.recalculate_language_progress(uuid, text) from public;
-grant execute on function public.language_progress_percent(uuid, text) to authenticated;
-grant execute on function public.recalculate_language_progress(uuid, text) to authenticated;
+  execute 'revoke all on function public.language_progress_percent(uuid, text) from public';
+  execute 'revoke all on function public.recalculate_language_progress(uuid, text) from public';
+  execute 'grant execute on function public.language_progress_percent(uuid, text) to authenticated';
+  execute 'grant execute on function public.recalculate_language_progress(uuid, text) to authenticated';
 
--- Recalculate every existing row with the language-scoped formula. This
--- supersedes the global one-off in 009, which cannot be right once units are
--- per language.
-do $$
-declare
-  r record;
-begin
+  -- Recalculate every existing row with the language-scoped formula. This
+  -- supersedes the global one-off in 009, which cannot be right once units are
+  -- per language. 015 re-runs this with the level-scoped formula.
   for r in select user_id, language_code from public.user_languages loop
     perform public.recalculate_language_progress(r.user_id, r.language_code);
   end loop;
 end;
-$$;
+$do$;
 
 commit;
