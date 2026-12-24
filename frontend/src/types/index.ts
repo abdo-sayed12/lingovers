@@ -41,6 +41,8 @@ export interface Story {
 export interface TranscriptLine {
   time: string;
   speaker: string;
+  /** Set by the content: a name alone cannot pick a voice in every language. */
+  gender?: 'male' | 'female';
   text: string;
 }
 

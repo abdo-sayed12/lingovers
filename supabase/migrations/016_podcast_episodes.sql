@@ -87,8 +87,9 @@ answer as (
 pool as (
   select distinct a.episode_slug, l.line, md5(a.episode_slug || l.line) as ordering
     from answer a
-    join dialogue d2 on d2.language_code = (select d3.language_code from dialogue d3 where d3.slug = a.episode_slug)
-                    and d2.cefr_level = (select d4.cefr_level from dialogue d4 where d4.slug = a.episode_slug)
+    join dialogue d on d.slug = a.episode_slug
+    join dialogue d2 on d2.language_code = d.language_code
+                    and d2.cefr_level = d.cefr_level
     join line l on l.episode_slug = d2.slug
    where l.episode_slug <> a.episode_slug
      and l.line <> a.line

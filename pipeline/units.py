@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 
 import audio
 import config as C
+import offensive
 import textutil as T
 
 MAX_SENTENCES_PER_WORD = 14
@@ -58,6 +59,9 @@ def _words_in(text, code, word_surfaces):
 
 
 def _usable(text, code):
+    # A beginner course must not teach a learner to swear by accident.
+    if offensive.is_offensive(text, code):
+        return False
     n = T.token_count(text, code)
     if n < C.SENT_MIN_TOKENS or n > C.SENT_MAX_TOKENS:
         return False
@@ -136,7 +140,7 @@ def cluster(words, pairs, unit_size):
     return units
 
 
-def build_unit_texts(group_words, best):
+def build_unit_texts(code, group_words, best):
     """A reading text and a dialogue built only from sentences of this unit."""
     pool = []
     seen = set()
@@ -161,6 +165,7 @@ def build_unit_texts(group_words, best):
     # chosen for the words it shares with the question.  Nothing is written
     # here: the pair is selected from the corpus, which is the honest limit of
     # openly licensed conversational material.
+    people = C.SPEAKERS[code]
     turns = []
     used = set()
     for q in questions:
@@ -176,17 +181,25 @@ def build_unit_texts(group_words, best):
             overlap = len(qwords & content(a["text"]))
             if overlap > best_overlap:
                 best_ans, best_overlap = a, overlap
-        turns.append({"speaker": "A", "text": q["text"], "sentence_id": q["sid"],
-                      "audio": q["audio"]})
+        turns.append({"speaker": people[0][0], "gender": people[0][1],
+                      "text": q["text"], "sentence_id": q["sid"], "audio": q["audio"]})
         used.add(q["sid"])
         if best_ans is not None:
-            turns.append({"speaker": "B", "text": best_ans["text"],
-                          "sentence_id": best_ans["sid"], "audio": best_ans["audio"]})
+            turns.append({"speaker": people[1][0], "gender": people[1][1],
+                          "text": best_ans["text"], "sentence_id": best_ans["sid"],
+                          "audio": best_ans["audio"]})
             used.add(best_ans["sid"])
     if len(turns) < 4:
-        turns = [{"speaker": "A" if i % 2 == 0 else "B", "text": r["text"],
-                  "sentence_id": r["sid"], "audio": r["audio"]}
+        turns = [{"speaker": people[i % 2][0], "gender": people[i % 2][1],
+                  "text": r["text"], "sentence_id": r["sid"], "audio": r["audio"]}
                  for i, r in enumerate(pool[:DIALOGUE_TURNS])]
+    # A spoken timestamp per turn, so the transcript reads like a player and not
+    # like a wall of text. Reading speed is the same 150 wpm used for duration.
+    clock = 0.0
+    for turn in turns:
+        minutes, seconds = divmod(int(clock), 60)
+        turn["time"] = f"{minutes}:{seconds:02d}"
+        clock += max(2.0, len(T.tokens(turn["text"])) * 60.0 / 150.0)
     return reading, turns
 
 
@@ -221,7 +234,7 @@ def build(code, force=False):
             if len(group) < max(6, words_n // 2):
                 continue
             group_words = [index[l] for l in group]
-            reading, turns = build_unit_texts(group_words, level_best)
+            reading, turns = build_unit_texts(code, group_words, level_best)
             unit_no += 1
 
             def usable(w):

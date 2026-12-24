@@ -103,6 +103,26 @@ SENT_MAX_CHARS = 140
 
 # One "can do" line per language, used as unit scaffolding.  LingoVerse-authored
 # (CC BY-NC 4.0), not imported; it names the unit's own target-language words.
+# The two people in every unit dialogue. One female and one male voice per
+# language, with names that read naturally in that language, so the listening
+# screen sounds like two people talking instead of two labels. The gender is
+# carried in the transcript because a name alone cannot tell the voice engine
+# what to do in Japanese, Korean, Chinese, Russian or Arabic.
+SPEAKERS = {
+    "ar": [("سلمى", "female"), ("كريم", "male")],
+    "de": [("Lena", "female"), ("Jonas", "male")],
+    "en": [("Nora", "female"), ("Sam", "male")],
+    "es": [("Lucía", "female"), ("Diego", "male")],
+    "fr": [("Camille", "female"), ("Hugo", "male")],
+    "it": [("Giulia", "female"), ("Marco", "male")],
+    "ja": [("さくら", "female"), ("はると", "male")],
+    "ko": [("지은", "female"), ("민준", "male")],
+    "pt": [("Beatriz", "female"), ("Tiago", "male")],
+    "ru": [("Анна", "female"), ("Игорь", "male")],
+    "tr": [("Elif", "female"), ("Mert", "male")],
+    "zh": [("小雨", "female"), ("志强", "male")],
+}
+
 CAN_DO = {
     "ar": "في هذه الوحدة تتعلّم كلمات وجملاً عن: {words}",
     "de": "In dieser Einheit lernst du Wörter und Sätze zu: {words}",

@@ -120,7 +120,9 @@ def emit(seed_path):
                     language_code=code, level=unit["level"], category="dialogue",
                     title=unit["title"], summary=unit["can_do"],
                     body={"setting": unit["can_do"],
-                          "turns": [{"speaker": t["speaker"], "text": t["text"]} for t in dialogue],
+                          "turns": [{"speaker": t["speaker"], "gender": t.get("gender"),
+                                     "time": t.get("time"), "text": t["text"]}
+                                    for t in dialogue],
                           "sentence_ids": [t["sentence_id"] for t in dialogue],
                           "audio": [dict(sentence_id=t["sentence_id"], url=t["audio"]["url"],
                                          license=t["audio"]["license"],

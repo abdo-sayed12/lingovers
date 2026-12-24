@@ -20,6 +20,7 @@ import sys
 from collections import Counter
 
 import config as C
+import offensive
 import textutil as T
 
 CJK_WINDOW = (2, 5)
@@ -121,6 +122,11 @@ def read_candidates(code):
                     break
             if not gloss:
                 continue
+            # A word whose English definition is profanity is not beginner
+            # vocabulary, even when the word itself is ordinary (French "con" is
+            # glossed with a slur; "merder" with an English obscenity).
+            if offensive.is_offensive(gloss, "en"):
+                continue
             if _entry_is_name(senses):
                 continue
             # Acronyms and abbreviations ("TO", "USA") teach nothing a beginner
@@ -128,6 +134,8 @@ def read_candidates(code):
             if len(word) > 1 and word.isupper() and not C.LANGUAGES[code]["cjk"]:
                 continue
             if any(ch.isdigit() for ch in word):
+                continue
+            if offensive.is_blocked_word(word, code):
                 continue
             if any(ch in word for ch in "()[]{}<>\u2044/"):
                 continue

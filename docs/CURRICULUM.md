@@ -282,10 +282,59 @@ units alone reads 57%, finishing units and episodes reads 100%.
 ### Known quality limit of the episodes
 
 The transcripts are the assembled corpus dialogues from 012, so they read as
-selected sentences rather than scripted conversations, and the speaker labels are
-`A` and `B`, which the listening screen turns into two male voices. Both are
-content problems, not data problems: they need authored dialogues with named
-speakers, which is the same open question the dialogue section above describes.
+selected sentences rather than scripted conversations. That is a content problem,
+not a data problem: it needs authored dialogues, which is the same open question
+the dialogue section above describes. The speakers themselves are named, with a
+gender and a timestamp per turn (see "The two people in every dialogue").
+
+## Language a beginner course must not teach
+
+The corpus is ordinary internet writing, so sentences were filtered before they
+could become material. `pipeline/offensive.py` holds a short, blunt list of clear
+profanity and slurs per language, and it is applied to vocabulary lemmas, English
+glosses and every candidate sentence - so a word, its definition, an example, a
+reading text, a dialogue turn and an exercise are all covered.
+
+Matching is by whole token, not substring, because the two obvious substring
+failures are real ones:
+
+* Arabic الدخول ("entering") contains خول, a slur. Combining marks are not word
+  characters, so a regex boundary matched inside the word; the filter strips
+  diacritics and compares the whole token, and also checks the token with Arabic
+  article and conjunction prefixes stripped, so والشرموط is caught while الدخول is
+  left alone.
+* Turkish sık ("dense") is one letter from a rude word, and Portuguese "Foda-se"
+  is one hyphen away from "foda". Turkish stays whole-token; Portuguese clitics are
+  listed explicitly.
+
+Chinese, Japanese and Korean are substring matches because those languages do not
+separate words the way the others do - Korean attaches endings, so 씨발 appears as
+씨발놈아.
+
+Measured on the shipped seed with a deliberately loose substring scan, so a hit
+means "worth a human look" rather than "profanity":
+
+| where | hits | verdict |
+| --- | --- | --- |
+| unit texts and dialogues | 0 | - |
+| listening episodes | 0 | - |
+| vocabulary examples | 1 | Italian "bastardino", a mongrel dog, not profanity |
+| exercises | 4 | glosses containing "trafficking", "skyscraper", "scrap", "fickleness" |
+
+The 57 vocabulary examples and 15 episodes that a first pass found were removed by
+regenerating the curriculum: the blocked words and sentences never reached the seed.
+
+## The two people in every dialogue
+
+Each language has a fixed pair of speakers - one female, one male - with names that
+read naturally in that language: Nora and Sam in English, Lena and Jonas in German,
+سلمى and كريم in Arabic, さくら and はると in Japanese, 지은 and 민준 in Korean, and
+so on. Every dialogue turn carries the speaker's name, an explicit `gender`, and a
+spoken timestamp, so the listening screen reads like two people talking and the two
+voices are actually different. The gender is in the data because a name alone
+cannot tell the voice engine what to do in Japanese, Korean, Chinese, Russian or
+Arabic, where the app's name-based guess would have given every episode two male
+voices.
 
 ## Where the open data runs thin
 

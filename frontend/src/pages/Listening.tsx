@@ -29,7 +29,9 @@ interface PodcastItem {
 
 const FEMALE_NAMES = new Set(['sofia', 'maya', 'elena', 'nora', 'sara', 'sarah', 'emma', 'clara', 'julia', 'lisa', 'anna']);
 
-function getSpeakerGender(speaker: string): 'male' | 'female' {
+function getSpeakerGender(speaker: string, gender?: 'male' | 'female'): 'male' | 'female' {
+  // The transcript says who is speaking; fall back to the name only when it does not.
+  if (gender === 'male' || gender === 'female') return gender;
   const first = speaker.trim().toLowerCase().split(/\s+/)[0];
   return FEMALE_NAMES.has(first) ? 'female' : 'male';
 }
@@ -107,7 +109,7 @@ export default function Listening() {
     let cancelled = false;
     void speak(line.text, {
       lang: episode.language_code,
-      role: getSpeakerGender(line.speaker),
+      role: getSpeakerGender(line.speaker, line.gender),
       rate: speed,
       lesson: true,
     }).then(() => {
@@ -129,7 +131,7 @@ export default function Listening() {
 
   const progress = transcript.length ? Math.round(((currentLineIdx + (playing ? 0.5 : 0)) / transcript.length) * 100) : 0;
   const activeLine = transcript[currentLineIdx];
-  const activeGender = activeLine ? getSpeakerGender(activeLine.speaker) : 'male';
+  const activeGender = activeLine ? getSpeakerGender(activeLine.speaker, activeLine.gender) : 'male';
 
   const speakSingleWord = (word: string) => {
     if (!episode) return;
@@ -330,7 +332,7 @@ export default function Listening() {
             <div className="scroll-thin max-h-[420px] space-y-3 overflow-y-auto pe-2" dir="ltr">
               {transcript.map((line, i) => {
                 const isCurrent = i === currentLineIdx;
-                const gender = getSpeakerGender(line.speaker);
+                const gender = getSpeakerGender(line.speaker, line.gender);
                 return (
                   <div
                     key={i}
