@@ -14,6 +14,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { speak, speechLanguage } from '@/lib/tts';
 import { isUsablePracticeLine } from '@/lib/text';
+import { trackStudyTime } from '@/lib/studyTime';
 import { Num } from '@/components/ui/Num';
 import { formatTime } from '@/lib/utils';
 import { XP } from '@/lib/xp';
@@ -348,6 +349,16 @@ export default function Speaking() {
     setChatHistory([{ role: 'assistant', content: role.opener }]);
   };
 
+  useEffect(() => {
+    if (!profile) return;
+    return trackStudyTime({
+      userId: profile.id,
+      languageCode: profile.active_language,
+      contentType: 'speaking',
+      contentId: 'session',
+    });
+  }, [profile]);
+
   const handleSendRoleplay = async () => {
     const msg = chatInput.trim();
     if (!msg || chatBusy) return;
@@ -365,7 +376,18 @@ export default function Speaking() {
       setChatHistory([...nextHistory, { role: 'assistant', content: res.reply }]);
       speakText(res.reply, profile?.active_language || 'en', 1.0);
     } catch (err: any) {
-      setChatHistory([...nextHistory, { role: 'assistant', content: `(${err?.message || 'Error'})` }]);
+      // The plan gate answers in English; a learner in an Arabic chat bubble
+      // should read a sentence, not a raw parenthetical.
+      const raw = String(err?.message || '');
+      const blocked = /requires the .*plan|monthly ai limit|\b403\b/i.test(raw);
+      const content = blocked
+        ? isRTL
+          ? 'محادثة الـ Roleplay الذكية دي ضمن باقة Fluent. تقدر ترقّي من صفحة الباقات ونكمل الحوار فوراً.'
+          : 'AI roleplay is part of the Fluent plan. Upgrade from the pricing page to keep this conversation going.'
+        : isRTL
+          ? 'حصلت مشكلة في الاتصال. جرّب تبعت رسالتك تاني.'
+          : 'Something went wrong sending that. Please try again.';
+      setChatHistory([...nextHistory, { role: 'assistant', content }]);
     } finally {
       setChatBusy(false);
     }

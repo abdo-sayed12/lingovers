@@ -4,6 +4,8 @@ import { ArrowRight, CheckCircle2, ClipboardList, Compass, Sparkles } from 'luci
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { generateStudyPlan } from '@/lib/api';
+import { usePageMeta } from '@/lib/usePageMeta';
+import { BRAND_NAME } from '@/config/constants';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -34,6 +36,15 @@ export default function Onboarding() {
   const [dailyMinutes, setDailyMinutes] = useState(30);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Without this the tab kept the sign-in title on the setup screen.
+  usePageMeta({
+    title: isRTL ? `إعداد خطتك | ${BRAND_NAME}` : `Set Up Your Plan | ${BRAND_NAME}`,
+    description: isRTL
+      ? 'اختار مستواك الحالي وهدفك اليومي، وسيبني لك الذكاء الاصطناعي خطة CEFR مخصصة.'
+      : 'Choose your CEFR level and daily goal, and let AI build your personal study plan.',
+    path: '/app/onboarding',
+  });
 
   const handleBuildPlan = async () => {
     if (!profile) return;

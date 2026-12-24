@@ -201,6 +201,7 @@ export function LingoVerseLogo3D({
       {showWordmark && (
         <div className={hideWordmarkBelowSm ? 'hidden min-[380px]:block' : 'block'}>
           <div
+            dir="ltr"
             className={`font-impact font-black tracking-tight text-white ${
               size === 'lg' ? 'text-2xl leading-none' : size === 'md' ? 'text-xl leading-none' : 'text-lg leading-none'
             }`}

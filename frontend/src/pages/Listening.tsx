@@ -4,6 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { speak, stopSpeech } from '@/lib/tts';
 import { supabase } from '@/lib/supabase';
+import { trackStudyTime } from '@/lib/studyTime';
 import { bumpSkill, recalculateLanguageProgress, recordActivity } from '@/lib/learning';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -83,6 +84,17 @@ export default function Listening() {
   }, [profile]);
 
   const episode = episodes[episodeIdx];
+
+  // Real listening time, so "minutes studied" is not permanently zero.
+  useEffect(() => {
+    if (!profile || !episode) return;
+    return trackStudyTime({
+      userId: profile.id,
+      languageCode: episode.language_code,
+      contentType: 'podcast',
+      contentId: episode.id,
+    });
+  }, [profile, episode]);
   const transcript = episode?.transcript || [];
   const wordsMap = episode?.words || {};
 

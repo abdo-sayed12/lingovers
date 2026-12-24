@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookmarkPlus, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
+import { trackStudyTime } from '@/lib/studyTime';
 import { getStoryCoverUrl } from '@/lib/storyCovers';
 import { supabase } from '@/lib/supabase';
 import { bumpSkill, recalculateLanguageProgress, recordActivity } from '@/lib/learning';
@@ -79,6 +80,17 @@ export default function StoryReader() {
       mounted = false;
     };
   }, [id, profile]);
+
+  // Real reading time, so "minutes studied" stops being permanently zero.
+  useEffect(() => {
+    if (!profile || !story) return;
+    return trackStudyTime({
+      userId: profile.id,
+      languageCode: story.language_code,
+      contentType: 'story',
+      contentId: story.id,
+    });
+  }, [profile, story]);
 
   const handleSaveWord = async (v: VocabItem) => {
     if (!profile || !story) return;
@@ -159,7 +171,7 @@ export default function StoryReader() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={() => navigate('/app/reading')}>
-          <ArrowLeft size={15} /> Back to Library
+          <ArrowLeft size={15} /> {isRTL ? 'رجوع للمكتبة' : 'Back to Library'}
         </Button>
         <div className="flex items-center gap-2">
           <CEFRBadge level={story.level} size="lg" />
@@ -179,7 +191,9 @@ export default function StoryReader() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#120f24] via-[#120f24]/30 to-transparent" />
           <div className="absolute bottom-5 start-6 end-6">
             <h1 className="text-3xl font-extrabold text-white drop-shadow">{story.title}</h1>
-            <p className="mt-1 text-sm text-slate-300">By {story.author}</p>
+            <p className="mt-1 text-sm text-slate-300">
+              {isRTL ? `بقلم ${story.author}` : `By ${story.author}`}
+            </p>
           </div>
         </div>
 

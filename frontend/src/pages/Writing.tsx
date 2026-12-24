@@ -4,6 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { analyzeWriting, askWritingCoach } from '@/lib/api';
 import { bumpSkill, recordActivity } from '@/lib/learning';
 import { supabase } from '@/lib/supabase';
+import { trackStudyTime } from '@/lib/studyTime';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressRing } from '@/components/ui/ProgressRing';
@@ -26,7 +27,7 @@ const COLOR_MAP: Record<string, string> = {
 
 export default function Writing() {
   const { profile, refreshProfile } = useAuth();
-  const [title, setTitle] = useState('The Future of Remote Work');
+  const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedLabel, setSavedLabel] = useState('Saved to cloud');
@@ -76,17 +77,26 @@ export default function Writing() {
         if (!mounted || error || !data) return;
         const list = data as WritingTopic[];
         setTopics(list);
-        if (list.length > 0) {
-          setTitle((prev) => (prev === 'The Future of Remote Work' || prev === 'My Writing Draft' ? list[0].title : prev));
-        }
+        // A topic is a suggestion the learner can click, never text planted in
+        // their own draft: a fresh account used to open with someone else's title.
       });
     return () => {
       mounted = false;
     };
   }, [profile]);
 
-  const handleSaveDraft = async () => {
+  // Real writing time, so "minutes studied" is not permanently zero.
+  useEffect(() => {
     if (!profile) return;
+    return trackStudyTime({
+      userId: profile.id,
+      languageCode: profile.active_language,
+      contentType: 'writing',
+      contentId: 'draft',
+    });
+  }, [profile]);
+
+  const handleSaveDraft = async () => {    if (!profile) return;
     setSaving(true);
     try {
       await supabase.from('writing_drafts').upsert(
