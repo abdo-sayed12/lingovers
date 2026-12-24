@@ -172,6 +172,7 @@ export default function Writing() {
         <div>
           <div className="mb-1 text-sm text-slate-400">Writing Lab · Cloud Sync</div>
           <input
+            dir="auto"
             value={title}
             onChange={(e) => {
               setTitle(e.target.value);
@@ -203,6 +204,7 @@ export default function Writing() {
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
           <textarea
+            dir="auto"
             value={text}
             onChange={(e) => {
               setText(e.target.value);

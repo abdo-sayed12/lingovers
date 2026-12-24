@@ -43,3 +43,20 @@ export function isUsablePracticeLine(text: string): boolean {
   const minimum = usesNoSpaces(trimmed) ? MIN_LINE_LENGTH.unspaced : MIN_LINE_LENGTH.spaced;
   return lineLength(trimmed) >= minimum;
 }
+
+/**
+ * Languages written right to left.
+ */
+const RTL_LANGUAGES = new Set(['ar', 'fa', 'ur', 'he', 'ps', 'sd', 'ug', 'yi', 'ckb', 'dv']);
+
+/**
+ * Direction for learner content.
+ *
+ * Content follows its own language, never the interface: an English story body
+ * reads left to right inside the Arabic UI, and an Arabic body reads right to
+ * left inside the English one. Interface chrome keeps the interface direction.
+ */
+export function contentDirection(languageCode?: string | null): 'rtl' | 'ltr' {
+  const key = String(languageCode || '').toLowerCase().split(/[-_]/)[0];
+  return RTL_LANGUAGES.has(key) ? 'rtl' : 'ltr';
+}

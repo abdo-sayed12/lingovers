@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookmarkPlus, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
+import { contentDirection } from '@/lib/text';
 import { trackStudyTime } from '@/lib/studyTime';
 import { getStoryCoverUrl } from '@/lib/storyCovers';
 import { supabase } from '@/lib/supabase';
@@ -190,8 +191,8 @@ export default function StoryReader() {
           <img src={getStoryCoverUrl(story.slug)} alt={story.title} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#120f24] via-[#120f24]/30 to-transparent" />
           <div className="absolute bottom-5 start-6 end-6">
-            <h1 className="text-3xl font-extrabold text-white drop-shadow">{story.title}</h1>
-            <p className="mt-1 text-sm text-slate-300">
+            <h1 dir="auto" className="text-3xl font-extrabold text-white drop-shadow">{story.title}</h1>
+            <p dir="auto" className="mt-1 text-sm text-slate-300">
               {isRTL ? `بقلم ${story.author}` : `By ${story.author}`}
             </p>
           </div>
@@ -200,10 +201,15 @@ export default function StoryReader() {
         <div className="space-y-8 p-8">
           {(story.chapters || []).map((ch) => (
             <section key={ch.number}>
-              <h2 className="mb-2 text-lg font-bold text-violet-200">
-                {isRTL ? `الفصل ${ch.number}: ${ch.title}` : `Chapter ${ch.number}: ${ch.title}`}
+              <h2 className="mb-2 flex flex-wrap items-baseline gap-x-2 text-lg font-bold text-violet-200">
+                {/* The label is interface, the title is content: keeping them in
+                    separate runs stops "Chapter 1" from flipping around English. */}
+                <span className="shrink-0">{isRTL ? `الفصل ${ch.number}:` : `Chapter ${ch.number}:`}</span>
+                <span dir="auto">{ch.title}</span>
               </h2>
-              <p className="font-serif text-lg leading-relaxed text-slate-200">{ch.content}</p>
+              <p dir={contentDirection(story.language_code)} className="font-serif text-lg leading-relaxed text-slate-200">
+                {ch.content}
+              </p>
             </section>
           ))}
         </div>
@@ -236,13 +242,13 @@ export default function StoryReader() {
                   {/* Word, transcription and definition each own a block line, so
                       they can never overlap at any width or in either direction. */}
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="break-words text-base font-bold leading-snug text-slate-100">{v.word}</div>
+                    <div dir="auto" className="break-words text-base font-bold leading-snug text-slate-100">{v.word}</div>
                     {v.ipa && (
                       <div dir="ltr" className="break-words text-xs font-normal text-slate-400">
                         {v.ipa}
                       </div>
                     )}
-                    <div className="break-words text-xs leading-relaxed text-slate-400">{v.meaning}</div>
+                    <div dir="auto" className="break-words text-xs leading-relaxed text-slate-400">{v.meaning}</div>
                   </div>
                   <Button
                     size="sm"

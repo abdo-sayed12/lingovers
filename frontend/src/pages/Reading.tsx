@@ -103,8 +103,8 @@ export default function Reading() {
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-base font-extrabold leading-tight text-white">{s.title}</h3>
-        <p className="mt-0.5 text-xs text-slate-400">{s.author}</p>
+        <h3 dir="auto" className="text-base font-extrabold leading-tight text-white">{s.title}</h3>
+        <p dir="auto" className="mt-0.5 text-xs text-slate-400">{s.author}</p>
         <div className="mt-3 space-y-1 text-xs text-slate-400">
           <div className="flex items-center gap-1.5"><Headphones size={12} className="text-violet-400" /> <Num>{s.audio_minutes} min</Num></div>
           <div className="flex items-center gap-1.5"><BookMarked size={12} className="text-fuchsia-400" /> <Num>{s.word_count} words</Num></div>

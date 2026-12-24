@@ -14,6 +14,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { speak, speechLanguage } from '@/lib/tts';
 import { isUsablePracticeLine } from '@/lib/text';
+import { contentDirection } from '@/lib/text';
 import { trackStudyTime } from '@/lib/studyTime';
 import { Num } from '@/components/ui/Num';
 import { formatTime } from '@/lib/utils';
@@ -461,7 +462,7 @@ export default function Speaking() {
         </div>
 
         {/* Live Word-by-Word Color Highlighting (Green = Correct, Red = Wrong, Click any word to hear it!) */}
-        <div className="mb-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5" dir="ltr">
+        <div className="mb-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5" dir={contentDirection(profile?.active_language)}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>{isRTL ? 'اضغط على أي كلمة لسماع نطقها الصحيح:' : 'Click any word to hear its exact pronunciation:'}</span>
             <div className="flex items-center gap-3">
@@ -629,7 +630,7 @@ export default function Speaking() {
                     <Num>{new Date(item.created_at).toLocaleDateString()}</Num>
                   </span>
                 </div>
-                <div className="mb-2 flex flex-wrap gap-1" dir="ltr">
+                <div className="mb-2 flex flex-wrap gap-1" dir="auto">
                   {Array.isArray(item.word_results) && item.word_results.length > 0 ? (
                     item.word_results.map((wr, idx) => (
                       <span

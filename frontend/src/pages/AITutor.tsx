@@ -216,7 +216,7 @@ export default function AITutor() {
                     : 'border border-white/10 bg-white/[0.06] text-slate-100'
                 }`}
               >
-                <div>{m.content}</div>
+                <div dir="auto">{m.content}</div>
                 {m.role === 'assistant' && (
                   <button
                     type="button"
