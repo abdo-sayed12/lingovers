@@ -3,6 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookmarkPlus, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
+import { contentDirection } from '@/lib/text';
+import { Num } from '@/components/ui/Num';
+import { trackStudyTime } from '@/lib/studyTime';
 import { getStoryCoverUrl } from '@/lib/storyCovers';
 import { supabase } from '@/lib/supabase';
 import { bumpSkill, recalculateLanguageProgress, recordActivity } from '@/lib/learning';
@@ -80,6 +83,17 @@ export default function StoryReader() {
     };
   }, [id, profile]);
 
+  // Real reading time, so "minutes studied" stops being permanently zero.
+  useEffect(() => {
+    if (!profile || !story) return;
+    return trackStudyTime({
+      userId: profile.id,
+      languageCode: story.language_code,
+      contentType: 'story',
+      contentId: story.id,
+    });
+  }, [profile, story]);
+
   const handleSaveWord = async (v: VocabItem) => {
     if (!profile || !story) return;
     const key = v.word.toLowerCase();
@@ -141,7 +155,9 @@ export default function StoryReader() {
           recalculateLanguageProgress(profile.id, story.language_code),
         ]);
         await refreshProfile();
-        setMessage('Story completed! +20 XP added to your account.');
+        setMessage(
+          isRTL ? 'تم إكمال القصة! اتضاف +20 XP لحسابك.' : 'Story completed! +20 XP added to your account.',
+        );
       }
     } catch {
       setCompleted(wasCompleted);
@@ -159,7 +175,7 @@ export default function StoryReader() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={() => navigate('/app/reading')}>
-          <ArrowLeft size={15} /> Back to Library
+          <ArrowLeft size={15} /> {isRTL ? 'رجوع للمكتبة' : 'Back to Library'}
         </Button>
         <div className="flex items-center gap-2">
           <CEFRBadge level={story.level} size="lg" />
@@ -178,27 +194,46 @@ export default function StoryReader() {
           <img src={getStoryCoverUrl(story.slug)} alt={story.title} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#120f24] via-[#120f24]/30 to-transparent" />
           <div className="absolute bottom-5 start-6 end-6">
-            <h1 className="text-3xl font-extrabold text-white drop-shadow">{story.title}</h1>
-            <p className="mt-1 text-sm text-slate-300">By {story.author}</p>
+            <h1 dir="auto" className="text-3xl font-extrabold text-white drop-shadow">{story.title}</h1>
+            <p dir="auto" className="mt-1 text-sm text-slate-300">
+              {isRTL ? `بقلم ${story.author}` : `By ${story.author}`}
+            </p>
           </div>
         </div>
 
         <div className="space-y-8 p-8">
           {(story.chapters || []).map((ch) => (
             <section key={ch.number}>
-              <h2 className="mb-2 text-lg font-bold text-violet-200">
-                {isRTL ? `الفصل ${ch.number}: ${ch.title}` : `Chapter ${ch.number}: ${ch.title}`}
+              <h2 className="mb-2 flex flex-wrap items-baseline gap-x-2 text-lg font-bold text-violet-200">
+                {/* The label is interface, the title is content: keeping them in
+                    separate runs stops "Chapter 1" from flipping around English. */}
+                <span dir={isRTL ? 'rtl' : 'ltr'} className="shrink-0">
+                  {isRTL ? 'الفصل' : 'Chapter'} <Num>{ch.number}</Num>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-violet-400/50">
+                  ·
+                </span>
+                <span dir="auto">{ch.title}</span>
               </h2>
-              <p className="font-serif text-lg leading-relaxed text-slate-200">{ch.content}</p>
+              <p dir={contentDirection(story.language_code)} className="font-serif text-lg leading-relaxed text-slate-200">
+                {ch.content}
+              </p>
             </section>
           ))}
         </div>
 
-        <div className="mx-8 mb-8 flex items-center justify-between border-t border-white/10 pt-6">
-          <div className="min-w-0 flex-1 text-sm text-slate-400">
+        <div className="mx-4 mb-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 sm:mx-8">
+          <div className="min-w-0 flex-1 basis-full text-sm leading-relaxed text-slate-400 sm:basis-auto">
             {completed
               ? isRTL ? 'لقد أكملت هذه القصة.' : 'You have completed this story.'
-              : isRTL ? 'خلصت القراءة؟ علّم القصة كمكتملة لتكسب +20 XP.' : 'Finished reading? Mark it complete to earn +20 XP.'}
+              : isRTL ? (
+                  <>
+                    خلصت القراءة؟ علّم القصة كمكتملة لتكسب{' '}
+                    <Num>+20 XP</Num>.
+                  </>
+                ) : (
+                  'Finished reading? Mark it complete to earn +20 XP.'
+                )}
           </div>
           <Button onClick={handleComplete} disabled={saving} variant={completed ? 'secondary' : 'primary'}>
             <CheckCircle2 size={16} />
@@ -206,7 +241,11 @@ export default function StoryReader() {
               ? isRTL ? 'جارٍ الحفظ...' : 'Saving...'
               : completed
                 ? isRTL ? 'مكتملة' : 'Completed'
-                : isRTL ? 'علّم كمكتملة (+20 XP)' : 'Mark as Complete (+20 XP)'}
+                : isRTL ? (
+                    <>علّم كمكتملة <Num>(+20 XP)</Num></>
+                  ) : (
+                    'Mark as Complete (+20 XP)'
+                  )}
           </Button>
         </div>
       </Card>
@@ -222,13 +261,13 @@ export default function StoryReader() {
                   {/* Word, transcription and definition each own a block line, so
                       they can never overlap at any width or in either direction. */}
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="break-words text-base font-bold leading-snug text-slate-100">{v.word}</div>
+                    <div dir="auto" className="break-words text-base font-bold leading-snug text-slate-100">{v.word}</div>
                     {v.ipa && (
                       <div dir="ltr" className="break-words text-xs font-normal text-slate-400">
                         {v.ipa}
                       </div>
                     )}
-                    <div className="break-words text-xs leading-relaxed text-slate-400">{v.meaning}</div>
+                    <div dir="auto" className="break-words text-xs leading-relaxed text-slate-400">{v.meaning}</div>
                   </div>
                   <Button
                     size="sm"

@@ -406,7 +406,7 @@ export default function Pricing() {
               monthly: isRTL ? 'دفع شهري' : 'Bill Monthly',
               yearly: isRTL ? 'دفع سنوي' : 'Bill Annually',
             }}
-            discountLabel={isRTL ? 'وفر 40%' : '-40%'}
+            discountLabel={isRTL ? 'وفر ٤٠٪' : '-40%'}
           />
 
           {notice && (

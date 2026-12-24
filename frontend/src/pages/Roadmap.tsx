@@ -281,9 +281,9 @@ export default function Roadmap() {
                 <div>
                   <div className="flex items-center gap-2">
                     <CEFRBadge level={activeLevelObj.level} size="lg" />
-                    <h2 className="text-xl font-bold text-white">{activeLevelObj.title}</h2>
+                    <h2 dir="auto" className="text-xl font-bold text-white">{activeLevelObj.title}</h2>
                   </div>
-                  <p className="mt-1 text-sm text-slate-400">{activeLevelObj.description}</p>
+                  <p dir="auto" className="mt-1 text-sm text-slate-400">{activeLevelObj.description}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="secondary" onClick={() => navigate('/app/reading')}>
@@ -335,13 +335,13 @@ export default function Roadmap() {
                           +<Num>{u.xp_reward}</Num> XP
                         </span>
                       </div>
-                      <h3 className="font-bold text-white">{u.title}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                      <h3 dir="auto" className="font-bold text-white">{u.title}</h3>
+                      <p dir="auto" className="mt-1.5 text-xs leading-relaxed text-slate-300">
                         <strong className="text-violet-300">Can-Do:</strong> {u.can_do}
                       </p>
                       <div className="mt-3 space-y-1 text-[11px] text-slate-400">
-                        <div><strong className="text-slate-300">Grammar:</strong> {u.grammar_focus}</div>
-                        <div><strong className="text-slate-300">Vocab:</strong> {u.vocab_theme}</div>
+                        <div dir="auto"><strong className="text-slate-300">Grammar:</strong> {u.grammar_focus}</div>
+                        <div dir="auto"><strong className="text-slate-300">Vocab:</strong> {u.vocab_theme}</div>
                       </div>
                       <div className="mt-auto pt-4">
                         <Button

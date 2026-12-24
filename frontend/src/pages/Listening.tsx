@@ -4,6 +4,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { speak, stopSpeech } from '@/lib/tts';
 import { supabase } from '@/lib/supabase';
+import { contentDirection } from '@/lib/text';
+import { trackStudyTime } from '@/lib/studyTime';
 import { bumpSkill, recalculateLanguageProgress, recordActivity } from '@/lib/learning';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -83,6 +85,17 @@ export default function Listening() {
   }, [profile]);
 
   const episode = episodes[episodeIdx];
+
+  // Real listening time, so "minutes studied" is not permanently zero.
+  useEffect(() => {
+    if (!profile || !episode) return;
+    return trackStudyTime({
+      userId: profile.id,
+      languageCode: episode.language_code,
+      contentType: 'podcast',
+      contentId: episode.id,
+    });
+  }, [profile, episode]);
   const transcript = episode?.transcript || [];
   const wordsMap = episode?.words || {};
 
@@ -329,7 +342,7 @@ export default function Listening() {
                 {isRTL ? 'تبديل تلقائي بين الأصوات' : 'Male & Female Voices Auto-Switch'}
               </span>
             </div>
-            <div className="scroll-thin max-h-[420px] space-y-3 overflow-y-auto pe-2" dir="ltr">
+            <div className="scroll-thin max-h-[420px] space-y-3 overflow-y-auto pe-2" dir={contentDirection(episode.language_code)}>
               {transcript.map((line, i) => {
                 const isCurrent = i === currentLineIdx;
                 const gender = getSpeakerGender(line.speaker, line.gender);
@@ -360,7 +373,7 @@ export default function Listening() {
                         </span>
                       )}
                     </div>
-                    <p className="text-sm leading-relaxed text-slate-200">
+                    <p dir="auto" className="text-sm leading-relaxed text-slate-200">
                       {line.text.split(' ').map((word, wi) => {
                         const clean = word.replace(/[.,!?]/g, '').toLowerCase();
                         const def = wordsMap[clean];

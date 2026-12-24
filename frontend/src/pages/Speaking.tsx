@@ -14,6 +14,8 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { speak, speechLanguage } from '@/lib/tts';
 import { isUsablePracticeLine } from '@/lib/text';
+import { contentDirection } from '@/lib/text';
+import { trackStudyTime } from '@/lib/studyTime';
 import { Num } from '@/components/ui/Num';
 import { formatTime } from '@/lib/utils';
 import { XP } from '@/lib/xp';
@@ -348,6 +350,16 @@ export default function Speaking() {
     setChatHistory([{ role: 'assistant', content: role.opener }]);
   };
 
+  useEffect(() => {
+    if (!profile) return;
+    return trackStudyTime({
+      userId: profile.id,
+      languageCode: profile.active_language,
+      contentType: 'speaking',
+      contentId: 'session',
+    });
+  }, [profile]);
+
   const handleSendRoleplay = async () => {
     const msg = chatInput.trim();
     if (!msg || chatBusy) return;
@@ -365,7 +377,18 @@ export default function Speaking() {
       setChatHistory([...nextHistory, { role: 'assistant', content: res.reply }]);
       speakText(res.reply, profile?.active_language || 'en', 1.0);
     } catch (err: any) {
-      setChatHistory([...nextHistory, { role: 'assistant', content: `(${err?.message || 'Error'})` }]);
+      // The plan gate answers in English; a learner in an Arabic chat bubble
+      // should read a sentence, not a raw parenthetical.
+      const raw = String(err?.message || '');
+      const blocked = /requires the .*plan|monthly ai limit|\b403\b/i.test(raw);
+      const content = blocked
+        ? isRTL
+          ? 'محادثة الـ Roleplay الذكية دي ضمن باقة Fluent. تقدر ترقّي من صفحة الباقات ونكمل الحوار فوراً.'
+          : 'AI roleplay is part of the Fluent plan. Upgrade from the pricing page to keep this conversation going.'
+        : isRTL
+          ? 'حصلت مشكلة في الاتصال. جرّب تبعت رسالتك تاني.'
+          : 'Something went wrong sending that. Please try again.';
+      setChatHistory([...nextHistory, { role: 'assistant', content }]);
     } finally {
       setChatBusy(false);
     }
@@ -439,7 +462,7 @@ export default function Speaking() {
         </div>
 
         {/* Live Word-by-Word Color Highlighting (Green = Correct, Red = Wrong, Click any word to hear it!) */}
-        <div className="mb-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5" dir="ltr">
+        <div className="mb-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5" dir={contentDirection(profile?.active_language)}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>{isRTL ? 'اضغط على أي كلمة لسماع نطقها الصحيح:' : 'Click any word to hear its exact pronunciation:'}</span>
             <div className="flex items-center gap-3">
@@ -607,7 +630,7 @@ export default function Speaking() {
                     <Num>{new Date(item.created_at).toLocaleDateString()}</Num>
                   </span>
                 </div>
-                <div className="mb-2 flex flex-wrap gap-1" dir="ltr">
+                <div className="mb-2 flex flex-wrap gap-1" dir="auto">
                   {Array.isArray(item.word_results) && item.word_results.length > 0 ? (
                     item.word_results.map((wr, idx) => (
                       <span

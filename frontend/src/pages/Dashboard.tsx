@@ -255,7 +255,8 @@ export default function Dashboard() {
 
         <Card className="border-violet-400/25 bg-gradient-to-br from-violet-600/35 via-fuchsia-600/25 to-amber-500/15 p-6 text-white">
           <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-amber-300">
-            <Sparkles size={14} /> {t('dash.aiStudyPlan')} · {studyPlan?.currentLevel || activeLang?.level} → {studyPlan?.targetLevel || 'C1'}
+            <Sparkles size={14} /> {t('dash.aiStudyPlan')} ·{' '}
+            <Num>{studyPlan?.currentLevel || activeLang?.level} → {studyPlan?.targetLevel || 'C1'}</Num>
           </div>
           <h3 className="mb-1 text-xl font-bold">{studyPlan?.goal || t('dash.aiStudyPlan')}</h3>
           <p className="mb-5 line-clamp-3 text-sm text-slate-200">
@@ -372,7 +373,9 @@ export default function Dashboard() {
                 <item.icon size={20} />
               </div>
               <h3 className="line-clamp-1 font-bold text-white">{item.title}</h3>
-              <p className="mt-0.5 text-xs text-slate-400">{item.sub}</p>
+              <p className="mt-0.5 text-xs text-slate-400">
+                <Num>{item.sub}</Num>
+              </p>
               <div className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-violet-300">
                 {item.done ? (
                   <span className="flex items-center gap-1 text-emerald-400">

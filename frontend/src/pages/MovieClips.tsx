@@ -214,7 +214,7 @@ export default function MovieClips() {
                 <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900">
                   <div className="text-center text-white/60">
                     <Film size={64} className="mx-auto mb-3 opacity-40" />
-                    <p className="text-sm">{clip.title}</p>
+                    <p dir="auto" className="text-sm">{clip.title}</p>
                   </div>
                 </div>
                 {mainLine && (
@@ -244,7 +244,12 @@ export default function MovieClips() {
             </Card>
             <div className="flex justify-end">
               <Button onClick={() => void handleCompleteClip()} variant={completedIds.has(clip.id) ? 'secondary' : 'primary'}>
-                <CheckCircle2 size={15} /> {completedIds.has(clip.id) ? 'Scene Mastered' : 'Mark Scene Mastered (+15 XP)'}
+                <CheckCircle2 size={15} />{' '}
+                {completedIds.has(clip.id) ? (
+                  'Scene Mastered'
+                ) : (
+                  <>Mark Scene Mastered <Num>(+15 XP)</Num></>
+                )}
               </Button>
             </div>
           </div>
@@ -264,7 +269,7 @@ export default function MovieClips() {
                         <Play size={12} />
                       </button>
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-semibold">{p.phrase}</div>
+                        <div dir="auto" className="text-sm font-semibold">{p.phrase}</div>
                         <div className="mt-0.5 text-xs text-slate-500">{p.translation}</div>
                         <div className="mt-1.5 flex items-center gap-2">
                           <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">{p.tag}</span>
@@ -293,7 +298,7 @@ export default function MovieClips() {
             return (
               <Card key={i} className="flex items-center justify-between gap-4 p-4">
                 <div>
-                  <div className="font-bold">{p.phrase}</div>
+                  <div dir="auto" className="font-bold">{p.phrase}</div>
                   <div className="text-xs text-slate-500">{p.translation} · {p.tag}</div>
                 </div>
                 <div className="flex gap-2">
@@ -320,7 +325,7 @@ export default function MovieClips() {
           <div className="mb-4 rounded-xl border border-white/10 bg-white/[0.06] p-4 text-lg font-bold text-white">"{mainLine?.en}"</div>
           <div className="flex gap-2">
             <Button onClick={() => playLine(mainLine?.en)}><Play size={14} /> Play Model Audio</Button>
-            <Button variant="accent" onClick={() => void handleCompleteClip()}><CheckCircle2 size={14} /> Complete Drill (+15 XP)</Button>
+            <Button variant="accent" onClick={() => void handleCompleteClip()}><CheckCircle2 size={14} /> Complete Drill <Num>(+15 XP)</Num></Button>
           </div>
         </Card>
       )}

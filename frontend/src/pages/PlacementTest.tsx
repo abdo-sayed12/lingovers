@@ -275,7 +275,7 @@ export default function PlacementTest() {
                 >
                   {String.fromCharCode(65 + i)}
                 </div>
-                <span className="text-sm font-medium">{opt}</span>
+                <span dir="auto" className="text-sm font-medium">{opt}</span>
               </button>
             ))}
           </div>

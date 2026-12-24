@@ -28,28 +28,42 @@ export default function Settings() {
     setExporting(true);
     setNotice(null);
     try {
-      const [{ data: vocab }, { data: activity }, { data: drafts }] = await Promise.all([
+      const [vocabRes, activityRes, draftsRes] = await Promise.all([
         supabase.from('vocabulary').select('word, meaning, language_code, created_at').eq('user_id', profile.id),
-        supabase.from('activity_log').select('action, xp_earned, detail, created_at').eq('user_id', profile.id).limit(200),
+        // The column is `xp`; `xp_earned` never existed in any migration, so this
+        // query failed and the export produced nothing.
+        supabase.from('activity_log').select('action, xp, detail, created_at').eq('user_id', profile.id).limit(200),
         supabase.from('writing_drafts').select('title, content, created_at').eq('user_id', profile.id),
       ]);
+
+      // supabase-js reports failures in `error` instead of throwing, so the old
+      // try/catch could never see them and the learner got silence.
+      const failure = vocabRes.error || activityRes.error || draftsRes.error;
+      if (failure) throw new Error(failure.message);
+
       const payload = {
         exportedAt: new Date().toISOString(),
         profile: { id: profile.id, name: profile.name, email: profile.email, plan: profile.plan },
-        vocabulary: vocab || [],
-        activity: activity || [],
-        writingDrafts: drafts || [],
+        vocabulary: vocabRes.data || [],
+        activity: activityRes.data || [],
+        writingDrafts: draftsRes.data || [],
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `lingoverse-data-${profile.id.slice(0, 8)}.json`;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       URL.revokeObjectURL(url);
       setNotice(isRTL ? 'تم تصدير بياناتك بصيغة JSON بنجاح.' : 'Your personal data has been exported as JSON.');
-    } catch {
-      setNotice(isRTL ? 'تعذر تصدير البيانات حالياً.' : 'Could not export data right now.');
+    } catch (err: any) {
+      setNotice(
+        isRTL
+          ? `تعذر تصدير بياناتك دلوقتي. جرّب تاني، ولو المشكلة كمّلت كلّمنا وهنبعتلك نسخة من بياناتك. (${err?.message || 'خطأ غير معروف'})`
+          : `Could not export your data right now. Try again, and if it keeps failing contact us and we will send you a copy. (${err?.message || 'unknown error'})`,
+      );
     } finally {
       setExporting(false);
     }

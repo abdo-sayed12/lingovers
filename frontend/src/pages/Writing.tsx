@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, Save, Sparkles } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { analyzeWriting, askWritingCoach } from '@/lib/api';
 import { bumpSkill, recordActivity } from '@/lib/learning';
 import { supabase } from '@/lib/supabase';
+import { trackStudyTime } from '@/lib/studyTime';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import type { WritingSuggestion } from '@/types';
 import { XP } from '@/lib/xp';
+import { Num } from '@/components/ui/Num';
 
 interface WritingTopic {
   slug: string;
@@ -26,7 +29,8 @@ const COLOR_MAP: Record<string, string> = {
 
 export default function Writing() {
   const { profile, refreshProfile } = useAuth();
-  const [title, setTitle] = useState('The Future of Remote Work');
+  const { isRTL } = useI18n();
+  const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedLabel, setSavedLabel] = useState('Saved to cloud');
@@ -76,17 +80,26 @@ export default function Writing() {
         if (!mounted || error || !data) return;
         const list = data as WritingTopic[];
         setTopics(list);
-        if (list.length > 0) {
-          setTitle((prev) => (prev === 'The Future of Remote Work' || prev === 'My Writing Draft' ? list[0].title : prev));
-        }
+        // A topic is a suggestion the learner can click, never text planted in
+        // their own draft: a fresh account used to open with someone else's title.
       });
     return () => {
       mounted = false;
     };
   }, [profile]);
 
-  const handleSaveDraft = async () => {
+  // Real writing time, so "minutes studied" is not permanently zero.
+  useEffect(() => {
     if (!profile) return;
+    return trackStudyTime({
+      userId: profile.id,
+      languageCode: profile.active_language,
+      contentType: 'writing',
+      contentId: 'draft',
+    });
+  }, [profile]);
+
+  const handleSaveDraft = async () => {    if (!profile) return;
     setSaving(true);
     try {
       await supabase.from('writing_drafts').upsert(
@@ -162,6 +175,7 @@ export default function Writing() {
         <div>
           <div className="mb-1 text-sm text-slate-400">Writing Lab · Cloud Sync</div>
           <input
+            dir="auto"
             value={title}
             onChange={(e) => {
               setTitle(e.target.value);
@@ -193,6 +207,7 @@ export default function Writing() {
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
           <textarea
+            dir="auto"
             value={text}
             onChange={(e) => {
               setText(e.target.value);
@@ -203,8 +218,21 @@ export default function Writing() {
             spellCheck="false"
           />
           <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-            <span>{wordCount} words</span>
-            <span>Click "Analyse with AI" to score and save feedback (+10 XP)</span>
+            <span>
+              <Num>{wordCount}</Num> {isRTL ? 'كلمة' : 'words'}
+            </span>
+            <span>
+              {isRTL ? (
+                <>
+                  اضغط "تحليل بالذكاء الاصطناعي" عشان تاخد تقييم وتحفظه{' '}
+                  <Num>(+10 XP)</Num>
+                </>
+              ) : (
+                <>
+                  Click &quot;Analyse with AI&quot; to score and save feedback <Num>(+10 XP)</Num>
+                </>
+              )}
+            </span>
           </div>
         </Card>
 
