@@ -1,5 +1,5 @@
 -- ============================================================
---  LingoVerse · 018 · New accounts start with no writing draft
+--  LingoVerse · 019 · New accounts start with no writing draft
 --
 --  handle_new_user, the trigger that runs on every signup, also inserted a
 --  writing_drafts row: the title "The Future of Remote Work" and a sample
@@ -18,7 +18,7 @@
 --  Re-runnable: the delete matches only those exact rows, and the function
 --  replacement is idempotent.
 --
---  ROLLBACK: see supabase/migrations/rollback/018_writing_draft_seed_rollback.sql
+--  ROLLBACK: see supabase/migrations/rollback/019_writing_draft_seed_rollback.sql
 --  The deleted drafts cannot be restored by the rollback; they were sample
 --  text, and a copy of the table exists in the logical backup taken before
 --  the change.

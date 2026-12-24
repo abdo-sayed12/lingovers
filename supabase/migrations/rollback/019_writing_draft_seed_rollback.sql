@@ -1,5 +1,5 @@
 -- ============================================================
---  Rollback for 018_writing_draft_seed.sql
+--  Rollback for 019_writing_draft_seed.sql
 --
 --  Restores the previous handle_new_user, the one that also inserted the
 --  sample writing draft for every new account. Running this brings the bug
