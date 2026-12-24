@@ -62,17 +62,20 @@ export default function Roadmap() {
             const { data } = await supabase.from('levels').select('level, title, description, sort_order').order('sort_order');
             return data || [];
           }),
-          cachedQuery('public:cefr_units', 15 * 60 * 1000, async () => {
+          // Units belong to the learner's active language (migration 013). The cache
+          // key carries the language, or the first language opened would be served
+          // to every other one for fifteen minutes.
+          cachedQuery(`public:cefr_units:${langCode}`, 15 * 60 * 1000, async () => {
             const { data } = await supabase
               .from('cefr_units')
               .select('id, level, unit_number, title, can_do, grammar_focus, vocab_theme, xp_reward')
+              .eq('language_code', langCode)
               .order('unit_number');
             return data || [];
           }),
           supabase.from('stories').select('id, level').eq('language_code', langCode),
           supabase.from('podcasts').select('id, level').eq('language_code', langCode),
-          // Units are shared across languages, so the completion that counts
-          // here is the one recorded for this language.
+          // Completions count for the language they were recorded in.
           supabase
             .from('user_progress')
             .select('content_id, status, language_code')

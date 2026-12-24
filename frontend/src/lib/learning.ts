@@ -75,7 +75,9 @@ export async function recalculateLanguageProgress(userId: string, languageCode: 
         .eq('user_id', userId)
         .eq('language_code', languageCode)
         .maybeSingle(),
-      supabase.from('cefr_units').select('id, level, xp_reward'),
+      // Units belong to a language (migration 013): a learner's progress in one
+      // language must never be measured against another language's curriculum.
+      supabase.from('cefr_units').select('id, level, xp_reward').eq('language_code', languageCode),
       supabase.from('stories').select('id').eq('language_code', languageCode),
       supabase.from('podcasts').select('id').eq('language_code', languageCode),
       supabase
@@ -99,17 +101,15 @@ export async function recalculateLanguageProgress(userId: string, languageCode: 
     currentLevel: languageRow?.level || 'A0',
   });
 
-  await supabase
-    .from('user_languages')
-    .update({
-      progress: result.percent,
-      lessons_completed: result.completedItems,
-      last_active_at: new Date().toISOString(),
-    })
-    .eq('user_id', userId)
-    .eq('language_code', languageCode);
+  // The stored number is written by the SQL function, so the app and the
+  // database cannot drift apart on the formula. The value computed above is
+  // what the UI shows immediately; this is what everyone else reads.
+  const { data: stored } = await supabase.rpc('recalculate_language_progress', {
+    p_user: userId,
+    p_language: languageCode,
+  });
 
-  return result;
+  return { ...result, percent: typeof stored === 'number' ? stored : result.percent };
 }
 
 /**
@@ -120,7 +120,9 @@ export async function loadLanguageProgress(userId: string, languageCode: string)
   const [{ data: languageRow }, { data: units }, { data: stories }, { data: podcasts }, { data: progress }] =
     await Promise.all([
       supabase.from('user_languages').select('level').eq('user_id', userId).eq('language_code', languageCode).maybeSingle(),
-      supabase.from('cefr_units').select('id, level, xp_reward'),
+      // Units belong to a language (migration 013): a learner's progress in one
+      // language must never be measured against another language's curriculum.
+      supabase.from('cefr_units').select('id, level, xp_reward').eq('language_code', languageCode),
       supabase.from('stories').select('id').eq('language_code', languageCode),
       supabase.from('podcasts').select('id').eq('language_code', languageCode),
       supabase.from('user_progress').select('content_id, status, language_code').eq('user_id', userId).eq('status', 'completed'),

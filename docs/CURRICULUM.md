@@ -146,6 +146,33 @@ those languages is NonCommercial, NoDerivatives or unlicensed. Those four
 languages run entirely on the neural voice until someone records them or a
 licensed audio library is bought.
 
+## How the app reads it: the roadmap, per language
+
+`cefr_units` is what the Roadmap page reads, and since migration 013 it is a
+per-language table, the same way stories, podcasts and progress already were:
+`language_code` is part of its key, and every curriculum unit has exactly one row
+there, linked back through `curriculum_slug`. One row per unit per language, 535 in
+total, matching `curriculum_units` language by language (ar 46, de 46, en 46,
+es 46, fr 46, it 46, ja 46, ko 29, pt 46, ru 46, tr 46, zh 46).
+
+`xp_reward` follows the levels 010 set: A0 40, A1 45, A2 50, B1 60, B2 65, C1 75.
+
+Progress had to change with it. The old formula counted every unit in the
+database, which with twelve languages would have made each learner's percentage
+about twelve times too small - a learner who finished two of six English A0 units
+would have read 3% instead of 33%. Migration 013 replaces it with
+`public.language_progress_percent(user, language)` and
+`public.recalculate_language_progress(user, language)`, which count only the
+learner's language and keep the weights and scope `lib/progress.ts` already used
+(unit 20, story 20, podcast 15; one level, capped at the level stored on the row).
+The app calls the function to write the stored number, so the database and the UI
+cannot drift apart on the formula.
+
+Checked on an empty database with a simulated learner: two of six English A0 units
+reads 33%, three of six German A0 units reads 50% in German at the same time, and
+one of six Arabic A0 units reads 17% for a second learner. Re-running 013 changes
+no count and no percentage.
+
 ## Where the open data runs thin
 
 * **Korean.** Tatoeba holds only 15,953 Korean sentences, and only 1,127 words
