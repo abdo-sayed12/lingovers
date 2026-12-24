@@ -20,6 +20,7 @@ import audio
 import config as C
 import offensive
 import textutil as T
+import titles
 
 MAX_SENTENCES_PER_WORD = 14
 MAX_PAIRS_PER_SENTENCE = 8
@@ -244,18 +245,15 @@ def build(code, force=False):
                     return len(w["lemma"]) >= 2
                 return len(w["lemma"]) >= 3 and not w["lemma"].isupper()
 
-            # The unit title names the unit with its own most useful content
-            # words; function words make a title nobody can read.
-            content = [w for w in sorted(group_words, key=lambda r: r["rank"]) if usable(w)]
-            title_words = [w["lemma"] for w in
-                           (content or sorted(group_words, key=lambda r: r["rank"]))[:3]]
-
+            # The title and Can-Do are authored per language in pipeline/titles.py
+            # and filled in below, once this language's units are known: a word
+            # triplet is not a title ("tom · was · have" was the old front door).
             rows.append(dict(
                 language=code,
                 level=level,
                 unit_number=unit_no,
-                title=" · ".join(title_words),
-                can_do=C.CAN_DO[code].format(words=", ".join(title_words)),
+                title="",
+                can_do="",
                 words=[dict(lemma=w["lemma"], pos=w["pos"], ipa=w["ipa"], gloss=w["gloss"],
                             rank=w["rank"], count=w["count"], per_million=w["per_million"],
                             example=([dict(sid=level_best[T.normalise_token(w["lemma"])][0]["sid"],
@@ -267,6 +265,15 @@ def build(code, force=False):
                          for r in reading] if reading else [],
                 dialogue=turns or [],
             ))
+    # Authored titles and Can-Do lines, so a rebuild produces what the
+    # migration carries rather than the old word lists.
+    named = titles.titles_for(code, rows)
+    for row in rows:
+        title, can_do = named[(row["level"], row["unit_number"])]
+        row["title"] = title
+        row["can_do"] = can_do
+        row["grammar_focus"] = None
+
     with open(out, "w", encoding="utf-8") as fh:
         for row in rows:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
