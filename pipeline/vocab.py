@@ -61,6 +61,62 @@ def read_sentences(code):
             yield int(sid), cleaned
 
 
+# A sense that names a letter, a symbol or a name teaches nothing a learner can
+# use.  These are skipped even when they are the entry's first sense, which is
+# how "be" came out as "the name of the Cyrillic letter" and "tom" as a cat.
+BAD_SENSE_GLOSS = re.compile(
+    r"^the name of the (letter|symbol|character)"
+    r"|^a letter of the"
+    r"|^the (cyrillic|greek|latin|arabic|hebrew) letter"
+    r"|\bthe name of a letter\b"
+    r"|^a symbol\b|^the symbol\b"
+    r"|^alternative (form|spelling) of\b|^misspelling of\b|^eye dialect of\b"
+    r"|^initialism of\b|^abbreviation of\b|^acronym of\b"
+    # A discourse marker ("used at the end of a sentence to draw attention") is
+    # not the word a unit should teach: "know" is the verb, not the filler.
+    r"|^used at the end of a (sentence|clause)\b"
+    r"|^used to (draw|attract) attention\b"
+    r"|^a filler\b|^an interjection\b"
+    # Cross-reference senses are not definitions ("Synonym of his").
+    r"|^synonym of\b|^synonyms of\b|^short for\b|^ellipsis of\b|^clipping of\b",
+    re.IGNORECASE,
+)
+SENSE_TAGS_BAD = {"obsolete", "archaic", "rare", "nonstandard", "misspelling",
+                  "dated", "dialectal", "slang", "vulgar", "offensive"}
+
+
+def _pick_gloss(senses):
+    """Choose the sense that describes the word a learner meets in the corpus.
+
+    Wiktionary orders senses by its own editorial history, not by how common a
+    sense is, so the first sense is often a homograph's minor reading.  Senses
+    that name letters, symbols or names are skipped, and among what is left the
+    shortest gloss wins: the core sense of a frequent word is short ("to move
+    through space"), a marginal one is long and qualified.
+    """
+    form_of_hits = 0
+    for s in senses:
+        if s.get("form_of") or s.get("alt_of"):
+            form_of_hits += 1
+            continue
+        tags = set(s.get("tags") or [])
+        if tags & SENSE_TAGS_BAD:
+            continue
+        gs = [g for g in (s.get("glosses") or []) if g]
+        if not gs:
+            continue
+        gloss = "; ".join(gs[:2]).strip()
+        if BAD_SENSE_GLOSS.search(gloss) or NAME_GLOSS.search(gloss):
+            continue
+        if _entry_is_name([s]):
+            continue
+        # Wiktionary's own order decides among the senses that survive: it
+        # lists the core sense before the marginal ones.  Only the senses that
+        # name letters, symbols or names are skipped.
+        return gloss, form_of_hits
+    return None, form_of_hits
+
+
 NAME_GLOSS = re.compile(
     r"^(a|an)\s+(male|female|unisex)?\s*(given name|surname|patronymic|placename|place name)"
     r"|\b(given name|surname|patronymic|family name)\b"
@@ -108,18 +164,8 @@ def read_candidates(code):
             if word.startswith("Reconstruction:"):
                 continue
             senses = e.get("senses") or []
-            gloss = None
-            for s in senses:
-                if s.get("form_of") or s.get("alt_of"):
-                    skipped_form_of += 1
-                    continue
-                tags = set(s.get("tags") or [])
-                if tags & {"obsolete", "archaic", "rare", "nonstandard", "misspelling"}:
-                    continue
-                gs = [g for g in (s.get("glosses") or []) if g]
-                if gs:
-                    gloss = "; ".join(gs[:2]).strip()
-                    break
+            gloss, form_of_hits = _pick_gloss(senses)
+            skipped_form_of += form_of_hits
             if not gloss:
                 continue
             # A word whose English definition is profanity is not beginner
@@ -224,7 +270,11 @@ def count_frequency(code, candidates, sentences_path):
                     token_total += 1
                     keys = surface.get(tok)
                     if not keys and i == 0:
-                        keys = surface_folded.get(T.normalise_token(tok))
+                        folded = surface_folded.get(T.normalise_token(tok)) or set()
+                        # A capitalised first token is only allowed to match a
+                        # function word: "Tom is here" must not feed the noun
+                        # "tom", while "Der Mann" must still feed "der".
+                        keys = {k for k in folded if k[1] in C.POS_FUNCTION}
                     if keys:
                         for w in {key[0] for key in keys}:
                             counts[w] += 1
@@ -278,9 +328,13 @@ def build(code, force=False):
     # apart.  Function readings win: in inflected languages the grammatical
     # reading is the one a beginner meets first, and the content reading of a
     # homograph is usually a rare sense.
-    pos_priority = {"particle": 0, "prep": 1, "conj": 2, "pron": 3, "det": 4,
-                    "article": 5, "noun": 6, "verb": 7, "adv": 8, "adj": 9,
-                    "num": 10, "postp": 11, "interj": 12, "phrase": 13}
+    # The verb reading wins over the noun reading of the same spelling: "do",
+    # "be", "have" and "was" are verbs in a corpus of sentences, and their noun
+    # homographs ("a do", "the letter be") are marginal.  Function readings
+    # still win over both, which is what inflected languages need.
+    pos_priority = {"article": 0, "pron": 1, "det": 2, "prep": 3, "conj": 4,
+                    "postp": 5, "particle": 6, "verb": 7, "noun": 8, "adv": 9,
+                    "adj": 10, "num": 11, "interj": 12, "phrase": 13}
     function_forms = {w.casefold() for (w, p) in candidates if p in C.POS_FUNCTION}
     by_lemma = {}
     for (word, pos), rec in candidates.items():
