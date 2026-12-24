@@ -5,7 +5,7 @@ import { useI18n } from '@/context/I18nContext';
 import { LingoVerseLogo3D } from '@/components/ui/LingoVerseLogo3D';
 
 export function Footer() {
-  const { isRTL } = useI18n();
+  const { t, isRTL } = useI18n();
 
   return (
     <footer className="border-t border-white/10 bg-[#07050f] text-slate-300">
@@ -29,33 +29,33 @@ export function Footer() {
 
           <div>
             <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-200">
-              {isRTL ? 'المنصة' : 'Platform'}
+              {t('footer.platform')}
             </h2>
             <ul className="space-y-2 text-xs text-slate-400">
-              <li><Link to="/" className="hover:text-white">{isRTL ? 'الرئيسية' : 'Home'}</Link></li>
-              <li><Link to="/pricing" className="hover:text-white">{isRTL ? 'الباقات والأسعار' : 'Pricing'}</Link></li>
-              <li><Link to="/auth" className="hover:text-white">{isRTL ? 'تسجيل الدخول' : 'Sign In'}</Link></li>
-              <li><Link to="/contact" className="hover:text-white">{isRTL ? 'تواصل معنا' : 'Contact'}</Link></li>
+              <li><Link to="/" className="hover:text-white">{t('footer.home')}</Link></li>
+              <li><Link to="/pricing" className="hover:text-white">{t('nav.pricing')}</Link></li>
+              <li><Link to="/auth" className="hover:text-white">{t('auth.signIn')}</Link></li>
+              <li><Link to="/contact" className="hover:text-white">{t('footer.contact')}</Link></li>
             </ul>
           </div>
 
           <div>
             <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-200">
-              {isRTL ? 'السياسات والقانونية' : 'Legal'}
+              {t('footer.legal')}
             </h2>
             <ul className="space-y-2 text-xs text-slate-400">
-              <li><Link to="/privacy" className="hover:text-white">{isRTL ? 'سياسة الخصوصية' : 'Privacy Policy'}</Link></li>
-              <li><Link to="/terms" className="hover:text-white">{isRTL ? 'شروط الاستخدام' : 'Terms of Service'}</Link></li>
-              <li><Link to="/refund" className="hover:text-white">{isRTL ? 'سياسة الاسترجاع' : 'Refund Policy'}</Link></li>
+              <li><Link to="/privacy" className="hover:text-white">{t('footer.privacy')}</Link></li>
+              <li><Link to="/terms" className="hover:text-white">{t('footer.terms')}</Link></li>
+              <li><Link to="/refund" className="hover:text-white">{t('footer.refund')}</Link></li>
             </ul>
           </div>
         </div>
 
         <div className="mt-8 border-t border-white/10 pt-5 text-center text-xs text-slate-400">
           © <span dir="ltr">2026</span> {BRAND_NAME} ·{' '}
-          {isRTL ? 'تطوير وتصميم ' : 'Created by '}
+          {t('footer.createdBy')} 
           <strong className="font-semibold text-slate-200">Abdelrahman El-Sayed</strong>.{' '}
-          {isRTL ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
+          {t('footer.rights')}
         </div>
       </div>
     </footer>
