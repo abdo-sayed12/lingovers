@@ -36,6 +36,9 @@ const INSTRUCTION_KEYS: Record<string, TranslationKey> = {
 /** The blank the curriculum pipeline leaves inside a gapped sentence. */
 const BLANK = /[＿_]{2,}/;
 
+/** A session completes the unit only at this accuracy. Below it, it is practice. */
+const PASS_MARK = 70;
+
 export default function Lesson() {
   const { unitId } = useParams<{ unitId: string }>();
   const { profile, refreshProfile } = useAuth();
@@ -156,10 +159,12 @@ export default function Lesson() {
     }
   };
 
-  // Finishing the last exercise is what completes the unit.
+  // Finishing the last exercise is what completes the unit, but only at the
+  // pass mark: a session below it is practice, and practice saves nothing.
   useEffect(() => {
     if (phase !== 'summary' || !lesson || !unit || !profile || savedRef.current) return;
-    if (lesson.alreadyCompleted) {
+    const score = exercises.length ? Math.round((right / exercises.length) * 100) : 100;
+    if (lesson.alreadyCompleted || score < PASS_MARK) {
       savedRef.current = true;
       return;
     }
@@ -218,13 +223,20 @@ export default function Lesson() {
 
   if (phase === 'summary') {
     const pct = total ? Math.round((right / total) * 100) : 100;
+    const passed = pct >= PASS_MARK;
     return (
       <div className="mx-auto w-full max-w-md px-4 py-8">
         <Card className="p-6 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300">
-            <Check size={26} />
+          <div
+            className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${
+              passed ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'
+            }`}
+          >
+            {passed ? <Check size={26} /> : <RotateCcw size={26} />}
           </div>
-          <h1 className="text-xl font-bold text-white">{t('lesson.finished')}</h1>
+          <h1 className="text-xl font-bold text-white">
+            {passed ? t('lesson.finished') : t('lesson.notPassed')}
+          </h1>
           <p className="mt-1 text-sm text-slate-300" dir={contentDir} lang={unit.language_code}>
             {unit.title}
           </p>
@@ -245,7 +257,9 @@ export default function Lesson() {
             </div>
           </div>
           <p className="mt-4 text-sm text-slate-300">
-            {lesson.alreadyCompleted ? (
+            {!passed ? (
+              t('lesson.passMarkNote')
+            ) : lesson.alreadyCompleted ? (
               t('lesson.alreadyCompleted')
             ) : saving ? (
               t('lesson.saving')
@@ -258,12 +272,24 @@ export default function Lesson() {
             )}
           </p>
           <div className="mt-6 space-y-2">
-            <Button className="w-full" onClick={() => navigate('/app/roadmap')}>
-              {t('lesson.backToRoadmap')}
-            </Button>
-            <Button variant="secondary" className="w-full" onClick={restart}>
-              <RotateCcw size={14} /> {t('lesson.practiceAgain')}
-            </Button>
+            {passed ? (
+              <Button className="w-full" onClick={() => navigate('/app/roadmap')}>
+                {t('lesson.backToRoadmap')}
+              </Button>
+            ) : (
+              <Button className="w-full" onClick={restart}>
+                <RotateCcw size={14} /> {t('lesson.practiceAgain')}
+              </Button>
+            )}
+            {passed ? (
+              <Button variant="secondary" className="w-full" onClick={restart}>
+                <RotateCcw size={14} /> {t('lesson.practiceAgain')}
+              </Button>
+            ) : (
+              <Button variant="secondary" className="w-full" onClick={() => navigate('/app/roadmap')}>
+                {t('lesson.backToRoadmap')}
+              </Button>
+            )}
           </div>
         </Card>
       </div>

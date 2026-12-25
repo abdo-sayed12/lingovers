@@ -60,7 +60,8 @@ export type TranslationKey =
   | 'lesson.typeAnswer' | 'lesson.typeWhatYouHear' | 'lesson.tapWords' | 'lesson.playAudio'
   | 'lesson.check' | 'lesson.next' | 'lesson.finish'
   | 'lesson.correct' | 'lesson.incorrect' | 'lesson.answerWas'
-  | 'lesson.finished' | 'lesson.score' | 'lesson.accuracy' | 'lesson.xpEarned'
+  | 'lesson.finished' | 'lesson.notPassed' | 'lesson.passMarkNote'
+  | 'lesson.score' | 'lesson.accuracy' | 'lesson.xpEarned'
   | 'lesson.saving' | 'lesson.saveError' | 'lesson.alreadyCompleted'
   | 'lesson.practiceAgain' | 'lesson.backToRoadmap'
   | 'roadmap.startUnit' | 'roadmap.reviewUnit';
@@ -155,6 +156,8 @@ const EN: Record<TranslationKey, string> = {
   'lesson.incorrect': 'Not quite',
   'lesson.answerWas': 'The answer was',
   'lesson.finished': 'Unit complete',
+  'lesson.notPassed': 'Not passed yet',
+  'lesson.passMarkNote': 'You need 70% to complete this unit. Nothing is saved until you pass, so practise once more when you are ready.',
   'lesson.score': 'Right answers',
   'lesson.accuracy': 'Accuracy',
   'lesson.xpEarned': 'XP earned',
@@ -277,6 +280,8 @@ const TRANSLATIONS: Record<string, Partial<Record<TranslationKey, string>>> = {
     'lesson.incorrect': 'ليست صحيحة',
     'lesson.answerWas': 'الإجابة الصحيحة',
     'lesson.finished': 'أكملت الوحدة',
+    'lesson.notPassed': 'لم تنجح بعد',
+    'lesson.passMarkNote': 'تحتاج ٧٠٪ لإكمال هذه الوحدة. لا يُحفظ أي تقدم قبل النجاح، فأعد المحاولة عندما تكون مستعدًا.',
     'lesson.score': 'الإجابات الصحيحة',
     'lesson.accuracy': 'الدقة',
     'lesson.xpEarned': 'نقاط الخبرة المكتسبة',
