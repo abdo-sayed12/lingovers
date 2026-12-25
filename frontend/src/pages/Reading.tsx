@@ -44,12 +44,10 @@ export default function Reading() {
 
     async function load() {
       const [{ data: storyRows }, { data: progressRows }] = await Promise.all([
-        supabase
-          .from('stories')
-          .select('id, slug, title, author, level, genre, audio_minutes, word_count, chapters_count')
-          .eq('language_code', profile!.active_language)
-          .order('created_at')
-          .range(0, 23),
+        (levelFilter === 'all'
+          ? supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, word_count, chapters_count').eq('language_code', profile!.active_language)
+          : supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, word_count, chapters_count').eq('language_code', profile!.active_language).eq('level', levelFilter)
+        ).order('created_at').range(0, 47),
         supabase.from('user_progress').select('content_id, progress_pct, status').eq('user_id', profile!.id).eq('content_type', 'story'),
       ]);
 
@@ -79,7 +77,7 @@ export default function Reading() {
     return () => {
       mounted = false;
     };
-  }, [profile]);
+  }, [profile, levelFilter]);
 
   const filtered = stories.filter((s) => levelFilter === 'all' || s.level === levelFilter);
 
