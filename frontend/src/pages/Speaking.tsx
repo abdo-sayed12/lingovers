@@ -109,13 +109,14 @@ export default function Speaking() {
   useEffect(() => {
     if (!profile) return;
     let mounted = true;
-    supabase
+    let query = supabase
       .from('content_items')
       .select('body')
       .eq('language_code', profile.active_language)
       .in('category', ['dialogue', 'listening'])
-      .eq('is_published', true)
-      .eq('cefr_level', practiceLevel === 'all' ? undefined : practiceLevel)
+      .eq('is_published', true);
+    if (practiceLevel !== 'all') query = query.eq('cefr_level', practiceLevel);
+    query
       .limit(40)
       .then(({ data, error }) => {
         if (!mounted || error || !data) return;

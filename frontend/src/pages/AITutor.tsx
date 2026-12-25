@@ -71,13 +71,16 @@ export default function AITutor() {
   useEffect(() => {
     if (!profile) return;
     let mounted = true;
-    supabase
+    // .eq() with undefined sends an invalid filter and the query comes back
+    // empty, so the level clause is only added when a level is chosen.
+    let query = supabase
       .from('content_items')
       .select('slug, title, summary, cefr_level, body')
       .eq('language_code', profile.active_language)
       .eq('category', 'conversation_topic')
-      .eq('is_published', true)
-      .eq('cefr_level', topicLevel === 'all' ? undefined : topicLevel)
+      .eq('is_published', true);
+    if (topicLevel !== 'all') query = query.eq('cefr_level', topicLevel);
+    query
       .order('cefr_level')
       .limit(30)
       .then(({ data, error }) => {
