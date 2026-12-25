@@ -771,6 +771,46 @@
   ],
   "listening": [
    {
+    "slug": "op-ls-de-trakl-winterdaemmerung",
+    "title": "Winterdämmerung",
+    "level": "C1",
+    "summary": null,
+    "body": {
+     "turns": [
+      {
+       "speaker": "LibriVox",
+       "text": "Schwarze Himmel von Metall.\n   Kreuz in roten Stürmen wehen\n   Abends hungertolle Krähen\n   Über Parken gram und fahl.\n\n   Im Gewölk erfriert ein Strahl;\n   Und vor Satans Flüchen drehen\n   Jene sich im Kreis und gehen\n   Nieder siebenfach an Zahl.\n\n   In Verfaultem süß und schal\n   Lautlos ihre Schnäbel mähen.\n   Häuser dräu'n aus stummen Nähen;\n   Helle im Theatersaal.\n\n   Kirchen, Brücken und Spital\n   Grauenvoll im Zwielicht stehen.\n   Blutbefleckte Linnen blähen\n   Segel sich auf dem Kanal."
+      }
+     ],
+     "quiz": {
+      "question": "Welcher Satz kommt in dieser Aufnahme vor?",
+      "options": [
+       "Schwarze Himmel von Metall.",
+       "Die Raben hasten über den schwarzen Winkel.",
+       "Ein Knab erwacht aus wirren Träumen.",
+       "Die Stille liegt über dem Acker."
+      ],
+      "correct": 0,
+      "explanation": "Die erste Zeile stammt aus dieser Aufnahme."
+     },
+     "audio_url": "https://www.archive.org/download/gedichte_trakl_1707_librivox/gedichte_07_trakl_64kb.mp3",
+     "duration_seconds": 70,
+     "narrator": "LibriVox"
+    },
+    "tags": [
+     "audio",
+     "listening"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Gedichte von Georg Trakl, «Winterdämmerung»",
+    "source_author": "Georg Trakl",
+    "source_url": "https://www.gutenberg.org/ebooks/40221",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": "Gemeinfreie LibriVox-Aufnahme; der Text steht in derselben Ausgabe bei Gutenberg (40221)."
+   },
+   {
     "slug": "op-ls-de-trakl-romanze",
     "title": "Romanze zur Nacht",
     "level": "C1",

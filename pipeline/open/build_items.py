@@ -126,6 +126,13 @@ def line_of(t):
 ann=poe_poem('ANNABEL LEE'); eld=poe_poem('ELDORADO')
 listening('op-ls-es-poe-annabel','es','B2','Annabel Lee',ann,'https://www.archive.org/download/poemas_1807_librivox/poemas_02_poe_64kb.mp3',129,'LibriVox','Poemas de Edgar Allan Poe, «Annabel Lee» (traducción española)','Edgar Allan Poe','https://www.gutenberg.org/ebooks/25807',PD,GUT,'Grabación de dominio público de LibriVox; el texto es el mismo poema en la edición de Gutenberg 25807.',[line_of(ann),'Me parece que el amor de los ángeles era más fuerte que el nuestro.','Era un niño y ella era una niña en un reino junto al mar.','Y así pasó la noche de una nube, helando a mi Annabel Lee.'])
 listening('op-ls-es-poe-eldorado','es','B2','Eldorado',eld,'https://www.archive.org/download/poemas_1807_librivox/poemas_05_poe_64kb.mp3',68,'LibriVox','Poemas de Edgar Allan Poe, «Eldorado» (traducción española)','Edgar Allan Poe','https://www.gutenberg.org/ebooks/25807',PD,GUT,'Grabación de dominio público de LibriVox; el texto es el mismo poema en la edición de Gutenberg 25807.',[line_of(eld),'Un caballero galante iba cantando su canción.','Nunca se encontró la tierra del Eldorado.','¿Dónde puede estar el Eldorado?'])
+wd=re.sub(r'^An [^\n]*\n+','',fable(trk,'WINTERD\u00c4MMERUNG')).strip()
+listening('op-ls-de-trakl-winterdaemmerung','de','C1','Winterd\u00e4mmerung', wd,
+          'https://www.archive.org/download/gedichte_trakl_1707_librivox/gedichte_07_trakl_64kb.mp3', 70, 'LibriVox',
+          'Gedichte von Georg Trakl, \u00abWinterd\u00e4mmerung\u00bb','Georg Trakl',
+          'https://www.gutenberg.org/ebooks/40221', PD, GUT,
+          'Gemeinfreie LibriVox-Aufnahme; der Text steht in derselben Ausgabe bei Gutenberg (40221).',
+          [line_of(wd),'Die Raben hasten \u00fcber den schwarzen Winkel.','Ein Knab erwacht aus wirren Tr\u00e4umen.','Die Stille liegt \u00fcber dem Acker.'])
 rom=fable(trk,'ROMANZE ZUR NACHT')
 listening('op-ls-de-trakl-romanze','de','C1','Romanze zur Nacht',rom,'https://www.archive.org/download/gedichte_trakl_1707_librivox/gedichte_03_trakl_64kb.mp3',86,'LibriVox','Gedichte von Georg Trakl, «Romanze zur Nacht»','Georg Trakl','https://www.gutenberg.org/ebooks/40221',PD,GUT,'Gemeinfreie LibriVox-Aufnahme; der Text steht in derselben Ausgabe bei Gutenberg (40221).',[line_of(rom),'Die Raben hasten über den schwarzen Winkel.','Ein Knab erwacht aus wirren Träumen.','Die Stille liegt über dem Acker.'])
 it2=clean_wiki(read('it_l4_2.txt')).split('400px|center')[-1].strip()

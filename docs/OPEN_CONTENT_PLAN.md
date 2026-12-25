@@ -6,7 +6,7 @@ audit), `content/OPEN_SOURCES.json` (machine-readable), `content/library/10-open
 
 ## What this batch adds
 
-53 items across all twelve languages, every one traceable to a named source and
+54 items across all twelve languages, every one traceable to a named source and
 licence. Nothing is machine translated, nothing is paraphrased from a source
 without saying so, and no item is labelled above the level its own text supports.
 
@@ -15,7 +15,7 @@ without saying so, and no item is labelled above the level its own text supports
 | `en` | 4 | 6 | - | - | - | 10 |
 | `es` | 2 | 1 | 2 | - | - | 5 |
 | `fr` | 2 | 2 | - | - | - | 4 |
-| `de` | 1 | 1 | 1 | 2 | 3 | 8 |
+| `de` | 1 | 1 | 2 | 2 | 3 | 9 |
 | `it` | 2 | 1 | 2 | - | - | 5 |
 | `pt` | 2 | 1 | - | - | - | 3 |
 | `ru` | 1 | 1 | 1 | - | - | 3 |
@@ -30,7 +30,7 @@ without saying so, and no item is labelled above the level its own text supports
 | `en` | - | 2 | 6 | 2 | - | - |
 | `es` | - | - | 1 | 2 | 2 | - |
 | `fr` | - | 2 | - | 1 | 1 | - |
-| `de` | - | 1 | 4 | 1 | - | 2 |
+| `de` | - | 1 | 4 | 1 | - | 3 |
 | `it` | - | 1 | - | 3 | 1 | - |
 | `pt` | - | 1 | - | - | - | 2 |
 | `ru` | - | 1 | - | 2 | - | - |
@@ -47,7 +47,7 @@ to come from a graded course (FSI unit 1-2, Deutsch im Blick Kapitel 1) or from
 authored material.
 
 **Audio is the real change.** Before this batch the listening library had zero
-audio files; the app spoke every transcript with TTS. Nine items now carry a
+audio files; the app spoke every transcript with TTS. Ten items now carry a
 real human recording, in six languages:
 
 | item | language | level | audio | length |
@@ -61,6 +61,7 @@ real human recording, in six languages:
 | `op-ls-zh-sunzi-zuozhan` | zh | C1 | LibriVox, 孫子兵法 | 2:26 |
 | `op-ls-ja-toshishun-1` | ja | C1 | LibriVox, 杜子春 一 | 3:12 |
 | `op-ls-ja-toshishun-2` | ja | C1 | LibriVox, 杜子春 二 | 4:17 |
+| `op-ls-de-trakl-winterdaemmerung` | de | C1 | LibriVox, Gedichte (Trakl) | 1:10 |
 
 Each one's transcript is the text of the same recording, taken from the edition
 the LibriVox page names as its source, so the audio and the words match.
