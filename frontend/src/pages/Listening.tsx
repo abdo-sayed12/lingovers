@@ -53,9 +53,6 @@ export default function Listening() {
   const [savedWords, setSavedWords] = useState<{ id: string; word: string }[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
-  // The lab used to show every level in one flat list ordered by episode
-  // number, so a beginner scrolled past B1 episodes to find theirs.
-  const [levelFilter, setLevelFilter] = useState<'all' | CEFRLevel>('all');
 
   const pauseTimerRef = useRef<number | null>(null);
 
@@ -87,8 +84,6 @@ export default function Listening() {
     };
   }, [profile]);
 
-  const LEVELS: ('all' | CEFRLevel)[] = ['all', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
-  const visibleEpisodes = episodes.filter((ep) => levelFilter === 'all' || ep.level === levelFilter);
   const episode = episodes[episodeIdx];
 
   // Real listening time, so "minutes studied" is not permanently zero.
@@ -224,22 +219,6 @@ export default function Listening() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <div className="flex flex-wrap items-center gap-2">
-        {LEVELS.map((l) => (
-          <button
-            key={l}
-            onClick={() => setLevelFilter(l)}
-            className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-              levelFilter === l
-                ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/25'
-                : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:border-violet-400/50 hover:text-white'
-            }`}
-          >
-            {l === 'all' ? (isRTL ? 'كل المستويات' : 'All levels') : l}
-          </button>
-        ))}
-      </div>
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="mb-1 text-sm text-slate-400">
@@ -255,9 +234,7 @@ export default function Listening() {
         </div>
         {episodes.length > 1 && (
           <div className="flex gap-1.5">
-            {visibleEpisodes.map((ep) => {
-              const idx = episodes.findIndex((x) => x.id === ep.id);
-              return (
+            {episodes.map((ep, idx) => (
               <button
                 key={ep.id}
                 onClick={() => {
@@ -275,8 +252,7 @@ export default function Listening() {
               >
                 <Num>Ep {ep.episode_number}</Num> · {ep.level}
               </button>
-              );
-            })}
+            ))}
           </div>
         )}
       </div>
