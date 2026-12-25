@@ -21,6 +21,14 @@ const MODES = [
   { id: 'exam', labelEn: 'IELTS / CEFR Prep', labelAr: 'تحضير امتحانات' },
 ];
 
+interface ConversationTopic {
+  slug: string;
+  title: string;
+  summary: string | null;
+  cefr_level: string;
+  body: { prompt?: string; questions?: string[] };
+}
+
 export default function AITutor() {
   const { profile, refreshProfile } = useAuth();
   const { isRTL } = useI18n();
@@ -37,6 +45,10 @@ export default function AITutor() {
     },
   ]);
   const [input, setInput] = useState('');
+  // Conversation topics are prompts for the tutor, not library material: they
+  // belong here, where the conversation happens, and nowhere else in the app.
+  const [topics, setTopics] = useState<ConversationTopic[]>([]);
+  const [topicLevel, setTopicLevel] = useState<'all' | string>('all');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -55,6 +67,27 @@ export default function AITutor() {
   const notInPlan = !isUnlimited && quotaLimit === 0;
   const quotaReached = !isUnlimited && !notInPlan && usedToday >= (quotaLimit ?? 0);
   const quotaPct = isUnlimited ? 0 : notInPlan ? 100 : Math.min(100, Math.round((usedToday / Math.max(1, quotaLimit ?? 1)) * 100));
+
+  useEffect(() => {
+    if (!profile) return;
+    let mounted = true;
+    supabase
+      .from('content_items')
+      .select('slug, title, summary, cefr_level, body')
+      .eq('language_code', profile.active_language)
+      .eq('category', 'conversation_topic')
+      .eq('is_published', true)
+      .eq('cefr_level', topicLevel === 'all' ? undefined : topicLevel)
+      .order('cefr_level')
+      .limit(30)
+      .then(({ data, error }) => {
+        if (!mounted || error || !data) return;
+        setTopics(data as ConversationTopic[]);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [profile, topicLevel]);
 
   const speakReply = (text: string) => {
     // The tutor answers in the language being learned, so it speaks in it too.
@@ -195,6 +228,58 @@ export default function AITutor() {
           </button>
         ))}
       </div>
+
+      {/* Conversation topics: the roleplay starts from a real prompt, at the
+          learner's level, instead of from an empty box. */}
+      {topics.length > 0 && (
+        <Card className="p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-semibold text-slate-400">
+              {isRTL ? 'مواضيع المحادثة' : 'Conversation topics'}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['all', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1'] as const).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => setTopicLevel(l)}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+                    topicLevel === l ? 'bg-violet-600 text-white' : 'border border-white/10 bg-white/5 text-slate-300'
+                  }`}
+                >
+                  {l === 'all' ? (isRTL ? 'كل المستويات' : 'All') : l}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2">
+            {topics.slice(0, 6).map((t) => (
+              <div key={t.slug} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="mb-1 flex items-center gap-2">
+                  <CEFRBadge level={t.cefr_level as any} />
+                  <span className="text-sm font-bold text-white">{t.title}</span>
+                </div>
+                {t.body?.prompt && <p className="mb-2 text-xs text-slate-400">{t.body.prompt}</p>}
+                <div className="flex flex-wrap gap-1.5">
+                  {(t.body?.questions || []).map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => {
+                        setMode('conversation');
+                        setInput(q);
+                      }}
+                      className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-start text-xs text-slate-200 hover:border-violet-400/60 hover:text-white"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {error && (
         <div className="rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">{error}</div>
