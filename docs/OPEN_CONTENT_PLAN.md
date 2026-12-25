@@ -6,39 +6,39 @@ audit), `content/OPEN_SOURCES.json` (machine-readable), `content/library/10-open
 
 ## What this batch adds
 
-49 items across all twelve languages, every one traceable to a named source and
+53 items across all twelve languages, every one traceable to a named source and
 licence. Nothing is machine translated, nothing is paraphrased from a source
 without saying so, and no item is labelled above the level its own text supports.
 
 | lang | reading | dialogue | listening | conversation | writing | total |
 |---|---|---|---|---|---|---|
 | `en` | 4 | 6 | - | - | - | 10 |
-| `es` | 2 | - | 2 | - | - | 4 |
+| `es` | 2 | 1 | 2 | - | - | 5 |
 | `fr` | 2 | 2 | - | - | - | 4 |
 | `de` | 1 | 1 | 1 | 2 | 3 | 8 |
-| `it` | 2 | - | 2 | - | - | 4 |
-| `pt` | 2 | - | - | - | - | 2 |
+| `it` | 2 | 1 | 2 | - | - | 5 |
+| `pt` | 2 | 1 | - | - | - | 3 |
 | `ru` | 1 | 1 | 1 | - | - | 3 |
 | `ar` | 2 | - | - | - | - | 2 |
 | `tr` | 2 | - | - | - | - | 2 |
 | `ja` | 2 | - | 2 | - | - | 4 |
 | `ko` | 2 | 1 | - | - | - | 3 |
-| `zh` | 2 | - | 1 | - | - | 3 |
+| `zh` | 2 | 1 | 1 | - | - | 4 |
 
 | lang | A0 | A1 | A2 | B1 | B2 | C1 |
 |---|---|---|---|---|---|---|
 | `en` | - | 2 | 6 | 2 | - | - |
-| `es` | - | - | - | 2 | 2 | - |
+| `es` | - | - | 1 | 2 | 2 | - |
 | `fr` | - | 2 | - | 1 | 1 | - |
 | `de` | - | 1 | 4 | 1 | - | 2 |
-| `it` | - | - | - | 3 | 1 | - |
-| `pt` | - | - | - | - | - | 2 |
+| `it` | - | 1 | - | 3 | 1 | - |
+| `pt` | - | 1 | - | - | - | 2 |
 | `ru` | - | 1 | - | 2 | - | - |
 | `ar` | - | - | - | - | - | 2 |
 | `tr` | - | - | - | - | 2 | - |
 | `ja` | - | - | - | - | - | 4 |
 | `ko` | - | 1 | - | - | - | 2 |
-| `zh` | - | - | - | - | - | 3 |
+| `zh` | - | 1 | - | - | - | 3 |
 
 By level it is honest about what public-domain material can actually do: the
 fables land at A2-B1, the literature at B2-C1, and **A0/A1 reading is still

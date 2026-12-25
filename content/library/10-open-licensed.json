@@ -538,6 +538,51 @@
     "is_adapted": false,
     "adaptation_note": "Grabación de dominio público de LibriVox; el texto es el mismo poema en la edición de Gutenberg 25807."
    }
+  ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-es-la-escuela",
+    "title": "En la escuela",
+    "level": "A2",
+    "summary": "Dos estudiantes hablan de una profesora y de la cafetería.",
+    "body": {
+     "setting": "Un pasillo del instituto, entre clases.",
+     "turns": [
+      {
+       "speaker": "Ricardo",
+       "text": "¿Qué piensas de la profesora de biología?"
+      },
+      {
+       "speaker": "Juanita",
+       "text": "La Señorita Gonzalez lo pone muy difícil. Tenemos mucha tarea."
+      },
+      {
+       "speaker": "Ricardo",
+       "text": "Sí, pero es muy amable."
+      },
+      {
+       "speaker": "Juanita",
+       "text": "¿Dónde está la cafetería?"
+      },
+      {
+       "speaker": "Ricardo",
+       "text": "No sé. Quizá podamos preguntar a alguien."
+      }
+     ]
+    },
+    "tags": [
+     "escuela",
+     "conversación"
+    ],
+    "source_type": "open_license",
+    "source_title": "Wikibooks, Spanish/Lessons/La escuela, Dialogue",
+    "source_author": "Wikibooks contributors",
+    "source_url": "https://en.wikibooks.org/wiki/Spanish/Lessons/La_escuela",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Diálogo copiado de la lección sin cambios; la escena y el nivel son nuestros."
+   }
   ]
  },
  "fr": {
@@ -1121,6 +1166,67 @@
     "is_adapted": false,
     "adaptation_note": "Registrazione di pubblico dominio (LibriVox); testo dalla trascrizione Wikisource (CC BY-SA 4.0)."
    }
+  ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-it-presentazioni",
+    "title": "Presentazioni",
+    "level": "A1",
+    "summary": "Maria presenta Bianca a Giuseppe.",
+    "body": {
+     "setting": "All’università. Maria incontra Giuseppe e gli presenta un’amica.",
+     "turns": [
+      {
+       "speaker": "Maria",
+       "text": "Ciao, Giuseppe! Come stai?"
+      },
+      {
+       "speaker": "Giuseppe",
+       "text": "Ciao, Maria! Sto bene, grazie mille. E tu?"
+      },
+      {
+       "speaker": "Maria",
+       "text": "Sto bene. Ti presento Bianca."
+      },
+      {
+       "speaker": "Giuseppe",
+       "text": "Buon giorno, Bianca."
+      },
+      {
+       "speaker": "Bianca",
+       "text": "Salve, Giuseppe. Come sta?"
+      },
+      {
+       "speaker": "Giuseppe",
+       "text": "Sto bene, e Lei?"
+      },
+      {
+       "speaker": "Bianca",
+       "text": "Sto bene. Arrivederci."
+      },
+      {
+       "speaker": "Giuseppe",
+       "text": "Ci vediamo!"
+      },
+      {
+       "speaker": "Maria",
+       "text": "Ciao!"
+      }
+     ]
+    },
+    "tags": [
+     "presentazioni",
+     "conversazione"
+    ],
+    "source_type": "open_license",
+    "source_title": "Wikibooks, Italian/Lessons/Lesson1, Dialogo",
+    "source_author": "Wikibooks contributors",
+    "source_url": "https://en.wikibooks.org/wiki/Italian/Lessons/Lesson1",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Dialogo copiato dalla lezione; la scena e il livello sono nostri. La lezione ha un file audio per ogni battuta (Commons, CC BY-SA 3.0), non uno per il dialogo intero, quindi l’elemento non ha audio."
+   }
   ]
  },
  "pt": {
@@ -1178,6 +1284,71 @@
     "license_url": "https://www.gutenberg.org/policy/license.html",
     "is_adapted": false,
     "adaptation_note": null
+   }
+  ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-pt-boa-tarde",
+    "title": "Boa tarde!",
+    "level": "A1",
+    "summary": "Andréia e John falam antes da aula de português.",
+    "body": {
+     "setting": "John vai para a aula de português; Andréia, outra estudante, fala com ele.",
+     "turns": [
+      {
+       "speaker": "Andréia",
+       "text": "Boa tarde!"
+      },
+      {
+       "speaker": "John",
+       "text": "Boa tarde!"
+      },
+      {
+       "speaker": "Andréia",
+       "text": "Por favor, que dia é hoje?"
+      },
+      {
+       "speaker": "John",
+       "text": "Hoje é segunda-feira."
+      },
+      {
+       "speaker": "Andréia",
+       "text": "Temos aula hoje?"
+      },
+      {
+       "speaker": "John",
+       "text": "Desculpe mas não sei."
+      },
+      {
+       "speaker": "Andréia",
+       "text": "Tudo bem, muito obrigada de qualquer jeito!"
+      },
+      {
+       "speaker": "John",
+       "text": "De nada!"
+      },
+      {
+       "speaker": "Andréia",
+       "text": "Nós estamos atrasados! Rápido, a aula já está começando!"
+      },
+      {
+       "speaker": "John",
+       "text": "É mesmo!"
+      }
+     ]
+    },
+    "tags": [
+     "cumprimentos",
+     "conversa"
+    ],
+    "source_type": "open_license",
+    "source_title": "Wikibooks, Portuguese/Contents/BPL1/Segunda lição, Dialogue/Diálogo",
+    "source_author": "Wikibooks contributors",
+    "source_url": "https://en.wikibooks.org/wiki/Portuguese/Contents/BPL1/Segunda_li%C3%A7%C3%A3o",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Diálogo copiado da lição; a cena e o nível são nossos."
    }
   ]
  },
@@ -1767,6 +1938,47 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "is_adapted": false,
     "adaptation_note": "LibriVox 公有領域錄音；文字取自維基文庫轉錄本（CC BY-SA 4.0）。"
+   }
+  ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-zh-ni-hao",
+    "title": "你好",
+    "level": "A1",
+    "summary": "金妮和欧文第一次见面，互相介绍。",
+    "body": {
+     "setting": "两个人第一次见面。",
+     "turns": [
+      {
+       "speaker": "金妮",
+       "text": "你好。"
+      },
+      {
+       "speaker": "欧文",
+       "text": "你好。"
+      },
+      {
+       "speaker": "金妮",
+       "text": "我叫金妮。你叫什么名字？"
+      },
+      {
+       "speaker": "欧文",
+       "text": "我叫欧文。"
+      }
+     ]
+    },
+    "tags": [
+     "greetings",
+     "conversation"
+    ],
+    "source_type": "open_license",
+    "source_title": "Wikibooks, Chinese (Mandarin)/Lesson 1, Dialogue 1",
+    "source_author": "Wikibooks contributors",
+    "source_url": "https://en.wikibooks.org/wiki/Chinese_(Mandarin)/Lesson_1",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Dialogue copied from the lesson (simplified-character column); the setting line and level are ours. The lesson links an audio file, but it is 7 seconds long and covers only the opening exchange, so the item has no audio."
    }
   ]
  }

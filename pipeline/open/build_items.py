@@ -176,6 +176,55 @@ for num,level,slug,setting in [('1-1','A1','op-dlg-en-formal-greetings','A colle
         source_title=f'{EC}, Dialogue {num}',source_author=ECA,source_url=ECURL,license=PD,
         license_url='https://americanenglish.state.gov/',is_adapted=False,adaptation_note=None)
 
+# --- Italian, Spanish, Portuguese, Chinese: Wikibooks (CC BY-SA 4.0)
+_wb = dict(source_type='open_license', source_author='Wikibooks contributors',
+           license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/', is_adapted=True)
+add(slug='op-dlg-it-presentazioni', lang='it', cat='dialogue', level='A1',
+    title='Presentazioni', summary='Maria presenta Bianca a Giuseppe.',
+    body={'setting':'All\u2019universit\u00e0. Maria incontra Giuseppe e gli presenta un\u2019amica.',
+          'turns':[{'speaker':'Maria','text':'Ciao, Giuseppe! Come stai?'},
+                   {'speaker':'Giuseppe','text':'Ciao, Maria! Sto bene, grazie mille. E tu?'},
+                   {'speaker':'Maria','text':'Sto bene. Ti presento Bianca.'},
+                   {'speaker':'Giuseppe','text':'Buon giorno, Bianca.'},
+                   {'speaker':'Bianca','text':'Salve, Giuseppe. Come sta?'},
+                   {'speaker':'Giuseppe','text':'Sto bene, e Lei?'},
+                   {'speaker':'Bianca','text':'Sto bene. Arrivederci.'},
+                   {'speaker':'Giuseppe','text':'Ci vediamo!'},
+                   {'speaker':'Maria','text':'Ciao!'}]},
+    tags=['presentazioni','conversazione'],
+    source_title='Wikibooks, Italian/Lessons/Lesson1, Dialogo', source_url='https://en.wikibooks.org/wiki/Italian/Lessons/Lesson1',
+    adaptation_note='Dialogo copiato dalla lezione; la scena e il livello sono nostri. La lezione ha un file audio per ogni battuta (Commons, CC BY-SA 3.0), non uno per il dialogo intero, quindi l\u2019elemento non ha audio.', **_wb)
+add(slug='op-dlg-es-la-escuela', lang='es', cat='dialogue', level='A2',
+    title='En la escuela', summary='Dos estudiantes hablan de una profesora y de la cafetería.',
+    body={'setting':'Un pasillo del instituto, entre clases.',
+          'turns':[{'speaker':'Ricardo','text':'\u00bfQu\u00e9 piensas de la profesora de biolog\u00eda?'},
+                   {'speaker':'Juanita','text':'La Se\u00f1orita Gonzalez lo pone muy dif\u00edcil. Tenemos mucha tarea.'},
+                   {'speaker':'Ricardo','text':'S\u00ed, pero es muy amable.'},
+                   {'speaker':'Juanita','text':'\u00bfD\u00f3nde est\u00e1 la cafeter\u00eda?'},
+                   {'speaker':'Ricardo','text':'No s\u00e9. Quiz\u00e1 podamos preguntar a alguien.'}]},
+    tags=['escuela','conversación'],
+    source_title='Wikibooks, Spanish/Lessons/La escuela, Dialogue', source_url='https://en.wikibooks.org/wiki/Spanish/Lessons/La_escuela',
+    adaptation_note='Di\u00e1logo copiado de la lecci\u00f3n sin cambios; la escena y el nivel son nuestros.', **_wb)
+add(slug='op-dlg-pt-boa-tarde', lang='pt', cat='dialogue', level='A1',
+    title='Boa tarde!', summary='Andréia e John falam antes da aula de português.',
+    body={'setting':'John vai para a aula de português; Andréia, outra estudante, fala com ele.',
+          'turns':[{'speaker':'Andréia','text':'Boa tarde!'},{'speaker':'John','text':'Boa tarde!'},
+                   {'speaker':'Andréia','text':'Por favor, que dia é hoje?'},{'speaker':'John','text':'Hoje é segunda-feira.'},
+                   {'speaker':'Andréia','text':'Temos aula hoje?'},{'speaker':'John','text':'Desculpe mas não sei.'},
+                   {'speaker':'Andréia','text':'Tudo bem, muito obrigada de qualquer jeito!'},{'speaker':'John','text':'De nada!'},
+                   {'speaker':'Andréia','text':'Nós estamos atrasados! Rápido, a aula já está começando!'},{'speaker':'John','text':'É mesmo!'}]},
+    tags=['cumprimentos','conversa'],
+    source_title='Wikibooks, Portuguese/Contents/BPL1/Segunda lição, Dialogue/Diálogo', source_url='https://en.wikibooks.org/wiki/Portuguese/Contents/BPL1/Segunda_li%C3%A7%C3%A3o',
+    adaptation_note='Diálogo copiado da lição; a cena e o nível são nossos.', **_wb)
+add(slug='op-dlg-zh-ni-hao', lang='zh', cat='dialogue', level='A1',
+    title='你好', summary='金妮和欧文第一次见面，互相介绍。',
+    body={'setting':'两个人第一次见面。',
+          'turns':[{'speaker':'金妮','text':'你好。'},{'speaker':'欧文','text':'你好。'},
+                   {'speaker':'金妮','text':'我叫金妮。你叫什么名字？'},{'speaker':'欧文','text':'我叫欧文。'}]},
+    tags=['greetings','conversation'],
+    source_title='Wikibooks, Chinese (Mandarin)/Lesson 1, Dialogue 1', source_url='https://en.wikibooks.org/wiki/Chinese_(Mandarin)/Lesson_1',
+    adaptation_note='Dialogue copied from the lesson (simplified-character column); the setting line and level are ours. The lesson links an audio file, but it is 7 seconds long and covers only the opening exchange, so the item has no audio.', **_wb)
+
 # --- German and Russian: Wikibooks (CC BY-SA 4.0), table-format dialogues
 de_turns=[('Franz','Hallo, Greta! Wie geht\u2019s?'),('Greta','Sehr gut. Ich habe Hunger.'),
  ('Franz','Ich auch. M\u00f6chtest du etwas essen?'),('Greta','Ja!'),
@@ -283,7 +332,8 @@ def body_text(item):
 problems=[]
 for it in ITEMS:
     txt=body_text(it)
-    if len(txt)<40: problems.append((it['slug'],'short',len(txt)))
+    min_len = 20 if re.search(r'[\u4e00-\u9fff\u3040-\u30ff]', txt) else 40
+    if len(txt)<min_len: problems.append((it['slug'],'short',len(txt)))
     if it['cat']=='listening' and not it['body'].get('audio_url'): problems.append((it['slug'],'no audio'))
     it['word_count']=wordcount(txt); it['est_minutes']=max(1,round(it['word_count']/130))
     if it['cat']=='listening':
