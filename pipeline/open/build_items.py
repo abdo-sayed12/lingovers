@@ -150,6 +150,25 @@ for num,level,slug,setting in [('1-1','A1','op-dlg-en-formal-greetings','A colle
         source_title=f'{EC}, Dialogue {num}',source_author=ECA,source_url=ECURL,license=PD,
         license_url='https://americanenglish.state.gov/',is_adapted=False,adaptation_note=None)
 
+# --- Korean: Wikibooks (CC BY-SA 4.0), the first dialogue from that route
+add(slug='op-dlg-ko-greetings', lang='ko', cat='dialogue', level='A1',
+    title='인사 (Greetings)',
+    summary='Two students meet for the first time: 찬호, a Korean student, and 조세프, visiting from America.',
+    body={'setting':'A school in Korea. Two students are introduced.',
+          'turns':[{'speaker':'찬호','text':'안녕하십니까, 조세프 씨?'},
+                   {'speaker':'조세프','text':'네. 안녕하십니까, 찬호 씨?'},
+                   {'speaker':'찬호','text':'만나서 반갑습니다.'},
+                   {'speaker':'조세프','text':'저도요. 저는 집에 갑니다.'},
+                   {'speaker':'찬호','text':'네. 안녕히 가십시오.'},
+                   {'speaker':'조세프','text':'안녕히 계십시오.'}]},
+    tags=['greetings','conversation'], source_type='open_license',
+    source_title='Wikibooks, Korean/Lesson I1: Greetings',
+    source_author='Wikibooks contributors',
+    source_url='https://en.wikibooks.org/wiki/Korean/Lesson_I1',
+    license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/',
+    is_adapted=True,
+    adaptation_note='The dialogue is copied verbatim from the lesson; the setting line, the level and the speaker names are ours. The lesson text itself is not used.')
+
 DIB='Deutsch im Blick, 2nd edition (COERLL, 2017)'
 DIBU='https://coerll.utexas.edu/dib/'
 add(slug='op-ct-de-reiseziel',lang='de',cat='conversation_topic',level='A2',title='Mein Reiseziel',summary='Über Reiseziele sprechen und Gründe nennen.',body={'prompt':'Sprechen Sie mit anderen Studierenden in Ihrer Gruppe: Wohin möchten Sie reisen, und warum? Nennen Sie ein Ziel und zwei Gründe.','questions':['Wohin möchten Sie reisen?','Warum gerade dorthin: wegen der Sehenswürdigkeiten oder wegen der Aktivitäten?','Wer würde mit Ihnen reisen?','Was würden Sie dort unbedingt machen?']},tags=['reisen','sprechen'],source_type='open_license',source_title=DIB+', Kapitel 6, Aktivität 14 «Mein Reiseziel»',source_author='Zsuzsanna Abrams (COERLL)',source_url=DIBU,license=CCBY,license_url=CCBYU,is_adapted=True,adaptation_note='Die Aufgabe aus Kapitel 6 wurde gekürzt und in die Fragenform des Kurses gebracht.')

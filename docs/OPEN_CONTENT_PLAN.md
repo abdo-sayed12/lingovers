@@ -6,7 +6,7 @@ audit), `content/OPEN_SOURCES.json` (machine-readable), `content/library/10-open
 
 ## What this batch adds
 
-41 items across all twelve languages, every one traceable to a named source and
+42 items across all twelve languages, every one traceable to a named source and
 licence. Nothing is machine translated, nothing is paraphrased from a source
 without saying so, and no item is labelled above the level its own text supports.
 
@@ -22,7 +22,7 @@ without saying so, and no item is labelled above the level its own text supports
 | `ar` | 1 | - | - | - | - | 1 |
 | `tr` | 2 | - | - | - | - | 2 |
 | `ja` | 2 | - | - | - | - | 2 |
-| `ko` | 2 | - | - | - | - | 2 |
+| `ko` | 2 | 1 | - | - | - | 3 |
 | `zh` | 2 | - | 1 | - | - | 3 |
 
 | lang | A0 | A1 | A2 | B1 | B2 | C1 |
@@ -37,8 +37,9 @@ without saying so, and no item is labelled above the level its own text supports
 | `ar` | - | - | - | - | - | 1 |
 | `tr` | - | - | - | - | 2 | - |
 | `ja` | - | - | - | - | - | 2 |
-| `ko` | - | - | - | - | - | 2 |
+| `ko` | - | 1 | - | - | - | 2 |
 | `zh` | - | - | - | - | - | 3 |
+
 By level it is honest about what public-domain material can actually do: the
 fables land at A2-B1, the literature at B2-C1, and **A0/A1 reading is still
 empty** because public-domain literature does not exist at that level. A0/A1 has
@@ -85,7 +86,7 @@ the LibriVox page names as its source, so the audio and the words match.
 * **Spanish, Italian, Russian** gain readings plus listening with audio.
 * **French, Portuguese** gain readings only.
 * **Arabic, Turkish, Japanese, Korean, Chinese** gain readings (two each except
-  Arabic's one) and, for Chinese, one audio episode. Their listening libraries
+  Arabic's one) Chinese one audio episode, and Korean one A1 dialogue from Wikibooks, which proves the share-alike route end to end. Their listening libraries
   are still TTS-only apart from Chinese.
 * **A0 and A1 are still empty in every language** for reading and listening.
   That is the gap a graded course fills, not literature.
