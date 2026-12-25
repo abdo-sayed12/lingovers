@@ -14,6 +14,7 @@ import { Num } from '@/components/ui/Num';
 import type { CEFRLevel } from '@/types';
 
 const LEVELS: ('all' | CEFRLevel)[] = ['all', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
+const RANK: Record<string, number> = { A0: 0, A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
 
 interface StoryCard {
   id: string;
@@ -37,6 +38,17 @@ export default function Reading() {
   const [viewMode, setViewMode] = useState<'carousel' | 'grid'>('carousel');
   const [stories, setStories] = useState<StoryCard[]>([]);
   const [loading, setLoading] = useState(true);
+  // Row-level security only returns stories at or below the plan's max level,
+  // so a chip above it looked like an empty shelf. Ask what the plan covers and
+  // say so instead of pretending there is nothing there.
+  const [maxLevel, setMaxLevel] = useState<string>('C1');
+
+  useEffect(() => {
+    if (!profile) return;
+    void supabase.rpc('my_max_level').then(({ data }) => {
+      if (typeof data === 'string' && data) setMaxLevel(data);
+    });
+  }, [profile]);
 
   useEffect(() => {
     if (!profile) return;
@@ -171,8 +183,10 @@ export default function Reading() {
         {LEVELS.map((l) => (
           <button
             key={l}
+            disabled={l !== 'all' && RANK[l] > RANK[maxLevel]}
+            title={l !== 'all' && RANK[l] > RANK[maxLevel] ? (isRTL ? `باقتك تغطي حتى ${maxLevel}` : `Your plan covers up to ${maxLevel}`) : undefined}
             onClick={() => setLevelFilter(l)}
-            className={`rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+            className={`rounded-xl px-4 py-2 text-sm font-bold transition-all ${l !== 'all' && RANK[l] > RANK[maxLevel] ? 'cursor-not-allowed border border-white/5 bg-white/[0.02] text-slate-600' : ''} ${
               levelFilter === l
                 ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/25'
                 : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:border-violet-400/50 hover:text-white'
@@ -198,7 +212,11 @@ export default function Reading() {
         </div>
       ) : filtered.length === 0 ? (
         <Card className="p-8 text-center text-sm text-slate-400">
-          {isRTL ? 'لا توجد قصص لهذا المستوى حالياً. جرب "كل المستويات".' : 'No stories found for this level yet. Try "All Levels".'}
+          {levelFilter !== 'all' && RANK[levelFilter] > RANK[maxLevel]
+            ? (isRTL
+                ? `باقتك تغطي المستويات حتى ${maxLevel}. المستوى ${levelFilter} يحتاج ترقية.`
+                : `Your plan covers levels up to ${maxLevel}. Level ${levelFilter} needs an upgrade.`)
+            : (isRTL ? 'لا توجد قصص لهذا المستوى حالياً. جرب "كل المستويات".' : 'No stories found for this level yet. Try "All Levels".')}
         </Card>
       ) : viewMode === 'carousel' ? (
         <CoverflowCarousel
