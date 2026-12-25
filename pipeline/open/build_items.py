@@ -183,6 +183,60 @@ for num,level,slug,setting in [('1-1','A1','op-dlg-en-formal-greetings','A colle
         source_title=f'{EC}, Dialogue {num}',source_author=ECA,source_url=ECURL,license=PD,
         license_url='https://americanenglish.state.gov/',is_adapted=False,adaptation_note=None)
 
+# --- Turkish: FSI Basic Course (public domain), transcribed from the scan
+FSI_TR='https://archive.org/details/fsi-turkish-basic-course-volume-1-student-text'
+FSI_TRA='Foreign Service Institute (Lloyd B. Swift, Selman Agrali)'
+add(slug='op-dlg-tr-otel-nerede', lang='tr', cat='dialogue', level='A2',
+    title='Otel nerede?', summary='Yolda otel sorulur, fiyatı öğrenilir.',
+    body={'setting':'Sokakta, bir yabancıya yol soruluyor.',
+          'turns':[{'speaker':'A','text':'Affedersiniz.'},
+                   {'speaker':'B','text':'Estağfurullah.'},
+                   {'speaker':'A','text':'Otel nerede?'},
+                   {'speaker':'B','text':'Hangi otel?'},
+                   {'speaker':'A','text':'Ankara Palas.'},
+                   {'speaker':'B','text':'Sağ tarafta, köşe başında.'},
+                   {'speaker':'A','text':'Ankara Palas pahalı mı?'},
+                   {'speaker':'B','text':'Orta.'},
+                   {'speaker':'A','text':'Kaç lira?'},
+                   {'speaker':'B','text':'Gecesi altmış beş lira.'},
+                   {'speaker':'A','text':'Ucuz doğrusu.'}]},
+    tags=['yol sorma','konuşma'], source_type='public_domain',
+    source_title='FSI Turkish Basic Course, Unit 5, Dialog «Where\u2019s the Hotel?» (student text, 1966), pp. 20-21',
+    source_author=FSI_TRA, source_url=FSI_TR,
+    license=PD, license_url='https://www.law.cornell.edu/uscode/text/17/105',
+    is_adapted=True,
+    adaptation_note='Diyalog FSI\u2019nin 5. \u00fcnitesindeki A/B temel c\u00fcmlelerinden olu\u015fur; vurgu i\u015faretleri standart yaz\u0131ma \u00e7evrildi. \u00abAnkara Palas\u00bb kaynaktaki gibi b\u0131rak\u0131ld\u0131 (otel ad\u0131). D\u00fczey ve sahne notu bize ait.')
+
+add(slug='op-dlg-tr-allaha-ismarladik', lang='tr', cat='dialogue', level='A1',
+    title='Allaha ısmarladık', summary='Vedalaşma: giden ve kalan kişinin sözleri.',
+    body={'setting':'Akşam, kapıda vedalaşma.',
+          'turns':[{'speaker':'A','text':'Allaha ısmarladık.'},
+                   {'speaker':'B','text':'Güle güle.'},
+                   {'speaker':'A','text':'İyi geceler.'},
+                   {'speaker':'B','text':'Allah rahatlık versin.'}]},
+    tags=['vedalaşma','konuşma'], source_type='public_domain',
+    source_title='FSI Turkish Basic Course, Unit 3, Dialog «Goodbye, Goodnight» (student text, 1966), p. 11',
+    source_author=FSI_TRA, source_url=FSI_TR,
+    license=PD, license_url='https://www.law.cornell.edu/uscode/text/17/105',
+    is_adapted=True,
+    adaptation_note='Diyalog FSI\u2019nin 3. \u00fcnitesindeki A/B temel c\u00fcmlelerinden olu\u015fur; vurgu i\u015faretleri standart yaz\u0131ma \u00e7evrildi. Kaynak, giden ve kalan ki\u015finin hangi s\u00f6z\u00fc s\u00f6yledi\u011fini parantez i\u00e7inde a\u00e7\u0131kl\u0131yor; konu\u015fmac\u0131lar A ve B olarak b\u0131rak\u0131ld\u0131.')
+
+add(slug='op-dlg-tr-gunaydin', lang='tr', cat='dialogue', level='A1',
+    title='Gün aydın', summary='Sabah karşılaşması: selamlaşma ve hal hatır sorma.',
+    body={'setting':'Sabah, iki kişi karşılaşır.',
+          'turns':[{'speaker':'A','text':'Gün aydın.'},
+                   {'speaker':'B','text':'Gün aydın efendim.'},
+                   {'speaker':'B','text':'Nasılsınız?'},
+                   {'speaker':'A','text':'İyiyim, teşekkür ederim.'},
+                   {'speaker':'A','text':'Siz nasılsınız?'},
+                   {'speaker':'B','text':'Teşekkür ederim. Ben de iyiyim.'}]},
+    tags=['selamlaşma','konuşma'], source_type='public_domain',
+    source_title='FSI Turkish Basic Course, Unit 1, Dialog «Good Morning» (student text, 1966), p. 1',
+    source_author=FSI_TRA, source_url=FSI_TR,
+    license=PD, license_url='https://www.law.cornell.edu/uscode/text/17/105',
+    is_adapted=True,
+    adaptation_note='Diyalog, FSI\u2019nin 1. \u00fcnitesindeki A/B temel c\u00fcmlelerinden olu\u015fur; kaynakta vurgu i\u015faretleri (acu) vard\u0131, standart T\u00fcrk\u00e7e yaz\u0131ma \u00e7evrildi. Konu\u015fmac\u0131lar kaynaktaki gibi A ve B. D\u00fczey ve sahne notu bize ait.')
+
 # --- Italian, Spanish, Portuguese, Chinese: Wikibooks (CC BY-SA 4.0)
 _wb = dict(source_type='open_license', source_author='Wikibooks contributors',
            license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/', is_adapted=True)
