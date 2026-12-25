@@ -176,6 +176,41 @@ for num,level,slug,setting in [('1-1','A1','op-dlg-en-formal-greetings','A colle
         source_title=f'{EC}, Dialogue {num}',source_author=ECA,source_url=ECURL,license=PD,
         license_url='https://americanenglish.state.gov/',is_adapted=False,adaptation_note=None)
 
+# --- German and Russian: Wikibooks (CC BY-SA 4.0), table-format dialogues
+de_turns=[('Franz','Hallo, Greta! Wie geht\u2019s?'),('Greta','Sehr gut. Ich habe Hunger.'),
+ ('Franz','Ich auch. M\u00f6chtest du etwas essen?'),('Greta','Ja!'),
+ ('Greta','Ich m\u00f6chte Salat, Brot und Wasser.'),('Franz','Hast du jetzt keinen Hunger?'),
+ ('Greta','Doch, ich habe gro\u00dfen Hunger. Was bekommst du?'),
+ ('Franz','Ich bekomme ein St\u00fcck Apfelstrudel und einen Eisbecher.'),
+ ('Greta','Warum das? Du sollst eine Bratwurst nehmen.'),
+ ('Franz','Nein, ich bin zufrieden. Ich habe keinen gro\u00dfen Hunger.'),
+ ('Greta','Ach so, dann ist das genug.'),
+ ('Greta','Diese Gastst\u00e4tte ist schrecklich! Ich m\u00f6chte etwas zu essen!'),('Franz','Wir gehen!')]
+add(slug='op-dlg-de-im-restaurant', lang='de', cat='dialogue', level='A2',
+    title='Im Restaurant', summary='Zwei Freunde bestellen Essen und warten danach zwanzig Minuten.',
+    body={'setting':'Franz und Greta treffen sich; dann sitzen sie in der Gastst\u00e4tte, und zwanzig Minuten sp\u00e4ter sind sie immer noch dort.',
+          'turns':[{'speaker':a,'text':b} for a,b in de_turns]},
+    tags=['essen','restaurant'], source_type='open_license',
+    source_title='Wikibooks, German/Level I/Essen, Dialogue «Ich habe Hunger!»',
+    source_author='Wikibooks contributors',
+    source_url='https://en.wikibooks.org/wiki/German/Level_I/Essen',
+    license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/',
+    is_adapted=True,
+    adaptation_note='Dialog unver\u00e4ndert aus der Tabelle der Lektion; die Szenenangaben stehen jetzt im setting-Feld, Niveau und Titel sind unsere.')
+ru_turns=[('Саша','Привет! Меня зовут Саша. Как тебя зовут?'),('Катя','Привет, Саша. Меня зовут Катя. Как дела?'),
+ ('Саша','Хорошо. А у тебя?'),('Катя','Очень хорошо.'),('Саша','Я студент. А ты студентка?'),
+ ('Катя','Да, я студентка.'),('Саша','Ну, пока!')]
+add(slug='op-dlg-ru-kak-tebya-zovut', lang='ru', cat='dialogue', level='A1',
+    title='Как тебя зовут?', summary='Саша и Катя знакомятся.',
+    body={'setting':'Двое студентов знакомятся.', 'turns':[{'speaker':a,'text':b} for a,b in ru_turns]},
+    tags=['знакомство','разговор'], source_type='open_license',
+    source_title='Wikibooks, Russian/Lesson 1, Dialogue',
+    source_author='Wikibooks contributors',
+    source_url='https://en.wikibooks.org/wiki/Russian/Lesson_1',
+    license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/',
+    is_adapted=True,
+    adaptation_note='Диалог скопирован из таблицы урока без изменений; ударения сняты. Сцена и уровень наши.')
+
 # --- French: Wikibooks (CC BY-SA 4.0), two A1 dialogues
 for slug,title,setting,turns in [
  ('op-dlg-fr-jacques-et-marie','Jacques et Marie','Two people meet in the evening and introduce themselves.',

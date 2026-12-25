@@ -766,6 +766,83 @@
     "adaptation_note": "Gemeinfreie LibriVox-Aufnahme; der Text steht in derselben Ausgabe bei Gutenberg (40221)."
    }
   ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-de-im-restaurant",
+    "title": "Im Restaurant",
+    "level": "A2",
+    "summary": "Zwei Freunde bestellen Essen und warten danach zwanzig Minuten.",
+    "body": {
+     "setting": "Franz und Greta treffen sich; dann sitzen sie in der Gaststätte, und zwanzig Minuten später sind sie immer noch dort.",
+     "turns": [
+      {
+       "speaker": "Franz",
+       "text": "Hallo, Greta! Wie geht’s?"
+      },
+      {
+       "speaker": "Greta",
+       "text": "Sehr gut. Ich habe Hunger."
+      },
+      {
+       "speaker": "Franz",
+       "text": "Ich auch. Möchtest du etwas essen?"
+      },
+      {
+       "speaker": "Greta",
+       "text": "Ja!"
+      },
+      {
+       "speaker": "Greta",
+       "text": "Ich möchte Salat, Brot und Wasser."
+      },
+      {
+       "speaker": "Franz",
+       "text": "Hast du jetzt keinen Hunger?"
+      },
+      {
+       "speaker": "Greta",
+       "text": "Doch, ich habe großen Hunger. Was bekommst du?"
+      },
+      {
+       "speaker": "Franz",
+       "text": "Ich bekomme ein Stück Apfelstrudel und einen Eisbecher."
+      },
+      {
+       "speaker": "Greta",
+       "text": "Warum das? Du sollst eine Bratwurst nehmen."
+      },
+      {
+       "speaker": "Franz",
+       "text": "Nein, ich bin zufrieden. Ich habe keinen großen Hunger."
+      },
+      {
+       "speaker": "Greta",
+       "text": "Ach so, dann ist das genug."
+      },
+      {
+       "speaker": "Greta",
+       "text": "Diese Gaststätte ist schrecklich! Ich möchte etwas zu essen!"
+      },
+      {
+       "speaker": "Franz",
+       "text": "Wir gehen!"
+      }
+     ]
+    },
+    "tags": [
+     "essen",
+     "restaurant"
+    ],
+    "source_type": "open_license",
+    "source_title": "Wikibooks, German/Level I/Essen, Dialogue «Ich habe Hunger!»",
+    "source_author": "Wikibooks contributors",
+    "source_url": "https://en.wikibooks.org/wiki/German/Level_I/Essen",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Dialog unverändert aus der Tabelle der Lektion; die Szenenangaben stehen jetzt im setting-Feld, Niveau und Titel sind unsere."
+   }
+  ],
   "conversation_topic": [
    {
     "slug": "op-ct-de-reiseziel",
@@ -1174,6 +1251,59 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "is_adapted": false,
     "adaptation_note": "Запись LibriVox в общественном достоянии; текст — перевод Толстого (Викитека, CC BY-SA 4.0)."
+   }
+  ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-ru-kak-tebya-zovut",
+    "title": "Как тебя зовут?",
+    "level": "A1",
+    "summary": "Саша и Катя знакомятся.",
+    "body": {
+     "setting": "Двое студентов знакомятся.",
+     "turns": [
+      {
+       "speaker": "Саша",
+       "text": "Привет! Меня зовут Саша. Как тебя зовут?"
+      },
+      {
+       "speaker": "Катя",
+       "text": "Привет, Саша. Меня зовут Катя. Как дела?"
+      },
+      {
+       "speaker": "Саша",
+       "text": "Хорошо. А у тебя?"
+      },
+      {
+       "speaker": "Катя",
+       "text": "Очень хорошо."
+      },
+      {
+       "speaker": "Саша",
+       "text": "Я студент. А ты студентка?"
+      },
+      {
+       "speaker": "Катя",
+       "text": "Да, я студентка."
+      },
+      {
+       "speaker": "Саша",
+       "text": "Ну, пока!"
+      }
+     ]
+    },
+    "tags": [
+     "знакомство",
+     "разговор"
+    ],
+    "source_type": "open_license",
+    "source_title": "Wikibooks, Russian/Lesson 1, Dialogue",
+    "source_author": "Wikibooks contributors",
+    "source_url": "https://en.wikibooks.org/wiki/Russian/Lesson_1",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Диалог скопирован из таблицы урока без изменений; ударения сняты. Сцена и уровень наши."
    }
   ]
  },
