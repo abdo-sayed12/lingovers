@@ -104,7 +104,6 @@ export default function AITutor() {
         controller.signal,
       );
 
-      setUsedToday((u) => u + 1);
       // XP for a conversation, not per message: the first replies of the day
       // are worth something, endless tapping is not.
       if (usedToday < AI_TUTOR_XP_REPLIES) {
