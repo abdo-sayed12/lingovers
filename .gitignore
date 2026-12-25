@@ -26,3 +26,6 @@ frontend/public/hero-cosmic-clean.jpg
 # curriculum pipeline scratch
 pipeline/__pycache__/
 pipeline/build/
+
+# open-content source cache (rebuild with pipeline/open/fetch.sh)
+pipeline/open/.cache/

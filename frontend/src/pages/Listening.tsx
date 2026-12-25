@@ -25,6 +25,8 @@ interface PodcastItem {
   duration_seconds: number;
   language_code: string;
   transcript: TranscriptLine[];
+  /** A real recording, when the episode has one. Null on the TTS-only episodes. */
+  audio_url?: string | null;
   words: Record<string, WordDef>;
   quiz: { question: string; options: string[]; correct: number; explanation?: string };
 }
@@ -58,6 +60,7 @@ export default function Listening() {
   const [levelFilter, setLevelFilter] = useState<'all' | CEFRLevel>('all');
 
   const pauseTimerRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     if (!profile) return;
@@ -110,6 +113,13 @@ export default function Listening() {
       pauseTimerRef.current = null;
     }
 
+    // Episodes sourced from an open recording play the file itself; the neural
+    // voice is only the fallback for episodes that have no audio.
+    if (episode?.audio_url) {
+      stopSpeech();
+      return;
+    }
+
     if (!playing || !transcript.length || !episode) {
       stopSpeech();
       return;
@@ -143,6 +153,16 @@ export default function Listening() {
       stopSpeech();
     };
   }, [playing, currentLineIdx, speed, episodeIdx, episode]);
+
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el) return;
+    if (playing) {
+      void el.play().catch(() => setPlaying(false));
+    } else {
+      el.pause();
+    }
+  }, [playing, episodeIdx, episode?.audio_url]);
 
   const progress = transcript.length ? Math.round(((currentLineIdx + (playing ? 0.5 : 0)) / transcript.length) * 100) : 0;
   const activeLine = transcript[currentLineIdx];
@@ -327,6 +347,17 @@ export default function Listening() {
             </div>
           </div>
         </div>
+
+        {episode.audio_url && (
+          <audio
+            ref={audioRef}
+            src={episode.audio_url}
+            preload="metadata"
+            controls
+            onEnded={() => setPlaying(false)}
+            className="mt-4 w-full"
+          />
+        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
           <span className="me-1 text-xs font-semibold text-slate-400">{isRTL ? 'السرعة' : 'Speed'}</span>
