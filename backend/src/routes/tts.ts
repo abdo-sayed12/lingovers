@@ -1,5 +1,8 @@
 import { Router } from 'express';
 import { speak, voiceList, LANGUAGE_VOICES } from '../lib/edgeTts.js';
+import { estimateAudioSeconds } from '../lib/plans.js';
+import { enforceQuota } from '../middleware/planGuard.js';
+import { requireSupabaseAuth } from '../middleware/supabaseAuth.js';
 
 const router = Router();
 
@@ -26,8 +29,17 @@ router.get('/voices', (_req, res) => {
  * The voice is chosen from `lang`, never from a fixed default, so Arabic is
  * never read by an English voice. The client falls back to the browser's
  * speech engine if this endpoint is unavailable.
+ *
+ * Audio is metered: the pricing page promises Spark "5 min audio practice /
+ * day" and paid plans unlimited listening, so the seconds are charged to the
+ * caller's plan before synthesis and refused with an Arabic sentence when the
+ * daily allowance is gone.
  */
-router.post('/', async (req, res) => {
+router.post(
+  '/',
+  requireSupabaseAuth,
+  enforceQuota('audio_seconds', (req) => estimateAudioSeconds(String((req.body || {}).text || ''))),
+  async (req, res) => {
   const { text, lang, role, rate, lesson } = (req.body || {}) as {
     text?: string;
     lang?: string;

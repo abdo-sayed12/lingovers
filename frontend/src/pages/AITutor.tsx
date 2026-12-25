@@ -29,7 +29,6 @@ export default function AITutor() {
 
   const [status, setStatus] = useState<AIStatus | null>(null);
   const [mode, setMode] = useState('conversation');
-  const [usedToday, setUsedToday] = useState(0);
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
     {
       role: 'assistant',
@@ -46,24 +45,16 @@ export default function AITutor() {
     void getAIStatus().then(setStatus).catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!profile) return;
-    const todayIso = new Date().toISOString().slice(0, 10);
-    supabase
-      .from('activity_log')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', profile.id)
-      .eq('action', 'ai_tutor_chat')
-      .gte('created_at', `${todayIso}T00:00:00Z`)
-      .then(({ count }) => {
-        setUsedToday(count || 0);
-      });
-  }, [profile]);
-
-  const dailyLimit = status?.limits?.[plan] ?? monthlyAILimit;
-  const isUnlimited = isUnlimitedAI || dailyLimit >= 9999;
-  const quotaReached = !isUnlimited && usedToday >= dailyLimit;
-  const quotaPct = isUnlimited ? 0 : dailyLimit === 0 ? 100 : Math.min(100, Math.round((usedToday / dailyLimit) * 100));
+  // The number shown here is the number the server enforces: it comes from
+  // public.quota_status, the same row consume_quota charges against. No local
+  // guess, and never a limit reported as used when nothing was sent.
+  const aiQuota = status?.quotas?.ai_request ?? null;
+  const quotaLimit = aiQuota ? aiQuota.limit : status?.limits?.[plan] ?? monthlyAILimit;
+  const usedToday = aiQuota?.used ?? 0;
+  const isUnlimited = quotaLimit === null || (quotaLimit ?? 0) >= 9999;
+  const notInPlan = !isUnlimited && quotaLimit === 0;
+  const quotaReached = !isUnlimited && !notInPlan && usedToday >= (quotaLimit ?? 0);
+  const quotaPct = isUnlimited ? 0 : notInPlan ? 100 : Math.min(100, Math.round((usedToday / Math.max(1, quotaLimit ?? 1)) * 100));
 
   const speakReply = (text: string) => {
     // The tutor answers in the language being learned, so it speaks in it too.
@@ -119,6 +110,8 @@ export default function AITutor() {
       if (usedToday < AI_TUTOR_XP_REPLIES) {
         await recordActivity('ai_tutor_chat', XP.aiTutorReply, `AI Tutor (${mode})`, profile.active_language);
       }
+      // Re-read the server's counter so the bar always shows what was really charged.
+      void getAIStatus().then(setStatus).catch(() => {});
       await refreshProfile();
     } catch (err: any) {
       if (err?.name !== 'AbortError') {
@@ -166,7 +159,11 @@ export default function AITutor() {
               {isRTL ? `باقة ${plan}` : `${plan} Plan`}
             </span>
             <span className="font-bold text-white">
-              {isUnlimited ? (isRTL ? 'غير محدود ∞' : 'Unlimited ∞') : `${usedToday} / ${dailyLimit} ${isRTL ? 'اليوم' : 'today'}`}
+              {isUnlimited
+                ? isRTL ? 'غير محدود ∞' : 'Unlimited ∞'
+                : notInPlan
+                ? isRTL ? 'غير متاح في باقتك' : 'Not included in your plan'
+                : `${usedToday} / ${quotaLimit} ${isRTL ? 'هذا الشهر' : 'this month'}`}
             </span>
           </div>
           {!isUnlimited && <ProgressBar value={quotaPct} />}
@@ -232,16 +229,28 @@ export default function AITutor() {
         </div>
 
         {/* Upgrade Paywall when Free Quota is Exhausted */}
-        {quotaReached ? (
+        {notInPlan || quotaReached ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/35 bg-amber-500/10 p-4">
             <div className="flex items-center gap-3">
               <Lock size={20} className="text-amber-400" />
               <div>
                 <div className="text-sm font-bold text-white">
-                  {isRTL ? 'خلصت رسائلك المجانية لليوم (5/5)' : 'Daily free AI limit reached (5/5)'}
+                  {notInPlan
+                    ? isRTL
+                      ? 'المعلم الذكي مش جزء من الباقة المجانية'
+                      : 'The AI tutor is not part of the free plan'
+                    : isRTL
+                    ? `خلصت ${quotaLimit} طلب ذكاء اصطناعي بتاعت الشهر ده (${usedToday}/${quotaLimit})`
+                    : `You used all ${quotaLimit} AI requests included this month (${usedToday}/${quotaLimit})`}
                 </div>
                 <div className="text-xs text-slate-300">
-                  {isRTL ? 'رقّي لباقة Flow أو Fluent عشان تستخدم الموديل الذكي بلا حدود.' : 'Upgrade to Flow or Fluent for high/unlimited AI Tutor access.'}
+                  {notInPlan
+                    ? isRTL
+                      ? 'باقة Flow فيها ٢٠ طلب في الشهر، وFluent فيها طلبات بلا حدود. باقتك الحالية مسموح فيها ٠ طلب.'
+                      : 'Flow includes 20 requests a month and Fluent is unlimited. Your current plan allows 0.'
+                    : isRTL
+                    ? 'الطلبات بتترجع أول الشهر الجاي، أو رقّي لـ Fluent وخليها بلا حدود.'
+                    : 'They renew next month, or upgrade to Fluent for unlimited AI.'}
                 </div>
               </div>
             </div>

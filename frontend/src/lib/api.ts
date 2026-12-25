@@ -126,11 +126,26 @@ export async function sendRoleplayMessage(params: {
   });
 }
 
+export interface QuotaSnapshot {
+  allowed?: boolean;
+  plan: string;
+  feature: string;
+  period?: string;
+  used: number;
+  /** null means unlimited */
+  limit: number | null;
+  remaining: number | null;
+  resets_at?: string | null;
+}
+
 export interface AIStatus {
   connected: boolean;
   provider: 'openai' | 'gemini' | 'groq' | 'ready-for-api-key';
   model: string;
+  plan?: string;
   limits: Record<string, number>;
+  /** What the server actually enforces right now, per metered feature. */
+  quotas?: Record<string, QuotaSnapshot | null>;
 }
 
 export async function getAIStatus(): Promise<AIStatus> {

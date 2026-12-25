@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
-import { requireSupabaseAuth, getSupabaseUser } from '../middleware/supabaseAuth.js';
-import { adminSupabase } from '../lib/supabase.js';
+import { requireSupabaseAuth } from '../middleware/supabaseAuth.js';
+import { userClient } from '../middleware/planGuard.js';
 
 const router = Router();
 
@@ -135,7 +135,6 @@ router.get('/pricing', async (req: Request, res: Response) => {
  * for manual/instant admin verification.
  */
 router.post('/egypt-payment', requireSupabaseAuth, async (req: Request, res: Response) => {
-  const user = getSupabaseUser(res);
   const plan = String(req.body?.plan || '').toLowerCase();
   const cycle = String(req.body?.cycle || 'yearly').toLowerCase();
   const method = String(req.body?.method || 'instapay').slice(0, 40);
@@ -151,23 +150,45 @@ router.post('/egypt-payment', requireSupabaseAuth, async (req: Request, res: Res
     return;
   }
 
-  const detail = `EGYPT_PAYMENT_PENDING | plan=${plan} | cycle=${cycle} | method=${method} | amount=${amountEgp} EGP | ref=${reference}`;
-  if (adminSupabase) {
-    await adminSupabase.from('activity_log').insert({
-      user_id: user.id,
-      action: 'egypt_payment_request',
-      xp: 0,
-      detail,
+  // The request becomes a pending payment in public.payments, which is what
+  // the owner sees in the panel. It never switches a plan on by itself.
+  const db = userClient(req);
+  if (!db) {
+    res.status(503).json({
+      error: 'تعذر تسجيل طلب التحويل دلوقتي. جرب تاني بعد لحظة.',
+      error_en: 'Could not record the transfer right now. Please try again.',
     });
+    return;
+  }
+
+  const { data, error } = await db.rpc('submit_payment_request', {
+    p_plan: plan,
+    p_cycle: cycle,
+    p_method: method,
+    p_reference: reference,
+    p_amount: amountEgp,
+    p_currency: 'EGP',
+  });
+
+  if (error) {
+    const arabic = /REFERENCE_REQUIRED/.test(error.message)
+      ? 'اكتب رقم عملية التحويل أو رقم الموبايل اللي حوّلت منه.'
+      : 'تعذر تسجيل طلب التحويل. راجع البيانات وجرب تاني.';
+    res.status(400).json({ error: arabic, error_en: error.message, code: error.message.split('\n')[0] });
+    return;
   }
 
   res.json({
     ok: true,
     status: 'pending_verification',
+    paymentId: (data as any)?.payment_id,
     reference,
     plan,
     amountEgp,
-    message: 'Payment reference received! Your plan will be activated as soon as the transfer is confirmed.',
+    message:
+      'تم استلام طلب التحويل وسيتم تفعيل الباقة بعد مراجعة التحويل. هتلاقي الباقة متفعلة في حسابك أول ما نتأكد.',
+    message_en:
+      'Transfer reference received. Your plan is activated as soon as the transfer is confirmed.',
   });
 });
 

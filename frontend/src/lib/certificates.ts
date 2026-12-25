@@ -27,6 +27,8 @@ export interface CertificateDisplay {
   issuer_line: string;
 }
 
+export type CertificateTier = 'none' | 'downloadable' | 'verifiable';
+
 export interface Certificate {
   certificate_id: string;
   holder_name: string;
@@ -35,8 +37,19 @@ export interface Certificate {
   level: string;
   issued_at: string;
   status: 'valid' | 'revoked';
-  verification_url: string;
+  /** null for a downloadable certificate: it is the learner's own file. */
+  verification_url: string | null;
+  verification_tier?: CertificateTier;
   display: CertificateDisplay;
+}
+
+export interface PlanEntitlement {
+  plan: string;
+  name_ar: string;
+  name_en: string;
+  max_level: string;
+  certificate_allowed: boolean;
+  certificate_tier: CertificateTier;
 }
 
 export interface CertificatePolicy {
@@ -73,6 +86,43 @@ export class NotEligibleError extends Error {
   }
 }
 
+/**
+ * The plan does not include a certificate yet. This is not an error state for
+ * the learner: it becomes an upgrade card with the server's own sentence.
+ */
+export class PlanRequiredError extends Error {
+  requiredPlan: string;
+  currentPlan: string;
+  tier: CertificateTier;
+
+  constructor(message: string, requiredPlan: string, currentPlan: string, tier: CertificateTier) {
+    super(message);
+    this.requiredPlan = requiredPlan;
+    this.currentPlan = currentPlan;
+    this.tier = tier;
+  }
+}
+
+/** What this learner's plan earns: card, downloadable certificate, or verifiable. */
+export async function getPlanEntitlement(): Promise<PlanEntitlement | null> {
+  try {
+    const headers = await authHeaders();
+    const response = await fetch(`${API_BASE}/api/plans/mine`, { headers });
+    if (!response.ok) return null;
+    const body = await response.json();
+    return {
+      plan: body.plan,
+      name_ar: body.name_ar,
+      name_en: body.name_en,
+      max_level: body.max_level,
+      certificate_allowed: Boolean(body.certificate_allowed),
+      certificate_tier: (body.certificate_tier || 'none') as CertificateTier,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Issues the certificate for a language, or returns the one already earned. */
 export async function issueCertificate(languageCode: string): Promise<Certificate> {
   const headers = await authHeaders();
@@ -85,6 +135,15 @@ export async function issueCertificate(languageCode: string): Promise<Certificat
   if (response.status === 409) {
     const body = await response.json().catch(() => ({}));
     throw new NotEligibleError(body.error || 'Not eligible yet.', body.progress ?? 0, body.threshold ?? 0);
+  }
+  if (response.status === 403) {
+    const body = await response.json().catch(() => ({}));
+    throw new PlanRequiredError(
+      body.error || 'شهادة الإتمام بتبدأ من باقة Flow.',
+      body.requiredPlan || 'flow',
+      body.currentPlan || 'spark',
+      (body.certificateTier || 'none') as CertificateTier,
+    );
   }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));

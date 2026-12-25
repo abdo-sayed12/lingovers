@@ -1,4 +1,5 @@
 import { API_BASE } from './api';
+import { supabase } from './supabase';
 
 /**
  * Neural speech.
@@ -170,9 +171,16 @@ export function stopSpeech(): void {
 }
 
 async function fetchAudio(text: string, opts: SpeakOptions): Promise<Blob> {
+  // The endpoint is metered against the learner's plan, so the session token
+  // travels with the request; without it the API answers 401.
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
   const response = await fetch(`${API_BASE}/api/tts`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify({
       text,
       lang: opts.lang,

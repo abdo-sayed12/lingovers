@@ -28,6 +28,7 @@ const VerifyCertificatePage = lazy(() => import('@/pages/VerifyCertificate'));
 const Pricing = lazy(() => import('@/pages/Pricing'));
 const Settings = lazy(() => import('@/pages/Settings'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
+const AdminApp = lazy(() => import('@/admin/AdminApp'));
 const PrivacyPolicy = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.PrivacyPolicy })));
 const TermsOfService = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.TermsOfService })));
 const RefundPolicy = lazy(() => import('@/pages/Legal').then((m) => ({ default: m.RefundPolicy })));
@@ -66,6 +67,11 @@ export default function App() {
             <Route path="/refund" element={<RefundPolicy />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/verify/:certificateId" element={<VerifyCertificatePage />} />
+
+            {/* The owner's panel. It checks the admin role itself and shows a
+                plain "not an admin" screen to everyone else; no public page
+                changes because of it. */}
+            <Route path="/admin/*" element={<AdminApp />} />
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>

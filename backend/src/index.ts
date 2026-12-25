@@ -9,6 +9,7 @@ import contactRoutes from './routes/contact.js';
 import geoRoutes from './routes/geo.js';
 import lemonSqueezyRoutes, { handleLemonSqueezyWebhook, hasLemonSqueezy } from './routes/lemonsqueezy.js';
 import paddleRoutes, { handlePaddleWebhook, hasPaddle } from './routes/paddle.js';
+import plansRoutes from './routes/plans.js';
 import stripeRoutes, { handleStripeWebhook } from './routes/stripe.js';
 import ttsRoutes from './routes/tts.js';
 import { createCertificateRouter } from './routes/certificates.js';
@@ -125,6 +126,7 @@ app.use(
     siteUrl: (process.env.PUBLIC_SITE_URL || 'https://lingovers.vercel.app').replace(/\/+$/, ''),
   }),
 );
+app.use('/api/plans', plansRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/stripe', billingLimiter, stripeRoutes);
