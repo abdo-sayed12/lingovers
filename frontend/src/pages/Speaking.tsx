@@ -98,6 +98,9 @@ export default function Speaking() {
   const chunksRef = useRef<Blob[]>([]);
   const transcriptRef = useRef('');
   const speechRecRef = useRef<any>(null);
+  // Practise lines from the chosen level. The query used to take the first
+  // four rows of any level, so every level drilled the same four sentences.
+  const [practiceLevel, setPracticeLevel] = useState<'all' | 'A0' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1'>('all');
 
   const sentence = sentences[sentenceIdx % sentences.length] || SENTENCES[0];
 
@@ -112,7 +115,8 @@ export default function Speaking() {
       .eq('language_code', profile.active_language)
       .in('category', ['dialogue', 'listening'])
       .eq('is_published', true)
-      .limit(4)
+      .eq('cefr_level', practiceLevel === 'all' ? undefined : practiceLevel)
+      .limit(40)
       .then(({ data, error }) => {
         if (!mounted || error || !data) return;
         const lines = (data as { body?: { turns?: { text?: string }[] } }[])
@@ -130,7 +134,7 @@ export default function Speaking() {
     return () => {
       mounted = false;
     };
-  }, [profile]);
+  }, [profile, practiceLevel]);
 
   // Load saved speaking history from Supabase
   useEffect(() => {
@@ -412,6 +416,15 @@ export default function Speaking() {
             </span>
           </div>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {(['all','A0','A1','A2','B1','B2','C1'] as const).map((l) => (
+          <button key={l} onClick={() => setPracticeLevel(l)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${practiceLevel === l ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white' : 'border border-white/10 bg-white/[0.04] text-slate-300'}`}>
+            {l === 'all' ? (isRTL ? 'كل المستويات' : 'All levels') : l}
+          </button>
+        ))}
       </div>
 
       {error && (
