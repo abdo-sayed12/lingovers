@@ -183,6 +183,27 @@ for num,level,slug,setting in [('1-1','A1','op-dlg-en-formal-greetings','A colle
         source_title=f'{EC}, Dialogue {num}',source_author=ECA,source_url=ECURL,license=PD,
         license_url='https://americanenglish.state.gov/',is_adapted=False,adaptation_note=None)
 
+# --- Arabic: FSI Saudi Arabic (Urban Hijazi) Basic Course, transcribed from the scan
+FSI_AR='https://archive.org/details/arabic-language-fsi-saudi-arabic-basic-course-urban-hijazi-dialect-student-text'
+add(slug='op-dlg-ar-ziyara', lang='ar', cat='dialogue', level='A1',
+    title='زيارة بيت', summary='زيارة بيت: السلام والتعريف بالسيد أحمد ومستر سميث.',
+    body={'setting':'زيارة إلى بيت. ثلاثة أشخاص: المضيف والسيد أحمد ومستر سميث.',
+          'turns':[{'speaker':'أ','text':'السلام عليكم.'},
+                   {'speaker':'ب','text':'وعليكم السلام. أهلا وسهلا.'},
+                   {'speaker':'أ','text':'أهلا بيك.'},
+                   {'speaker':'ب','text':'اتفضل.'},
+                   {'speaker':'أ','text':'شكرا.'},
+                   {'speaker':'ب','text':'أحب أعرّفك على السيد أحمد.'},
+                   {'speaker':'ج','text':'أهلا وسهلا.'},
+                   {'speaker':'ب','text':'هاذا مستر سميث. هو أمريكي من شيكاغو.'},
+                   {'speaker':'أ','text':'اتشرفت بمعرفتكم.'}]},
+    tags=['تحية','حوار'], source_type='public_domain',
+    source_title='FSI Saudi Arabic Basic Course (Urban Hijazi Dialect), Lesson 3, Dialogue «Visiting a home», p. 7',
+    source_author='Foreign Service Institute', source_url=FSI_AR,
+    license=PD, license_url='https://www.law.cornell.edu/uscode/text/17/105',
+    is_adapted=True,
+    adaptation_note='الحوار منسوخ من صفحة الدرس الممسوحة؛ كتبته بالحروف العربية دون التشكيل الذي في الأصل، وأبقيت الصيغ العامية كما هي (هاذا، أحب أعرّفك، أهلا بيك) لأن الكتاب يعلّم اللهجة الحجازية الحضرية. المتحدثون في الأصل A وB وC فصارت أ وب وج. المستوى ووصف المشهد من عندنا. صدر الكتاب عن معهد الخدمة الخارجية الأمريكي، وهو عمل حكومي أمريكي في الملك العام.')
+
 # --- Turkish: FSI Basic Course (public domain), transcribed from the scan
 FSI_TR='https://archive.org/details/fsi-turkish-basic-course-volume-1-student-text'
 FSI_TRA='Foreign Service Institute (Lloyd B. Swift, Selman Agrali)'
