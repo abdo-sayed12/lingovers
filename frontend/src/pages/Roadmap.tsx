@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Award, BookOpen, CheckCircle2, Headphones, Sparkles, TrendingUp, Zap } from 'lucide-react';
+import { Award, BookOpen, CheckCircle2, Headphones, Play, Sparkles, TrendingUp, Zap } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { flagUrl, useI18n } from '@/context/I18nContext';
 import { cachedQuery } from '@/lib/cache';
+import { levelIndex } from '@/lib/learning';
 import { supabase } from '@/lib/supabase';
-import { bumpSkill, levelIndex, recalculateLanguageProgress, recordActivity } from '@/lib/learning';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
@@ -44,13 +44,12 @@ interface LevelItem {
 }
 
 export default function Roadmap() {
-  const { profile, refreshProfile } = useAuth();
+  const { profile } = useAuth();
   const { t, isRTL } = useI18n();
   const navigate = useNavigate();
   const [levels, setLevels] = useState<LevelItem[]>([]);
   const [selectedLevel, setSelectedLevel] = useState<CEFRLevel>(profile?.activeLanguage.level || 'A0');
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
-  const [busyUnit, setBusyUnit] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -147,53 +146,6 @@ export default function Roadmap() {
       mounted = false;
     };
   }, [profile]);
-
-  const handleCompleteUnit = async (unit: CEFRUnit) => {
-    if (!profile || busyUnit === unit.id) return;
-    const wasDone = completedIds.has(unit.id);
-    // Optimistic UI update immediately
-    if (!wasDone) {
-      setCompletedIds((prev) => new Set(prev).add(unit.id));
-    }
-    setBusyUnit(unit.id);
-    try {
-      const { error } = await supabase.from('user_progress').upsert(
-        {
-          user_id: profile.id,
-          content_type: 'unit',
-          content_id: unit.id,
-          status: 'completed',
-          progress_pct: 100,
-          score: 100,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'user_id,content_type,content_id' },
-      );
-      if (error) throw error;
-
-      if (!wasDone) {
-        await Promise.allSettled([
-          recordActivity('cefr_unit_completed', unit.xp_reward, `${unit.level} Unit ${unit.unit_number}: ${unit.title}`, profile.active_language),
-          // A finished unit is part of the language's progress, so the certificate
-          // bar has to move when one is completed.
-          recalculateLanguageProgress(profile.id, profile.active_language),
-          bumpSkill(profile.id, profile.active_language, unit.level, 'reading', 6),
-        ]);
-        await refreshProfile();
-      }
-    } catch {
-      // Roll back optimistic state on error
-      if (!wasDone) {
-        setCompletedIds((prev) => {
-          const next = new Set(prev);
-          next.delete(unit.id);
-          return next;
-        });
-      }
-    } finally {
-      setBusyUnit(null);
-    }
-  };
 
   const activeLevelObj = levels.find((l) => l.level === selectedLevel) || levels[0];
   // A level counts as completed only when all three tracks are; a unit counts as
@@ -349,21 +301,21 @@ export default function Roadmap() {
                         </div>
                       ) : null}
                       <div className="mt-auto pt-4">
+                        {/* A unit is completed by playing its exercises, not by a button. */}
                         <Button
                           size="sm"
                           variant={done ? 'secondary' : 'primary'}
-                          disabled={busyUnit === u.id}
-                          onClick={() => void handleCompleteUnit(u)}
+                          onClick={() => navigate(`/app/roadmap/${u.id}`)}
                           className="w-full"
                         >
                           {done ? (
                             <>
-                              <CheckCircle2 size={14} className="text-emerald-400" /> {t('roadmap.completed')}
+                              <CheckCircle2 size={14} className="text-emerald-400" /> {t('roadmap.reviewUnit')}
                             </>
-                          ) : busyUnit === u.id ? (
-                            '...'
                           ) : (
-                            <>{t('roadmap.completeUnit')} (<Num>+{u.xp_reward} XP</Num>)</>
+                            <>
+                              <Play size={14} /> {t('roadmap.startUnit')} (<Num>+{u.xp_reward} XP</Num>)
+                            </>
                           )}
                         </Button>
                       </div>

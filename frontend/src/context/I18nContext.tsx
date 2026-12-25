@@ -53,7 +53,17 @@ export type TranslationKey =
   | 'landing.badge' | 'landing.titleLine1' | 'landing.titleLine2' | 'landing.subtitle'
   | 'landing.startFree' | 'landing.viewPricing' | 'landing.signIn'
   | 'landing.pill1' | 'landing.pill2' | 'landing.pill3'
-  | 'landing.weeklyStreak' | 'landing.aiConversation' | 'landing.speakNow';
+  | 'landing.weeklyStreak' | 'landing.aiConversation' | 'landing.speakNow'
+  | 'lesson.loading' | 'lesson.loadError' | 'lesson.empty' | 'lesson.unit'
+  | 'lesson.instrChooseMeaning' | 'lesson.instrChooseWord' | 'lesson.instrFillBlank'
+  | 'lesson.instrListen' | 'lesson.instrBuild'
+  | 'lesson.typeAnswer' | 'lesson.typeWhatYouHear' | 'lesson.tapWords' | 'lesson.playAudio'
+  | 'lesson.check' | 'lesson.next' | 'lesson.finish'
+  | 'lesson.correct' | 'lesson.incorrect' | 'lesson.answerWas'
+  | 'lesson.finished' | 'lesson.score' | 'lesson.accuracy' | 'lesson.xpEarned'
+  | 'lesson.saving' | 'lesson.saveError' | 'lesson.alreadyCompleted'
+  | 'lesson.practiceAgain' | 'lesson.backToRoadmap'
+  | 'roadmap.startUnit' | 'roadmap.reviewUnit';
 
 const EN: Record<TranslationKey, string> = {
   'nav.dashboard': 'Dashboard',
@@ -123,6 +133,36 @@ const EN: Record<TranslationKey, string> = {
   'roadmap.current': '⚡ CURRENT',
   'roadmap.open': 'OPEN',
   'roadmap.unit': 'UNIT',
+  'roadmap.startUnit': 'Start unit',
+  'roadmap.reviewUnit': 'Review unit',
+  'lesson.loading': 'Loading the unit…',
+  'lesson.loadError': "This unit couldn't be loaded.",
+  'lesson.empty': 'This unit has no exercises yet.',
+  'lesson.unit': 'Unit',
+  'lesson.instrChooseMeaning': 'What does this mean?',
+  'lesson.instrChooseWord': 'Which word means this?',
+  'lesson.instrFillBlank': 'Fill in the blank',
+  'lesson.instrListen': 'Type what you hear',
+  'lesson.instrBuild': 'Build the sentence',
+  'lesson.typeAnswer': 'Type your answer',
+  'lesson.typeWhatYouHear': 'Type the sentence you hear',
+  'lesson.tapWords': 'Tap the words in order',
+  'lesson.playAudio': 'Play again',
+  'lesson.check': 'Check',
+  'lesson.next': 'Continue',
+  'lesson.finish': 'Finish unit',
+  'lesson.correct': 'Correct',
+  'lesson.incorrect': 'Not quite',
+  'lesson.answerWas': 'The answer was',
+  'lesson.finished': 'Unit complete',
+  'lesson.score': 'Right answers',
+  'lesson.accuracy': 'Accuracy',
+  'lesson.xpEarned': 'XP earned',
+  'lesson.saving': 'Saving your progress…',
+  'lesson.saveError': "Your progress didn't save. Try the unit again.",
+  'lesson.alreadyCompleted': 'You already completed this unit, so no new XP this time.',
+  'lesson.practiceAgain': 'Practice again',
+  'lesson.backToRoadmap': 'Back to the roadmap',
   'speaking.checkPronunciation': 'Check Pronunciation',
   'speaking.tryAgain': 'Try Again',
   'speaking.listenCorrect': 'Listen to Correct Pronunciation',
@@ -215,6 +255,36 @@ const TRANSLATIONS: Record<string, Partial<Record<TranslationKey, string>>> = {
     'roadmap.current': '⚡ الحالي',
     'roadmap.open': 'مفتوح',
     'roadmap.unit': 'الوحدة',
+    'roadmap.startUnit': 'ابدأ الوحدة',
+    'roadmap.reviewUnit': 'راجع الوحدة',
+    'lesson.loading': 'جارٍ تحميل الوحدة…',
+    'lesson.loadError': 'تعذّر تحميل هذه الوحدة.',
+    'lesson.empty': 'لا تحتوي هذه الوحدة على تمارين بعد.',
+    'lesson.unit': 'الوحدة',
+    'lesson.instrChooseMeaning': 'ما معنى هذه الكلمة؟',
+    'lesson.instrChooseWord': 'أي كلمة تعني هذا؟',
+    'lesson.instrFillBlank': 'أكمل الفراغ',
+    'lesson.instrListen': 'اكتب ما تسمعه',
+    'lesson.instrBuild': 'رتّب الجملة',
+    'lesson.typeAnswer': 'اكتب إجابتك',
+    'lesson.typeWhatYouHear': 'اكتب الجملة التي تسمعها',
+    'lesson.tapWords': 'اضغط الكلمات بالترتيب',
+    'lesson.playAudio': 'أعد التشغيل',
+    'lesson.check': 'تحقّق',
+    'lesson.next': 'متابعة',
+    'lesson.finish': 'إنهاء الوحدة',
+    'lesson.correct': 'إجابة صحيحة',
+    'lesson.incorrect': 'ليست صحيحة',
+    'lesson.answerWas': 'الإجابة الصحيحة',
+    'lesson.finished': 'أكملت الوحدة',
+    'lesson.score': 'الإجابات الصحيحة',
+    'lesson.accuracy': 'الدقة',
+    'lesson.xpEarned': 'نقاط الخبرة المكتسبة',
+    'lesson.saving': 'جارٍ حفظ تقدّمك…',
+    'lesson.saveError': 'لم يُحفظ تقدّمك. أعد المحاولة.',
+    'lesson.alreadyCompleted': 'أكملت هذه الوحدة من قبل، لذلك لا نقاط خبرة جديدة هذه المرة.',
+    'lesson.practiceAgain': 'تدرّب مرة أخرى',
+    'lesson.backToRoadmap': 'العودة إلى الخريطة',
     'speaking.checkPronunciation': 'تحقق من النطق',
     'speaking.tryAgain': 'حاول مرة ثانية',
     'speaking.listenCorrect': 'اسمع النطق الصحيح',
