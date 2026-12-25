@@ -137,6 +137,30 @@ listening('op-ls-ru-volk-zhuravl','ru','B1','Волк и журавль',ruv,'ht
 zz=zh_chapter('作戰第二','謀攻第三')
 listening('op-ls-zh-sunzi-zuozhan','zh','C1','孫子兵法 · 作戰第二',zz,'https://www.archive.org/download/art_of_war_chinese_1506_librivox/artofwar_02_sun_64kb.mp3',146,'LibriVox','孫子兵法，作戰第二','孫武','https://zh.wikisource.org/wiki/孫子兵法',SABY,SABYU,'LibriVox 公有領域錄音；文字取自維基文庫轉錄本（CC BY-SA 4.0）。',[line_of(zz),'兵者，國之大事，死生之地。','故經之以五事，校之以計。','知彼知己，百戰不殆。'])
 
+# --- Japanese: 杜子春 (Akutagawa), LibriVox recording matched to the Aozora text
+ja_toshi = read('ja_toshishun.txt')
+_jp = re.split(r'\n\s*([\u4e00\u4e8c\u4e09\u56db\u4e94\u516d])\s*\n', ja_toshi)
+ja_sec = {}
+for i in range(1, len(_jp) - 1, 2):
+    ja_sec[_jp[i]] = re.sub(r'\n{2,}', '\n', _jp[i + 1]).strip()
+Q['ja'] = 'この録音に出てくる文はどれですか。'
+EX['ja'] = '最初の文がこの録音に出てきます。'
+def ja_line(t):
+    parts = [p.strip() for p in t.split('\n') if len(p.strip()) > 12]
+    return parts[0] if parts else t[:60]
+for mark, num, secs, idx in [('\u4e00', '01', 192, 1), ('\u4e8c', '02', 257, 2)]:
+    body_txt = ja_sec.get(mark, '')
+    if not body_txt:
+        continue
+    listening('op-ls-ja-toshishun-%d' % idx, 'ja', 'C1',
+              '杜子春（%s）' % ('一' if idx == 1 else '二'), body_txt,
+              'https://www.archive.org/download/toshisyun_um_librivox/toshisyun_%s_akutagawa_64kb.mp3' % num,
+              secs, 'LibriVox',
+              '芥川龍之介「杜子春」%s（青空文庫）' % ('一' if idx == 1 else '二'), '芥川龍之介',
+              'https://www.aozora.gr.jp/cards/000879/files/43015_17432.html', PD, 'https://www.aozora.gr.jp/guide/kijyunn.html',
+              'LibriVox のパブリックドメイン録音。本文は青空文庫の同一作品の同じ節から引用し、録音の区切りと節の区切りを一致させています。',
+              [ja_line(body_txt), '春の日暮れ、洛陽の西の門の下に一人の若者が立っていました。', '老人は杜子春に、夕日の影の頭の所を掘るように言いました。', '杜子春は財産を費い尽して、貧しい身分になっていました。'])
+
 EC='Everyday Conversations: Learning American English'
 ECA='U.S. Department of State, Bureau of International Information Programs'
 ECURL='https://americanenglish.state.gov/resources/everyday-conversations-learning-american-english'

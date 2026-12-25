@@ -6,7 +6,7 @@ audit), `content/OPEN_SOURCES.json` (machine-readable), `content/library/10-open
 
 ## What this batch adds
 
-45 items across all twelve languages, every one traceable to a named source and
+47 items across all twelve languages, every one traceable to a named source and
 licence. Nothing is machine translated, nothing is paraphrased from a source
 without saying so, and no item is labelled above the level its own text supports.
 
@@ -21,7 +21,7 @@ without saying so, and no item is labelled above the level its own text supports
 | `ru` | 1 | - | 1 | - | - | 2 |
 | `ar` | 2 | - | - | - | - | 2 |
 | `tr` | 2 | - | - | - | - | 2 |
-| `ja` | 2 | - | - | - | - | 2 |
+| `ja` | 2 | - | 2 | - | - | 4 |
 | `ko` | 2 | 1 | - | - | - | 3 |
 | `zh` | 2 | - | 1 | - | - | 3 |
 
@@ -36,7 +36,7 @@ without saying so, and no item is labelled above the level its own text supports
 | `ru` | - | - | - | 2 | - | - |
 | `ar` | - | - | - | - | - | 2 |
 | `tr` | - | - | - | - | 2 | - |
-| `ja` | - | - | - | - | - | 2 |
+| `ja` | - | - | - | - | - | 4 |
 | `ko` | - | 1 | - | - | - | 2 |
 | `zh` | - | - | - | - | - | 3 |
 
@@ -47,8 +47,8 @@ to come from a graded course (FSI unit 1-2, Deutsch im Blick Kapitel 1) or from
 authored material.
 
 **Audio is the real change.** Before this batch the listening library had zero
-audio files; the app spoke every transcript with TTS. Seven items now carry a
-real human recording, in five languages:
+audio files; the app spoke every transcript with TTS. Nine items now carry a
+real human recording, in six languages:
 
 | item | language | level | audio | length |
 |---|---|---|---|---|
@@ -59,6 +59,8 @@ real human recording, in five languages:
 | `op-ls-it-mosca-formica` | it | B1 | LibriVox, Favole libro IV | 2:29 |
 | `op-ls-ru-volk-zhuravl` | ru | B1 | LibriVox, Басни Эзопа | 1:13 |
 | `op-ls-zh-sunzi-zuozhan` | zh | C1 | LibriVox, 孫子兵法 | 2:26 |
+| `op-ls-ja-toshishun-1` | ja | C1 | LibriVox, 杜子春 一 | 3:12 |
+| `op-ls-ja-toshishun-2` | ja | C1 | LibriVox, 杜子春 二 | 4:17 |
 
 Each one's transcript is the text of the same recording, taken from the edition
 the LibriVox page names as its source, so the audio and the words match.
