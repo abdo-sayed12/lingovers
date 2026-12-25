@@ -596,6 +596,102 @@
     "is_adapted": false,
     "adaptation_note": null
    }
+  ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-fr-jacques-et-marie",
+    "title": "Jacques et Marie",
+    "level": "A1",
+    "summary": "Two people meet in the evening and introduce themselves.",
+    "body": {
+     "setting": "Two people meet in the evening and introduce themselves.",
+     "turns": [
+      {
+       "speaker": "Jacques",
+       "text": "Bonsoir, Marie."
+      },
+      {
+       "speaker": "Marie",
+       "text": "Euh ? Tu t’appelles comment ?"
+      },
+      {
+       "speaker": "Jacques",
+       "text": "Moi, je m’appelle Jacques."
+      },
+      {
+       "speaker": "Marie",
+       "text": "Ah, oui. Quoi de neuf, Jacques ?"
+      },
+      {
+       "speaker": "Jacques",
+       "text": "Pas grand-chose. Alors, au revoir, à demain, Marie."
+      },
+      {
+       "speaker": "Marie",
+       "text": "À la prochaine, Jacques."
+      }
+     ]
+    },
+    "tags": [
+     "greetings",
+     "conversation"
+    ],
+    "source_type": "open_license",
+    "source_title": "Wikibooks, French/Lessons/Greetings",
+    "source_author": "Wikibooks contributors",
+    "source_url": "https://en.wikibooks.org/wiki/French/Lessons/Greetings",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Dialogue copied verbatim from the lesson’s dialogue template; the setting line, the level and the speaker assignment are ours. The lesson links an audio file for this dialogue, but that file is missing on Wikibooks, so the item has no audio."
+   },
+   {
+    "slug": "op-dlg-fr-simple-conversation",
+    "title": "Une conversation simple",
+    "level": "A1",
+    "summary": "Two friends, Olivier and Luc, meet in the street.",
+    "body": {
+     "setting": "Two friends, Olivier and Luc, meet in the street.",
+     "turns": [
+      {
+       "speaker": "Olivier",
+       "text": "Salut Luc. Ça va ?"
+      },
+      {
+       "speaker": "Luc",
+       "text": "Ça va bien, merci. Et toi, ça va ?"
+      },
+      {
+       "speaker": "Olivier",
+       "text": "Pas mal."
+      },
+      {
+       "speaker": "Luc",
+       "text": "Quoi de neuf ?"
+      },
+      {
+       "speaker": "Olivier",
+       "text": "Pas grand-chose. Au revoir Luc."
+      },
+      {
+       "speaker": "Luc",
+       "text": "Au revoir, à demain."
+      }
+     ]
+    },
+    "tags": [
+     "greetings",
+     "conversation"
+    ],
+    "source_type": "open_license",
+    "source_title": "Wikibooks, French/Lessons/Greetings",
+    "source_author": "Wikibooks contributors",
+    "source_url": "https://en.wikibooks.org/wiki/French/Lessons/Greetings",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Dialogue copied verbatim from the lesson’s dialogue template; the setting line, the level and the speaker assignment are ours. The lesson links an audio file for this dialogue, but that file is missing on Wikibooks, so the item has no audio."
+   }
   ]
  },
  "de": {

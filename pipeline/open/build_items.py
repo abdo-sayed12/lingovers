@@ -150,6 +150,24 @@ for num,level,slug,setting in [('1-1','A1','op-dlg-en-formal-greetings','A colle
         source_title=f'{EC}, Dialogue {num}',source_author=ECA,source_url=ECURL,license=PD,
         license_url='https://americanenglish.state.gov/',is_adapted=False,adaptation_note=None)
 
+# --- French: Wikibooks (CC BY-SA 4.0), two A1 dialogues
+for slug,title,setting,turns in [
+ ('op-dlg-fr-jacques-et-marie','Jacques et Marie','Two people meet in the evening and introduce themselves.',
+  [('Jacques','Bonsoir, Marie.'),('Marie','Euh ? Tu t\u2019appelles comment ?'),('Jacques','Moi, je m\u2019appelle Jacques.'),
+   ('Marie','Ah, oui. Quoi de neuf, Jacques ?'),('Jacques','Pas grand-chose. Alors, au revoir, \u00e0 demain, Marie.'),('Marie','\u00c0 la prochaine, Jacques.')]),
+ ('op-dlg-fr-simple-conversation','Une conversation simple','Two friends, Olivier and Luc, meet in the street.',
+  [('Olivier','Salut Luc. \u00c7a va ?'),('Luc','\u00c7a va bien, merci. Et toi, \u00e7a va ?'),('Olivier','Pas mal.'),
+   ('Luc','Quoi de neuf ?'),('Olivier','Pas grand-chose. Au revoir Luc.'),('Luc','Au revoir, \u00e0 demain.')])]:
+    add(slug=slug, lang='fr', cat='dialogue', level='A1', title=title, summary=setting,
+        body={'setting':setting,'turns':[{'speaker':a,'text':b} for a,b in turns]},
+        tags=['greetings','conversation'], source_type='open_license',
+        source_title='Wikibooks, French/Lessons/Greetings',
+        source_author='Wikibooks contributors',
+        source_url='https://en.wikibooks.org/wiki/French/Lessons/Greetings',
+        license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/',
+        is_adapted=True,
+        adaptation_note='Dialogue copied verbatim from the lesson\u2019s dialogue template; the setting line, the level and the speaker assignment are ours. The lesson links an audio file for this dialogue, but that file is missing on Wikibooks, so the item has no audio.')
+
 # --- Korean: Wikibooks (CC BY-SA 4.0), the first dialogue from that route
 add(slug='op-dlg-ko-greetings', lang='ko', cat='dialogue', level='A1',
     title='인사 (Greetings)',
