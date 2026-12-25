@@ -1574,6 +1574,114 @@
     "is_adapted": false,
     "adaptation_note": "النص منسوخ من ويكي مصدر (CC BY-SA 4.0)؛ العمل نفسه في الملك العام."
    }
+  ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-ar-marhaba",
+    "title": "مرحبا",
+    "level": "A1",
+    "summary": "تحية وسؤال عن الحال.",
+    "body": {
+     "setting": "شخصان يتلاقيان في الصباح.",
+     "turns": [
+      {
+       "speaker": "أ",
+       "text": "مرحبا."
+      },
+      {
+       "speaker": "ب",
+       "text": "مرحبا. كيف حالك؟"
+      },
+      {
+       "speaker": "أ",
+       "text": "طيب، الحمد لله. و إنت؟"
+      },
+      {
+       "speaker": "ب",
+       "text": "أنا طيب، الحمد لله."
+      },
+      {
+       "speaker": "أ",
+       "text": "يا هلا."
+      },
+      {
+       "speaker": "ب",
+       "text": "أهلا بيك."
+      }
+     ]
+    },
+    "tags": [
+     "تحية",
+     "حوار"
+    ],
+    "source_type": "public_domain",
+    "source_title": "FSI Saudi Arabic Basic Course (Urban Hijazi Dialect), Lesson 1, Dialogue, p. 1",
+    "source_author": "Foreign Service Institute",
+    "source_url": "https://archive.org/details/arabic-language-fsi-saudi-arabic-basic-course-urban-hijazi-dialect-student-text",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.law.cornell.edu/uscode/text/17/105",
+    "is_adapted": true,
+    "adaptation_note": "الحوار منسوخ من صفحة الدرس الممسوحة؛ كتبته بالحروف العربية دون التشكيل، وأبقيت الصيغ العامية (إنت، طيب، يا هلا، أهلا بيك) كما في الدرس. المتحدثان A وB صارا أ وب. المستوى ووصف المشهد من عندنا."
+   },
+   {
+    "slug": "op-dlg-ar-ziyara",
+    "title": "زيارة بيت",
+    "level": "A1",
+    "summary": "زيارة بيت: السلام والتعريف بالسيد أحمد ومستر سميث.",
+    "body": {
+     "setting": "زيارة إلى بيت. ثلاثة أشخاص: المضيف والسيد أحمد ومستر سميث.",
+     "turns": [
+      {
+       "speaker": "أ",
+       "text": "السلام عليكم."
+      },
+      {
+       "speaker": "ب",
+       "text": "وعليكم السلام. أهلا وسهلا."
+      },
+      {
+       "speaker": "أ",
+       "text": "أهلا بيك."
+      },
+      {
+       "speaker": "ب",
+       "text": "اتفضل."
+      },
+      {
+       "speaker": "أ",
+       "text": "شكرا."
+      },
+      {
+       "speaker": "ب",
+       "text": "أحب أعرّفك على السيد أحمد."
+      },
+      {
+       "speaker": "ج",
+       "text": "أهلا وسهلا."
+      },
+      {
+       "speaker": "ب",
+       "text": "هاذا مستر سميث. هو أمريكي من شيكاغو."
+      },
+      {
+       "speaker": "أ",
+       "text": "اتشرفت بمعرفتكم."
+      }
+     ]
+    },
+    "tags": [
+     "تحية",
+     "حوار"
+    ],
+    "source_type": "public_domain",
+    "source_title": "FSI Saudi Arabic Basic Course (Urban Hijazi Dialect), Lesson 3, Dialogue «Visiting a home», p. 7",
+    "source_author": "Foreign Service Institute",
+    "source_url": "https://archive.org/details/arabic-language-fsi-saudi-arabic-basic-course-urban-hijazi-dialect-student-text",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.law.cornell.edu/uscode/text/17/105",
+    "is_adapted": true,
+    "adaptation_note": "الحوار منسوخ من صفحة الدرس الممسوحة؛ كتبته بالحروف العربية دون التشكيل الذي في الأصل، وأبقيت الصيغ العامية كما هي (هاذا، أحب أعرّفك، أهلا بيك) لأن الكتاب يعلّم اللهجة الحجازية الحضرية. المتحدثون في الأصل A وB وC فصارت أ وب وج. المستوى ووصف المشهد من عندنا. صدر الكتاب عن معهد الخدمة الخارجية الأمريكي، وهو عمل حكومي أمريكي في الملك العام."
+   }
   ]
  },
  "tr": {
@@ -1631,6 +1739,161 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "is_adapted": false,
     "adaptation_note": "Metin Vikikaynak transkripsiyonundan alınmıştır (CC BY-SA 4.0)."
+   }
+  ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-tr-otel-nerede",
+    "title": "Otel nerede?",
+    "level": "A2",
+    "summary": "Yolda otel sorulur, fiyatı öğrenilir.",
+    "body": {
+     "setting": "Sokakta, bir yabancıya yol soruluyor.",
+     "turns": [
+      {
+       "speaker": "A",
+       "text": "Affedersiniz."
+      },
+      {
+       "speaker": "B",
+       "text": "Estağfurullah."
+      },
+      {
+       "speaker": "A",
+       "text": "Otel nerede?"
+      },
+      {
+       "speaker": "B",
+       "text": "Hangi otel?"
+      },
+      {
+       "speaker": "A",
+       "text": "Ankara Palas."
+      },
+      {
+       "speaker": "B",
+       "text": "Sağ tarafta, köşe başında."
+      },
+      {
+       "speaker": "A",
+       "text": "Ankara Palas pahalı mı?"
+      },
+      {
+       "speaker": "B",
+       "text": "Orta."
+      },
+      {
+       "speaker": "A",
+       "text": "Kaç lira?"
+      },
+      {
+       "speaker": "B",
+       "text": "Gecesi altmış beş lira."
+      },
+      {
+       "speaker": "A",
+       "text": "Ucuz doğrusu."
+      }
+     ]
+    },
+    "tags": [
+     "yol sorma",
+     "konuşma"
+    ],
+    "source_type": "public_domain",
+    "source_title": "FSI Turkish Basic Course, Unit 5, Dialog «Where’s the Hotel?» (student text, 1966), pp. 20-21",
+    "source_author": "Foreign Service Institute (Lloyd B. Swift, Selman Agrali)",
+    "source_url": "https://archive.org/details/fsi-turkish-basic-course-volume-1-student-text",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.law.cornell.edu/uscode/text/17/105",
+    "is_adapted": true,
+    "adaptation_note": "Diyalog FSI’nin 5. ünitesindeki A/B temel cümlelerinden oluşur; vurgu işaretleri standart yazıma çevrildi. «Ankara Palas» kaynaktaki gibi bırakıldı (otel adı). Düzey ve sahne notu bize ait."
+   },
+   {
+    "slug": "op-dlg-tr-allaha-ismarladik",
+    "title": "Allaha ısmarladık",
+    "level": "A1",
+    "summary": "Vedalaşma: giden ve kalan kişinin sözleri.",
+    "body": {
+     "setting": "Akşam, kapıda vedalaşma.",
+     "turns": [
+      {
+       "speaker": "A",
+       "text": "Allaha ısmarladık."
+      },
+      {
+       "speaker": "B",
+       "text": "Güle güle."
+      },
+      {
+       "speaker": "A",
+       "text": "İyi geceler."
+      },
+      {
+       "speaker": "B",
+       "text": "Allah rahatlık versin."
+      }
+     ]
+    },
+    "tags": [
+     "vedalaşma",
+     "konuşma"
+    ],
+    "source_type": "public_domain",
+    "source_title": "FSI Turkish Basic Course, Unit 3, Dialog «Goodbye, Goodnight» (student text, 1966), p. 11",
+    "source_author": "Foreign Service Institute (Lloyd B. Swift, Selman Agrali)",
+    "source_url": "https://archive.org/details/fsi-turkish-basic-course-volume-1-student-text",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.law.cornell.edu/uscode/text/17/105",
+    "is_adapted": true,
+    "adaptation_note": "Diyalog FSI’nin 3. ünitesindeki A/B temel cümlelerinden oluşur; vurgu işaretleri standart yazıma çevrildi. Kaynak, giden ve kalan kişinin hangi sözü söylediğini parantez içinde açıklıyor; konuşmacılar A ve B olarak bırakıldı."
+   },
+   {
+    "slug": "op-dlg-tr-gunaydin",
+    "title": "Gün aydın",
+    "level": "A1",
+    "summary": "Sabah karşılaşması: selamlaşma ve hal hatır sorma.",
+    "body": {
+     "setting": "Sabah, iki kişi karşılaşır.",
+     "turns": [
+      {
+       "speaker": "A",
+       "text": "Gün aydın."
+      },
+      {
+       "speaker": "B",
+       "text": "Gün aydın efendim."
+      },
+      {
+       "speaker": "B",
+       "text": "Nasılsınız?"
+      },
+      {
+       "speaker": "A",
+       "text": "İyiyim, teşekkür ederim."
+      },
+      {
+       "speaker": "A",
+       "text": "Siz nasılsınız?"
+      },
+      {
+       "speaker": "B",
+       "text": "Teşekkür ederim. Ben de iyiyim."
+      }
+     ]
+    },
+    "tags": [
+     "selamlaşma",
+     "konuşma"
+    ],
+    "source_type": "public_domain",
+    "source_title": "FSI Turkish Basic Course, Unit 1, Dialog «Good Morning» (student text, 1966), p. 1",
+    "source_author": "Foreign Service Institute (Lloyd B. Swift, Selman Agrali)",
+    "source_url": "https://archive.org/details/fsi-turkish-basic-course-volume-1-student-text",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.law.cornell.edu/uscode/text/17/105",
+    "is_adapted": true,
+    "adaptation_note": "Diyalog, FSI’nin 1. ünitesindeki A/B temel cümlelerinden oluşur; kaynakta vurgu işaretleri (acu) vardı, standart Türkçe yazıma çevrildi. Konuşmacılar kaynaktaki gibi A ve B. Düzey ve sahne notu bize ait."
    }
   ]
  },

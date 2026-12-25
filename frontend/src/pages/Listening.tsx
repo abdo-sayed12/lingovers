@@ -40,6 +40,10 @@ function getSpeakerGender(speaker: string, gender?: 'male' | 'female'): 'male' |
   return FEMALE_NAMES.has(first) ? 'female' : 'male';
 }
 
+// The plan's max level gates what row-level security returns, so a chip above
+// it produced an empty shelf that read like an empty library.
+const LEVEL_RANK: Record<string, number> = { A0: 0, A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
+
 export default function Listening() {
   const { profile, refreshProfile } = useAuth();
   const { isRTL } = useI18n();
@@ -58,6 +62,7 @@ export default function Listening() {
   // The lab used to list every level in one flat strip ordered by episode
   // number, so a beginner scrolled past B1 episodes to find their own.
   const [levelFilter, setLevelFilter] = useState<'all' | CEFRLevel>('all');
+  const [maxLevel, setMaxLevel] = useState<string>('C1');
 
   const pauseTimerRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -88,6 +93,13 @@ export default function Listening() {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     };
   }, [profile, levelFilter]);
+
+  useEffect(() => {
+    if (!profile) return;
+    void supabase.rpc('my_max_level').then(({ data }) => {
+      if (typeof data === 'string' && data) setMaxLevel(data);
+    });
+  }, [profile]);
 
   const episode = episodes[episodeIdx];
 
@@ -232,9 +244,13 @@ export default function Listening() {
   if (!episode) {
     return (
       <Card className="mx-auto max-w-5xl p-8 text-center text-sm text-slate-400">
-        {isRTL
-          ? 'لا توجد حلقات استماع لهذه اللغة بعد.'
-          : 'No listening episodes for this language yet. Try another language from the switcher.'}
+        {levelFilter !== 'all' && LEVEL_RANK[levelFilter] > LEVEL_RANK[maxLevel]
+          ? (isRTL
+              ? `باقتك تغطي المستويات حتى ${maxLevel}. المستوى ${levelFilter} يحتاج ترقية.`
+              : `Your plan covers levels up to ${maxLevel}. Level ${levelFilter} needs an upgrade.`)
+          : (isRTL
+              ? 'لا توجد حلقات استماع لهذه اللغة بعد.'
+              : 'No listening episodes for this language yet. Try another language from the switcher.')}
       </Card>
     );
   }
@@ -242,18 +258,27 @@ export default function Listening() {
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       <div className="flex flex-wrap items-center gap-1.5">
-        {(['all', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1'] as const).map((l) => (
-          <button
-            key={l}
-            type="button"
-            onClick={() => setLevelFilter(l)}
-            className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-              levelFilter === l ? 'bg-violet-600 text-white' : 'border border-white/10 bg-white/[0.04] text-slate-300'
-            }`}
-          >
-            {l === 'all' ? (isRTL ? 'كل المستويات' : 'All levels') : l}
-          </button>
-        ))}
+        {(['all', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1'] as const).map((l) => {
+          const locked = l !== 'all' && LEVEL_RANK[l] > LEVEL_RANK[maxLevel];
+          return (
+            <button
+              key={l}
+              type="button"
+              disabled={locked}
+              title={locked ? (isRTL ? `باقتك تغطي حتى ${maxLevel}` : `Your plan covers up to ${maxLevel}`) : undefined}
+              onClick={() => setLevelFilter(l)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                locked
+                  ? 'cursor-not-allowed border border-white/5 bg-white/[0.02] text-slate-600'
+                  : levelFilter === l
+                    ? 'bg-violet-600 text-white'
+                    : 'border border-white/10 bg-white/[0.04] text-slate-300'
+              }`}
+            >
+              {l === 'all' ? (isRTL ? 'كل المستويات' : 'All levels') : l}
+            </button>
+          );
+        })}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

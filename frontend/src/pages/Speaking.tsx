@@ -65,6 +65,10 @@ function speakText(text: string, languageCode: string, rate = 1) {
   void speak(text, { lang: languageCode, rate });
 }
 
+// Row-level security hides material above the plan's max level, so a chip above
+// it looked like an empty library instead of a gate.
+const LEVEL_RANK: Record<string, number> = { A0: 0, A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
+
 export default function Speaking() {
   const { profile, refreshProfile } = useAuth();
   const { t, isRTL } = useI18n();
@@ -101,11 +105,19 @@ export default function Speaking() {
   // Practise lines from the chosen level. The query used to take the first
   // four rows of any level, so every level drilled the same four sentences.
   const [practiceLevel, setPracticeLevel] = useState<'all' | 'A0' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1'>('all');
+  const [maxLevel, setMaxLevel] = useState<string>('C1');
 
   const sentence = sentences[sentenceIdx % sentences.length] || SENTENCES[0];
 
   // Practise lines from this language's own dialogue library instead of the
   // built-in English sentences, so an Arabic learner practises Arabic.
+  useEffect(() => {
+    if (!profile) return;
+    void supabase.rpc('my_max_level').then(({ data }) => {
+      if (typeof data === 'string' && data) setMaxLevel(data);
+    });
+  }, [profile]);
+
   useEffect(() => {
     if (!profile) return;
     let mounted = true;
@@ -421,8 +433,11 @@ export default function Speaking() {
 
       <div className="flex flex-wrap items-center gap-2">
         {(['all','A0','A1','A2','B1','B2','C1'] as const).map((l) => (
-          <button key={l} onClick={() => setPracticeLevel(l)}
-            className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${practiceLevel === l ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white' : 'border border-white/10 bg-white/[0.04] text-slate-300'}`}>
+          <button key={l}
+            disabled={l !== 'all' && LEVEL_RANK[l] > LEVEL_RANK[maxLevel]}
+            title={l !== 'all' && LEVEL_RANK[l] > LEVEL_RANK[maxLevel] ? (isRTL ? `باقتك تغطي حتى ${maxLevel}` : `Your plan covers up to ${maxLevel}`) : undefined}
+            onClick={() => setPracticeLevel(l)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${l !== 'all' && LEVEL_RANK[l] > LEVEL_RANK[maxLevel] ? 'cursor-not-allowed border border-white/5 bg-white/[0.02] text-slate-600' : practiceLevel === l ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white' : 'border border-white/10 bg-white/[0.04] text-slate-300'}`}>
             {l === 'all' ? (isRTL ? 'كل المستويات' : 'All levels') : l}
           </button>
         ))}
