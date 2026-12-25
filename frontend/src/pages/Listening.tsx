@@ -53,6 +53,9 @@ export default function Listening() {
   const [savedWords, setSavedWords] = useState<{ id: string; word: string }[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
+  // The lab used to list every level in one flat strip ordered by episode
+  // number, so a beginner scrolled past B1 episodes to find their own.
+  const [levelFilter, setLevelFilter] = useState<'all' | CEFRLevel>('all');
 
   const pauseTimerRef = useRef<number | null>(null);
 
@@ -64,11 +67,10 @@ export default function Listening() {
       const [{ data: podcastRows }, { data: vocabRows }] = await Promise.all([
         // Only the active language: the lab used to play every language's
         // episodes in a row, whatever the learner had selected.
-        supabase
-          .from('podcasts')
-          .select('*')
-          .eq('language_code', profile!.active_language)
-          .order('episode_number'),
+        (levelFilter === 'all'
+          ? supabase.from('podcasts').select('*').eq('language_code', profile!.active_language)
+          : supabase.from('podcasts').select('*').eq('language_code', profile!.active_language).eq('level', levelFilter)
+        ).order('episode_number'),
         supabase.from('vocabulary').select('id, word').eq('user_id', profile!.id).order('created_at', { ascending: false }),
       ]);
       if (!mounted) return;
@@ -82,7 +84,7 @@ export default function Listening() {
       if (pauseTimerRef.current) window.clearTimeout(pauseTimerRef.current);
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     };
-  }, [profile]);
+  }, [profile, levelFilter]);
 
   const episode = episodes[episodeIdx];
 
@@ -219,6 +221,20 @@ export default function Listening() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {(['all', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1'] as const).map((l) => (
+          <button
+            key={l}
+            type="button"
+            onClick={() => setLevelFilter(l)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+              levelFilter === l ? 'bg-violet-600 text-white' : 'border border-white/10 bg-white/[0.04] text-slate-300'
+            }`}
+          >
+            {l === 'all' ? (isRTL ? 'كل المستويات' : 'All levels') : l}
+          </button>
+        ))}
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="mb-1 text-sm text-slate-400">
