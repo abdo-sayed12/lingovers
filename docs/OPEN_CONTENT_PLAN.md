@@ -93,26 +93,27 @@ the LibriVox page names as its source, so the audio and the words match.
 * **A0 and A1 are still empty in every language** for reading and listening.
   That is the gap a graded course fills, not literature.
 
-## Getting conversations from 25 to 35
+## Dialogues: where the count actually stands
 
-The example that matters to Abdo. This batch adds 6 English dialogues and 2
-German conversation topics; it does **not** reach +10 conversations in every
-language, and pretending otherwise would be the kind of filler he objected to.
-Two routes get there, and both need a decision:
+15 dialogue items now, in nine of the twelve languages: English 6 (State
+Department), French 2, German 1, Italian 1, Spanish 1, Portuguese 1, Russian 1,
+Korean 1, Chinese 1 (all Wikibooks, CC BY-SA 4.0). Arabic, Turkish and Japanese
+still have no dialogue: their Wikibooks pages are phrase lists and grammar
+tables, not conversations, and I did not dress a phrase list up as a dialogue.
 
-1. **Wikibooks (CC BY-SA 4.0)** - graded dialogues exist for all twelve
-   languages, roughly 3-8 per language at A1-B1. Cost: attribution plus a
-   share-alike obligation on each adapted dialogue (the dialogue becomes freely
-   reusable, including by a competitor). Volume: +10 conversations per language
-   is realistic in about a day of extraction and level-checking.
-2. **FSI (public domain)** - real dialogues with tapes, 11 languages, no
-   share-alike at all. Cost: the student texts are page scans. The OCR is not
-   usable as-is ("dispenseme" for "dispénseme", columns interleaved). Each
-   dialogue has to be typed from the scan, roughly 20-40 minutes each. Volume:
-   +10 conversations per language in about a week of typing.
+Two routes remain for those three languages, and both cost real work:
 
-Recommendation: Wikibooks for breadth now, FSI transcription for the items worth
-keeping premium. Do not mix the two in one item.
+1. **FSI (public domain)** - real dialogues with tapes for Arabic, Turkish and
+   Japanese, no share-alike. The student texts are page scans; the OCR is not
+   usable as-is ("dispenseme" for "dispenseme", columns interleaved). Each
+   dialogue has to be typed from the scan, roughly 20-40 minutes each.
+2. **A different Wikibooks book** - the Arabic and Turkish books on Wikibooks
+   have no dialogue pages at all, so this route is closed for them until
+   someone writes one.
+
+For the other nine languages, more dialogues are a matter of finding more
+lesson pages and parsing each book's own format: the four imported in the last
+pass were in tables, not speaker lists, which is why a plain scan missed them.
 
 ## Realistic counts if the plan is executed
 
