@@ -6,39 +6,40 @@ audit), `content/OPEN_SOURCES.json` (machine-readable), `content/library/10-open
 
 ## What this batch adds
 
-41 items across all twelve languages, every one traceable to a named source and
+54 items across all twelve languages, every one traceable to a named source and
 licence. Nothing is machine translated, nothing is paraphrased from a source
 without saying so, and no item is labelled above the level its own text supports.
 
 | lang | reading | dialogue | listening | conversation | writing | total |
 |---|---|---|---|---|---|---|
 | `en` | 4 | 6 | - | - | - | 10 |
-| `es` | 2 | - | 2 | - | - | 4 |
-| `fr` | 2 | - | - | - | - | 2 |
-| `de` | 1 | - | 1 | 2 | 3 | 7 |
-| `it` | 2 | - | 2 | - | - | 4 |
-| `pt` | 2 | - | - | - | - | 2 |
-| `ru` | 1 | - | 1 | - | - | 2 |
-| `ar` | 1 | - | - | - | - | 1 |
+| `es` | 2 | 1 | 2 | - | - | 5 |
+| `fr` | 2 | 2 | - | - | - | 4 |
+| `de` | 1 | 1 | 2 | 2 | 3 | 9 |
+| `it` | 2 | 1 | 2 | - | - | 5 |
+| `pt` | 2 | 1 | - | - | - | 3 |
+| `ru` | 1 | 1 | 1 | - | - | 3 |
+| `ar` | 2 | - | - | - | - | 2 |
 | `tr` | 2 | - | - | - | - | 2 |
-| `ja` | 2 | - | - | - | - | 2 |
-| `ko` | 2 | - | - | - | - | 2 |
-| `zh` | 2 | - | 1 | - | - | 3 |
+| `ja` | 2 | - | 2 | - | - | 4 |
+| `ko` | 2 | 1 | - | - | - | 3 |
+| `zh` | 2 | 1 | 1 | - | - | 4 |
 
 | lang | A0 | A1 | A2 | B1 | B2 | C1 |
 |---|---|---|---|---|---|---|
 | `en` | - | 2 | 6 | 2 | - | - |
-| `es` | - | - | - | 2 | 2 | - |
-| `fr` | - | - | - | 1 | 1 | - |
-| `de` | - | 1 | 3 | 1 | - | 2 |
-| `it` | - | - | - | 3 | 1 | - |
-| `pt` | - | - | - | - | - | 2 |
-| `ru` | - | - | - | 2 | - | - |
-| `ar` | - | - | - | - | - | 1 |
+| `es` | - | - | 1 | 2 | 2 | - |
+| `fr` | - | 2 | - | 1 | 1 | - |
+| `de` | - | 1 | 4 | 1 | - | 3 |
+| `it` | - | 1 | - | 3 | 1 | - |
+| `pt` | - | 1 | - | - | - | 2 |
+| `ru` | - | 1 | - | 2 | - | - |
+| `ar` | - | - | - | - | - | 2 |
 | `tr` | - | - | - | - | 2 | - |
-| `ja` | - | - | - | - | - | 2 |
-| `ko` | - | - | - | - | - | 2 |
-| `zh` | - | - | - | - | - | 3 |
+| `ja` | - | - | - | - | - | 4 |
+| `ko` | - | 1 | - | - | - | 2 |
+| `zh` | - | 1 | - | - | - | 3 |
+
 By level it is honest about what public-domain material can actually do: the
 fables land at A2-B1, the literature at B2-C1, and **A0/A1 reading is still
 empty** because public-domain literature does not exist at that level. A0/A1 has
@@ -46,8 +47,8 @@ to come from a graded course (FSI unit 1-2, Deutsch im Blick Kapitel 1) or from
 authored material.
 
 **Audio is the real change.** Before this batch the listening library had zero
-audio files; the app spoke every transcript with TTS. Seven items now carry a
-real human recording, in five languages:
+audio files; the app spoke every transcript with TTS. Ten items now carry a
+real human recording, in six languages:
 
 | item | language | level | audio | length |
 |---|---|---|---|---|
@@ -58,6 +59,9 @@ real human recording, in five languages:
 | `op-ls-it-mosca-formica` | it | B1 | LibriVox, Favole libro IV | 2:29 |
 | `op-ls-ru-volk-zhuravl` | ru | B1 | LibriVox, Басни Эзопа | 1:13 |
 | `op-ls-zh-sunzi-zuozhan` | zh | C1 | LibriVox, 孫子兵法 | 2:26 |
+| `op-ls-ja-toshishun-1` | ja | C1 | LibriVox, 杜子春 一 | 3:12 |
+| `op-ls-ja-toshishun-2` | ja | C1 | LibriVox, 杜子春 二 | 4:17 |
+| `op-ls-de-trakl-winterdaemmerung` | de | C1 | LibriVox, Gedichte (Trakl) | 1:10 |
 
 Each one's transcript is the text of the same recording, taken from the edition
 the LibriVox page names as its source, so the audio and the words match.
@@ -85,31 +89,32 @@ the LibriVox page names as its source, so the audio and the words match.
 * **Spanish, Italian, Russian** gain readings plus listening with audio.
 * **French, Portuguese** gain readings only.
 * **Arabic, Turkish, Japanese, Korean, Chinese** gain readings (two each except
-  Arabic's one) and, for Chinese, one audio episode. Their listening libraries
+  Arabic's one) Chinese one audio episode, and Korean one A1 dialogue from Wikibooks, which proves the share-alike route end to end. Their listening libraries
   are still TTS-only apart from Chinese.
 * **A0 and A1 are still empty in every language** for reading and listening.
   That is the gap a graded course fills, not literature.
 
-## Getting conversations from 25 to 35
+## Dialogues: where the count actually stands
 
-The example that matters to Abdo. This batch adds 6 English dialogues and 2
-German conversation topics; it does **not** reach +10 conversations in every
-language, and pretending otherwise would be the kind of filler he objected to.
-Two routes get there, and both need a decision:
+15 dialogue items now, in nine of the twelve languages: English 6 (State
+Department), French 2, German 1, Italian 1, Spanish 1, Portuguese 1, Russian 1,
+Korean 1, Chinese 1 (all Wikibooks, CC BY-SA 4.0). Arabic, Turkish and Japanese
+still have no dialogue: their Wikibooks pages are phrase lists and grammar
+tables, not conversations, and I did not dress a phrase list up as a dialogue.
 
-1. **Wikibooks (CC BY-SA 4.0)** - graded dialogues exist for all twelve
-   languages, roughly 3-8 per language at A1-B1. Cost: attribution plus a
-   share-alike obligation on each adapted dialogue (the dialogue becomes freely
-   reusable, including by a competitor). Volume: +10 conversations per language
-   is realistic in about a day of extraction and level-checking.
-2. **FSI (public domain)** - real dialogues with tapes, 11 languages, no
-   share-alike at all. Cost: the student texts are page scans. The OCR is not
-   usable as-is ("dispenseme" for "dispénseme", columns interleaved). Each
-   dialogue has to be typed from the scan, roughly 20-40 minutes each. Volume:
-   +10 conversations per language in about a week of typing.
+Two routes remain for those three languages, and both cost real work:
 
-Recommendation: Wikibooks for breadth now, FSI transcription for the items worth
-keeping premium. Do not mix the two in one item.
+1. **FSI (public domain)** - real dialogues with tapes for Arabic, Turkish and
+   Japanese, no share-alike. The student texts are page scans; the OCR is not
+   usable as-is ("dispenseme" for "dispenseme", columns interleaved). Each
+   dialogue has to be typed from the scan, roughly 20-40 minutes each.
+2. **A different Wikibooks book** - the Arabic and Turkish books on Wikibooks
+   have no dialogue pages at all, so this route is closed for them until
+   someone writes one.
+
+For the other nine languages, more dialogues are a matter of finding more
+lesson pages and parsing each book's own format: the four imported in the last
+pass were in tables, not speaker lists, which is why a plain scan missed them.
 
 ## Realistic counts if the plan is executed
 

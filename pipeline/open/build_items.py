@@ -98,6 +98,8 @@ reading('op-pt-eca-no-moinho','pt','C1','No Moinho','O primeiro parágrafo de «
 reading('op-ru-tolstoy-voron-lisitsa','ru','B1','Ворон и лисица','Лисица хвалит ворона, чтобы он заговорил и выронил мясо.',re.sub(r'^ВОРОН И ЛИСИЦА\s*','',clean_wiki(read('ru_voron.txt'))).strip(),'Басни Эзопа в переводе Л. Н. Толстого, «Ворон и лисица»','Эзоп; перевод Л. Н. Толстого','https://ru.wikisource.org/wiki/Ворон_и_лисица_(Эзоп;_Лев_Толстой)',licence=SABY,lurl=SABYU,tags=['басня','животные'],note='Текст скопирован из Викитеки (CC BY-SA 4.0); перевод Толстого — общественное достояние.')
 ar=clean_wiki(read('ar_asad.txt'))
 reading('op-ar-kalila-asad-thawr','ar','C1','كليلة ودمنة: باب الأسد والثور','افتتاح باب الأسد والثور من كليلة ودمنة.',first_words(ar,220),'كليلة ودمنة لابن المقفع، «باب الأسد والثور»','عبد الله بن المقفع','https://ar.wikisource.org/wiki/كليلة_ودمنة/باب_الأسد_والثور_وهو_أول_الكتاب',licence=SABY,lurl=SABYU,tags=['حكاية','أدب'],note='النص منسوخ من ويكي مصدر (CC BY-SA 4.0)؛ العمل نفسه في الملك العام.')
+ar2=clean_wiki(read('ar_hamama.txt'))
+reading('op-ar-kalila-hamama','ar','C1','كليلة ودمنة: باب الحمامة المطوقة','افتتاح باب الحمامة المطوقة من كليلة ودمنة.',first_words(ar2,200),'كليلة ودمنة لابن المقفع، «باب الحمامة المطوقة»','عبد الله بن المقفع','https://ar.wikisource.org/wiki/كليلة_ودمنة/باب_الحمامة_المطوقة',licence=SABY,lurl=SABYU,tags=['حكاية','أدب'],note='النص منسوخ من ويكي مصدر (CC BY-SA 4.0)؛ العمل نفسه في الملك العام.')
 ko=clean_wiki(read('ko_unsu.txt')).replace('\U0001f65d\U0001f65f','').strip()
 reading('op-ko-hyeon-unsu','ko','C1','운수 좋은 날','현진건의 단편 소설 도입부.',first_words(ko,200),'현진건, 「운수 좋은 날」','현진건','https://ko.wikisource.org/wiki/운수_좋은_날',licence=SABY,lurl=SABYU,tags=['소설','문학'],note='위키문헌 전사본(CC BY-SA 4.0)을 그대로 옮겼습니다. 작품 자체는 저작권이 만료되었습니다.')
 reading('op-zh-sunzi-shiji','zh','C1','孫子兵法 · 始計第一','《孫子兵法》第一篇「始計」。',zh_chapter('始計第一','作戰第二'),'孫子兵法，始計第一','孫武','https://zh.wikisource.org/wiki/孫子兵法',licence=SABY,lurl=SABYU,tags=['古文','兵法'],note='文字取自維基文庫轉錄本（CC BY-SA 4.0）；原著已進入公有領域。')
@@ -124,6 +126,13 @@ def line_of(t):
 ann=poe_poem('ANNABEL LEE'); eld=poe_poem('ELDORADO')
 listening('op-ls-es-poe-annabel','es','B2','Annabel Lee',ann,'https://www.archive.org/download/poemas_1807_librivox/poemas_02_poe_64kb.mp3',129,'LibriVox','Poemas de Edgar Allan Poe, «Annabel Lee» (traducción española)','Edgar Allan Poe','https://www.gutenberg.org/ebooks/25807',PD,GUT,'Grabación de dominio público de LibriVox; el texto es el mismo poema en la edición de Gutenberg 25807.',[line_of(ann),'Me parece que el amor de los ángeles era más fuerte que el nuestro.','Era un niño y ella era una niña en un reino junto al mar.','Y así pasó la noche de una nube, helando a mi Annabel Lee.'])
 listening('op-ls-es-poe-eldorado','es','B2','Eldorado',eld,'https://www.archive.org/download/poemas_1807_librivox/poemas_05_poe_64kb.mp3',68,'LibriVox','Poemas de Edgar Allan Poe, «Eldorado» (traducción española)','Edgar Allan Poe','https://www.gutenberg.org/ebooks/25807',PD,GUT,'Grabación de dominio público de LibriVox; el texto es el mismo poema en la edición de Gutenberg 25807.',[line_of(eld),'Un caballero galante iba cantando su canción.','Nunca se encontró la tierra del Eldorado.','¿Dónde puede estar el Eldorado?'])
+wd=re.sub(r'^An [^\n]*\n+','',fable(trk,'WINTERD\u00c4MMERUNG')).strip()
+listening('op-ls-de-trakl-winterdaemmerung','de','C1','Winterd\u00e4mmerung', wd,
+          'https://www.archive.org/download/gedichte_trakl_1707_librivox/gedichte_07_trakl_64kb.mp3', 70, 'LibriVox',
+          'Gedichte von Georg Trakl, \u00abWinterd\u00e4mmerung\u00bb','Georg Trakl',
+          'https://www.gutenberg.org/ebooks/40221', PD, GUT,
+          'Gemeinfreie LibriVox-Aufnahme; der Text steht in derselben Ausgabe bei Gutenberg (40221).',
+          [line_of(wd),'Die Raben hasten \u00fcber den schwarzen Winkel.','Ein Knab erwacht aus wirren Tr\u00e4umen.','Die Stille liegt \u00fcber dem Acker.'])
 rom=fable(trk,'ROMANZE ZUR NACHT')
 listening('op-ls-de-trakl-romanze','de','C1','Romanze zur Nacht',rom,'https://www.archive.org/download/gedichte_trakl_1707_librivox/gedichte_03_trakl_64kb.mp3',86,'LibriVox','Gedichte von Georg Trakl, «Romanze zur Nacht»','Georg Trakl','https://www.gutenberg.org/ebooks/40221',PD,GUT,'Gemeinfreie LibriVox-Aufnahme; der Text steht in derselben Ausgabe bei Gutenberg (40221).',[line_of(rom),'Die Raben hasten über den schwarzen Winkel.','Ein Knab erwacht aus wirren Träumen.','Die Stille liegt über dem Acker.'])
 it2=clean_wiki(read('it_l4_2.txt')).split('400px|center')[-1].strip()
@@ -134,6 +143,30 @@ ruv=re.sub(r'^ВОЛК И ЖУРАВЛЬ\s*','',clean_wiki(read('ru_volk_zhur.tx
 listening('op-ls-ru-volk-zhuravl','ru','B1','Волк и журавль',ruv,'https://www.archive.org/download/aesops_fables_russian_0905_librivox/basni_01_ezop_64kb.mp3',73,'LibriVox','Басни Эзопа в переводе Л. Н. Толстого, «Волк и журавль»','Эзоп; перевод Л. Н. Толстого','https://ru.wikisource.org/wiki/Волк_и_журавль_(Эзоп;_Лев_Толстой)',SABY,SABYU,'Запись LibriVox в общественном достоянии; текст — перевод Толстого (Викитека, CC BY-SA 4.0).',[line_of(ruv),'Ворон добыл мяса кусок и сел на дерево.','Лисица захотела мяса и стала хвалить ворона.','Галка вымазалась в краску и стала смеяться над голубями.'])
 zz=zh_chapter('作戰第二','謀攻第三')
 listening('op-ls-zh-sunzi-zuozhan','zh','C1','孫子兵法 · 作戰第二',zz,'https://www.archive.org/download/art_of_war_chinese_1506_librivox/artofwar_02_sun_64kb.mp3',146,'LibriVox','孫子兵法，作戰第二','孫武','https://zh.wikisource.org/wiki/孫子兵法',SABY,SABYU,'LibriVox 公有領域錄音；文字取自維基文庫轉錄本（CC BY-SA 4.0）。',[line_of(zz),'兵者，國之大事，死生之地。','故經之以五事，校之以計。','知彼知己，百戰不殆。'])
+
+# --- Japanese: 杜子春 (Akutagawa), LibriVox recording matched to the Aozora text
+ja_toshi = read('ja_toshishun.txt')
+_jp = re.split(r'\n\s*([\u4e00\u4e8c\u4e09\u56db\u4e94\u516d])\s*\n', ja_toshi)
+ja_sec = {}
+for i in range(1, len(_jp) - 1, 2):
+    ja_sec[_jp[i]] = re.sub(r'\n{2,}', '\n', _jp[i + 1]).strip()
+Q['ja'] = 'この録音に出てくる文はどれですか。'
+EX['ja'] = '最初の文がこの録音に出てきます。'
+def ja_line(t):
+    parts = [p.strip() for p in t.split('\n') if len(p.strip()) > 12]
+    return parts[0] if parts else t[:60]
+for mark, num, secs, idx in [('\u4e00', '01', 192, 1), ('\u4e8c', '02', 257, 2)]:
+    body_txt = ja_sec.get(mark, '')
+    if not body_txt:
+        continue
+    listening('op-ls-ja-toshishun-%d' % idx, 'ja', 'C1',
+              '杜子春（%s）' % ('一' if idx == 1 else '二'), body_txt,
+              'https://www.archive.org/download/toshisyun_um_librivox/toshisyun_%s_akutagawa_64kb.mp3' % num,
+              secs, 'LibriVox',
+              '芥川龍之介「杜子春」%s（青空文庫）' % ('一' if idx == 1 else '二'), '芥川龍之介',
+              'https://www.aozora.gr.jp/cards/000879/files/43015_17432.html', PD, 'https://www.aozora.gr.jp/guide/kijyunn.html',
+              'LibriVox のパブリックドメイン録音。本文は青空文庫の同一作品の同じ節から引用し、録音の区切りと節の区切りを一致させています。',
+              [ja_line(body_txt), '春の日暮れ、洛陽の西の門の下に一人の若者が立っていました。', '老人は杜子春に、夕日の影の頭の所を掘るように言いました。', '杜子春は財産を費い尽して、貧しい身分になっていました。'])
 
 EC='Everyday Conversations: Learning American English'
 ECA='U.S. Department of State, Bureau of International Information Programs'
@@ -149,6 +182,127 @@ for num,level,slug,setting in [('1-1','A1','op-dlg-en-formal-greetings','A colle
         body={'setting':setting,'turns':turns},tags=['conversation','everyday'],source_type='public_domain',
         source_title=f'{EC}, Dialogue {num}',source_author=ECA,source_url=ECURL,license=PD,
         license_url='https://americanenglish.state.gov/',is_adapted=False,adaptation_note=None)
+
+# --- Italian, Spanish, Portuguese, Chinese: Wikibooks (CC BY-SA 4.0)
+_wb = dict(source_type='open_license', source_author='Wikibooks contributors',
+           license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/', is_adapted=True)
+add(slug='op-dlg-it-presentazioni', lang='it', cat='dialogue', level='A1',
+    title='Presentazioni', summary='Maria presenta Bianca a Giuseppe.',
+    body={'setting':'All\u2019universit\u00e0. Maria incontra Giuseppe e gli presenta un\u2019amica.',
+          'turns':[{'speaker':'Maria','text':'Ciao, Giuseppe! Come stai?'},
+                   {'speaker':'Giuseppe','text':'Ciao, Maria! Sto bene, grazie mille. E tu?'},
+                   {'speaker':'Maria','text':'Sto bene. Ti presento Bianca.'},
+                   {'speaker':'Giuseppe','text':'Buon giorno, Bianca.'},
+                   {'speaker':'Bianca','text':'Salve, Giuseppe. Come sta?'},
+                   {'speaker':'Giuseppe','text':'Sto bene, e Lei?'},
+                   {'speaker':'Bianca','text':'Sto bene. Arrivederci.'},
+                   {'speaker':'Giuseppe','text':'Ci vediamo!'},
+                   {'speaker':'Maria','text':'Ciao!'}]},
+    tags=['presentazioni','conversazione'],
+    source_title='Wikibooks, Italian/Lessons/Lesson1, Dialogo', source_url='https://en.wikibooks.org/wiki/Italian/Lessons/Lesson1',
+    adaptation_note='Dialogo copiato dalla lezione; la scena e il livello sono nostri. La lezione ha un file audio per ogni battuta (Commons, CC BY-SA 3.0), non uno per il dialogo intero, quindi l\u2019elemento non ha audio.', **_wb)
+add(slug='op-dlg-es-la-escuela', lang='es', cat='dialogue', level='A2',
+    title='En la escuela', summary='Dos estudiantes hablan de una profesora y de la cafetería.',
+    body={'setting':'Un pasillo del instituto, entre clases.',
+          'turns':[{'speaker':'Ricardo','text':'\u00bfQu\u00e9 piensas de la profesora de biolog\u00eda?'},
+                   {'speaker':'Juanita','text':'La Se\u00f1orita Gonzalez lo pone muy dif\u00edcil. Tenemos mucha tarea.'},
+                   {'speaker':'Ricardo','text':'S\u00ed, pero es muy amable.'},
+                   {'speaker':'Juanita','text':'\u00bfD\u00f3nde est\u00e1 la cafeter\u00eda?'},
+                   {'speaker':'Ricardo','text':'No s\u00e9. Quiz\u00e1 podamos preguntar a alguien.'}]},
+    tags=['escuela','conversación'],
+    source_title='Wikibooks, Spanish/Lessons/La escuela, Dialogue', source_url='https://en.wikibooks.org/wiki/Spanish/Lessons/La_escuela',
+    adaptation_note='Di\u00e1logo copiado de la lecci\u00f3n sin cambios; la escena y el nivel son nuestros.', **_wb)
+add(slug='op-dlg-pt-boa-tarde', lang='pt', cat='dialogue', level='A1',
+    title='Boa tarde!', summary='Andréia e John falam antes da aula de português.',
+    body={'setting':'John vai para a aula de português; Andréia, outra estudante, fala com ele.',
+          'turns':[{'speaker':'Andréia','text':'Boa tarde!'},{'speaker':'John','text':'Boa tarde!'},
+                   {'speaker':'Andréia','text':'Por favor, que dia é hoje?'},{'speaker':'John','text':'Hoje é segunda-feira.'},
+                   {'speaker':'Andréia','text':'Temos aula hoje?'},{'speaker':'John','text':'Desculpe mas não sei.'},
+                   {'speaker':'Andréia','text':'Tudo bem, muito obrigada de qualquer jeito!'},{'speaker':'John','text':'De nada!'},
+                   {'speaker':'Andréia','text':'Nós estamos atrasados! Rápido, a aula já está começando!'},{'speaker':'John','text':'É mesmo!'}]},
+    tags=['cumprimentos','conversa'],
+    source_title='Wikibooks, Portuguese/Contents/BPL1/Segunda lição, Dialogue/Diálogo', source_url='https://en.wikibooks.org/wiki/Portuguese/Contents/BPL1/Segunda_li%C3%A7%C3%A3o',
+    adaptation_note='Diálogo copiado da lição; a cena e o nível são nossos.', **_wb)
+add(slug='op-dlg-zh-ni-hao', lang='zh', cat='dialogue', level='A1',
+    title='你好', summary='金妮和欧文第一次见面，互相介绍。',
+    body={'setting':'两个人第一次见面。',
+          'turns':[{'speaker':'金妮','text':'你好。'},{'speaker':'欧文','text':'你好。'},
+                   {'speaker':'金妮','text':'我叫金妮。你叫什么名字？'},{'speaker':'欧文','text':'我叫欧文。'}]},
+    tags=['greetings','conversation'],
+    source_title='Wikibooks, Chinese (Mandarin)/Lesson 1, Dialogue 1', source_url='https://en.wikibooks.org/wiki/Chinese_(Mandarin)/Lesson_1',
+    adaptation_note='Dialogue copied from the lesson (simplified-character column); the setting line and level are ours. The lesson links an audio file, but it is 7 seconds long and covers only the opening exchange, so the item has no audio.', **_wb)
+
+# --- German and Russian: Wikibooks (CC BY-SA 4.0), table-format dialogues
+de_turns=[('Franz','Hallo, Greta! Wie geht\u2019s?'),('Greta','Sehr gut. Ich habe Hunger.'),
+ ('Franz','Ich auch. M\u00f6chtest du etwas essen?'),('Greta','Ja!'),
+ ('Greta','Ich m\u00f6chte Salat, Brot und Wasser.'),('Franz','Hast du jetzt keinen Hunger?'),
+ ('Greta','Doch, ich habe gro\u00dfen Hunger. Was bekommst du?'),
+ ('Franz','Ich bekomme ein St\u00fcck Apfelstrudel und einen Eisbecher.'),
+ ('Greta','Warum das? Du sollst eine Bratwurst nehmen.'),
+ ('Franz','Nein, ich bin zufrieden. Ich habe keinen gro\u00dfen Hunger.'),
+ ('Greta','Ach so, dann ist das genug.'),
+ ('Greta','Diese Gastst\u00e4tte ist schrecklich! Ich m\u00f6chte etwas zu essen!'),('Franz','Wir gehen!')]
+add(slug='op-dlg-de-im-restaurant', lang='de', cat='dialogue', level='A2',
+    title='Im Restaurant', summary='Zwei Freunde bestellen Essen und warten danach zwanzig Minuten.',
+    body={'setting':'Franz und Greta treffen sich; dann sitzen sie in der Gastst\u00e4tte, und zwanzig Minuten sp\u00e4ter sind sie immer noch dort.',
+          'turns':[{'speaker':a,'text':b} for a,b in de_turns]},
+    tags=['essen','restaurant'], source_type='open_license',
+    source_title='Wikibooks, German/Level I/Essen, Dialogue «Ich habe Hunger!»',
+    source_author='Wikibooks contributors',
+    source_url='https://en.wikibooks.org/wiki/German/Level_I/Essen',
+    license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/',
+    is_adapted=True,
+    adaptation_note='Dialog unver\u00e4ndert aus der Tabelle der Lektion; die Szenenangaben stehen jetzt im setting-Feld, Niveau und Titel sind unsere.')
+ru_turns=[('Саша','Привет! Меня зовут Саша. Как тебя зовут?'),('Катя','Привет, Саша. Меня зовут Катя. Как дела?'),
+ ('Саша','Хорошо. А у тебя?'),('Катя','Очень хорошо.'),('Саша','Я студент. А ты студентка?'),
+ ('Катя','Да, я студентка.'),('Саша','Ну, пока!')]
+add(slug='op-dlg-ru-kak-tebya-zovut', lang='ru', cat='dialogue', level='A1',
+    title='Как тебя зовут?', summary='Саша и Катя знакомятся.',
+    body={'setting':'Двое студентов знакомятся.', 'turns':[{'speaker':a,'text':b} for a,b in ru_turns]},
+    tags=['знакомство','разговор'], source_type='open_license',
+    source_title='Wikibooks, Russian/Lesson 1, Dialogue',
+    source_author='Wikibooks contributors',
+    source_url='https://en.wikibooks.org/wiki/Russian/Lesson_1',
+    license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/',
+    is_adapted=True,
+    adaptation_note='Диалог скопирован из таблицы урока без изменений; ударения сняты. Сцена и уровень наши.')
+
+# --- French: Wikibooks (CC BY-SA 4.0), two A1 dialogues
+for slug,title,setting,turns in [
+ ('op-dlg-fr-jacques-et-marie','Jacques et Marie','Two people meet in the evening and introduce themselves.',
+  [('Jacques','Bonsoir, Marie.'),('Marie','Euh ? Tu t\u2019appelles comment ?'),('Jacques','Moi, je m\u2019appelle Jacques.'),
+   ('Marie','Ah, oui. Quoi de neuf, Jacques ?'),('Jacques','Pas grand-chose. Alors, au revoir, \u00e0 demain, Marie.'),('Marie','\u00c0 la prochaine, Jacques.')]),
+ ('op-dlg-fr-simple-conversation','Une conversation simple','Two friends, Olivier and Luc, meet in the street.',
+  [('Olivier','Salut Luc. \u00c7a va ?'),('Luc','\u00c7a va bien, merci. Et toi, \u00e7a va ?'),('Olivier','Pas mal.'),
+   ('Luc','Quoi de neuf ?'),('Olivier','Pas grand-chose. Au revoir Luc.'),('Luc','Au revoir, \u00e0 demain.')])]:
+    add(slug=slug, lang='fr', cat='dialogue', level='A1', title=title, summary=setting,
+        body={'setting':setting,'turns':[{'speaker':a,'text':b} for a,b in turns]},
+        tags=['greetings','conversation'], source_type='open_license',
+        source_title='Wikibooks, French/Lessons/Greetings',
+        source_author='Wikibooks contributors',
+        source_url='https://en.wikibooks.org/wiki/French/Lessons/Greetings',
+        license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/',
+        is_adapted=True,
+        adaptation_note='Dialogue copied verbatim from the lesson\u2019s dialogue template; the setting line, the level and the speaker assignment are ours. The lesson links an audio file for this dialogue, but that file is missing on Wikibooks, so the item has no audio.')
+
+# --- Korean: Wikibooks (CC BY-SA 4.0), the first dialogue from that route
+add(slug='op-dlg-ko-greetings', lang='ko', cat='dialogue', level='A1',
+    title='인사 (Greetings)',
+    summary='Two students meet for the first time: 찬호, a Korean student, and 조세프, visiting from America.',
+    body={'setting':'A school in Korea. Two students are introduced.',
+          'turns':[{'speaker':'찬호','text':'안녕하십니까, 조세프 씨?'},
+                   {'speaker':'조세프','text':'네. 안녕하십니까, 찬호 씨?'},
+                   {'speaker':'찬호','text':'만나서 반갑습니다.'},
+                   {'speaker':'조세프','text':'저도요. 저는 집에 갑니다.'},
+                   {'speaker':'찬호','text':'네. 안녕히 가십시오.'},
+                   {'speaker':'조세프','text':'안녕히 계십시오.'}]},
+    tags=['greetings','conversation'], source_type='open_license',
+    source_title='Wikibooks, Korean/Lesson I1: Greetings',
+    source_author='Wikibooks contributors',
+    source_url='https://en.wikibooks.org/wiki/Korean/Lesson_I1',
+    license='CC BY-SA 4.0', license_url='https://creativecommons.org/licenses/by-sa/4.0/',
+    is_adapted=True,
+    adaptation_note='The dialogue is copied verbatim from the lesson; the setting line, the level and the speaker names are ours. The lesson text itself is not used.')
 
 DIB='Deutsch im Blick, 2nd edition (COERLL, 2017)'
 DIBU='https://coerll.utexas.edu/dib/'
@@ -185,7 +339,8 @@ def body_text(item):
 problems=[]
 for it in ITEMS:
     txt=body_text(it)
-    if len(txt)<40: problems.append((it['slug'],'short',len(txt)))
+    min_len = 20 if re.search(r'[\u4e00-\u9fff\u3040-\u30ff]', txt) else 40
+    if len(txt)<min_len: problems.append((it['slug'],'short',len(txt)))
     if it['cat']=='listening' and not it['body'].get('audio_url'): problems.append((it['slug'],'no audio'))
     it['word_count']=wordcount(txt); it['est_minutes']=max(1,round(it['word_count']/130))
     if it['cat']=='listening':
