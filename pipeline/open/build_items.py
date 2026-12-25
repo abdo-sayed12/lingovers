@@ -185,6 +185,22 @@ for num,level,slug,setting in [('1-1','A1','op-dlg-en-formal-greetings','A colle
 
 # --- Arabic: FSI Saudi Arabic (Urban Hijazi) Basic Course, transcribed from the scan
 FSI_AR='https://archive.org/details/arabic-language-fsi-saudi-arabic-basic-course-urban-hijazi-dialect-student-text'
+add(slug='op-dlg-ar-marhaba', lang='ar', cat='dialogue', level='A1',
+    title='مرحبا', summary='تحية وسؤال عن الحال.',
+    body={'setting':'شخصان يتلاقيان في الصباح.',
+          'turns':[{'speaker':'أ','text':'مرحبا.'},
+                   {'speaker':'ب','text':'مرحبا. كيف حالك؟'},
+                   {'speaker':'أ','text':'طيب، الحمد لله. و إنت؟'},
+                   {'speaker':'ب','text':'أنا طيب، الحمد لله.'},
+                   {'speaker':'أ','text':'يا هلا.'},
+                   {'speaker':'ب','text':'أهلا بيك.'}]},
+    tags=['تحية','حوار'], source_type='public_domain',
+    source_title='FSI Saudi Arabic Basic Course (Urban Hijazi Dialect), Lesson 1, Dialogue, p. 1',
+    source_author='Foreign Service Institute', source_url=FSI_AR,
+    license=PD, license_url='https://www.law.cornell.edu/uscode/text/17/105',
+    is_adapted=True,
+    adaptation_note='الحوار منسوخ من صفحة الدرس الممسوحة؛ كتبته بالحروف العربية دون التشكيل، وأبقيت الصيغ العامية (إنت، طيب، يا هلا، أهلا بيك) كما في الدرس. المتحدثان A وB صارا أ وب. المستوى ووصف المشهد من عندنا.')
+
 add(slug='op-dlg-ar-ziyara', lang='ar', cat='dialogue', level='A1',
     title='زيارة بيت', summary='زيارة بيت: السلام والتعريف بالسيد أحمد ومستر سميث.',
     body={'setting':'زيارة إلى بيت. ثلاثة أشخاص: المضيف والسيد أحمد ومستر سميث.',

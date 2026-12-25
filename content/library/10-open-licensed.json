@@ -1577,6 +1577,53 @@
   ],
   "dialogue": [
    {
+    "slug": "op-dlg-ar-marhaba",
+    "title": "مرحبا",
+    "level": "A1",
+    "summary": "تحية وسؤال عن الحال.",
+    "body": {
+     "setting": "شخصان يتلاقيان في الصباح.",
+     "turns": [
+      {
+       "speaker": "أ",
+       "text": "مرحبا."
+      },
+      {
+       "speaker": "ب",
+       "text": "مرحبا. كيف حالك؟"
+      },
+      {
+       "speaker": "أ",
+       "text": "طيب، الحمد لله. و إنت؟"
+      },
+      {
+       "speaker": "ب",
+       "text": "أنا طيب، الحمد لله."
+      },
+      {
+       "speaker": "أ",
+       "text": "يا هلا."
+      },
+      {
+       "speaker": "ب",
+       "text": "أهلا بيك."
+      }
+     ]
+    },
+    "tags": [
+     "تحية",
+     "حوار"
+    ],
+    "source_type": "public_domain",
+    "source_title": "FSI Saudi Arabic Basic Course (Urban Hijazi Dialect), Lesson 1, Dialogue, p. 1",
+    "source_author": "Foreign Service Institute",
+    "source_url": "https://archive.org/details/arabic-language-fsi-saudi-arabic-basic-course-urban-hijazi-dialect-student-text",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.law.cornell.edu/uscode/text/17/105",
+    "is_adapted": true,
+    "adaptation_note": "الحوار منسوخ من صفحة الدرس الممسوحة؛ كتبته بالحروف العربية دون التشكيل، وأبقيت الصيغ العامية (إنت، طيب، يا هلا، أهلا بيك) كما في الدرس. المتحدثان A وB صارا أ وب. المستوى ووصف المشهد من عندنا."
+   },
+   {
     "slug": "op-dlg-ar-ziyara",
     "title": "زيارة بيت",
     "level": "A1",

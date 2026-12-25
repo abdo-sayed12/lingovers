@@ -6,7 +6,7 @@ audit), `content/OPEN_SOURCES.json` (machine-readable), `content/library/10-open
 
 ## What this batch adds
 
-58 items across all twelve languages, every one traceable to a named source and
+59 items across all twelve languages, every one traceable to a named source and
 licence. Nothing is machine translated, nothing is paraphrased from a source
 without saying so, and no item is labelled above the level its own text supports.
 
@@ -19,7 +19,7 @@ without saying so, and no item is labelled above the level its own text supports
 | `it` | 2 | 1 | 2 | - | - | 5 |
 | `pt` | 2 | 1 | - | - | - | 3 |
 | `ru` | 1 | 1 | 1 | - | - | 3 |
-| `ar` | 2 | 1 | - | - | - | 3 |
+| `ar` | 2 | 2 | - | - | - | 4 |
 | `tr` | 2 | 3 | - | - | - | 5 |
 | `ja` | 2 | - | 2 | - | - | 4 |
 | `ko` | 2 | 1 | - | - | - | 3 |
@@ -34,7 +34,7 @@ without saying so, and no item is labelled above the level its own text supports
 | `it` | - | 1 | - | 3 | 1 | - |
 | `pt` | - | 1 | - | - | - | 2 |
 | `ru` | - | 1 | - | 2 | - | - |
-| `ar` | - | 1 | - | - | - | 2 |
+| `ar` | - | 2 | - | - | - | 2 |
 | `tr` | - | 2 | 1 | - | 2 | - |
 | `ja` | - | - | - | - | - | 4 |
 | `ko` | - | 1 | - | - | - | 2 |
