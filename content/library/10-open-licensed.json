@@ -1,0 +1,1389 @@
+{
+ "_meta": {
+  "_note": "Open-licensed material merged into the LingoVerse library. Every item names its real source and licence; nothing is machine translated or invented. Regenerate with pipeline/open/build_items.py and emit.py.",
+  "sources_register": "content/OPEN_SOURCES.json",
+  "licence_register": "content/OPEN_LICENCES.md"
+ },
+ "en": {
+  "reading": [
+   {
+    "slug": "op-en-aesop-fox-and-grapes",
+    "title": "The Fox and the Grapes",
+    "level": "A2",
+    "summary": "A hungry fox tries to reach some grapes and decides they were not worth it.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Fox and the Grapes",
+       "content": "A hungry Fox saw some fine bunches of Grapes hanging from a vine that\nwas trained along a high trellis, and did his best to reach them by\njumping as high as he could into the air. But it was all in vain, for\nthey were just out of reach: so he gave up trying, and walked away\nwith an air of dignity and unconcern, remarking, \"I thought those\nGrapes were ripe, but I see now they are quite sour.\""
+      }
+     ]
+    },
+    "tags": [
+     "fable",
+     "animals"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Aesop's Fables, a new translation (V. S. Vernon Jones), 'The Fox and the Grapes'",
+    "source_author": "Aesop",
+    "source_url": "https://www.gutenberg.org/ebooks/11339",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-en-aesop-lion-and-mouse",
+    "title": "The Lion and the Mouse",
+    "level": "A2",
+    "summary": "A mouse promises to help a lion, and keeps the promise.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Lion and the Mouse",
+       "content": "A Lion asleep in his lair was waked up by a Mouse running over his\nface. Losing his temper he seized it with his paw and was about to\nkill it. The Mouse, terrified, piteously entreated him to spare its\nlife. \"Please let me go,\" it cried, \"and one day I will repay you for\nyour kindness.\" The idea of so insignificant a creature ever being\nable to do anything for him amused the Lion so much that he laughed\naloud, and good-humouredly let it go. But the Mouse's chance came,\nafter all. One day the Lion got entangled in a net which had been\nspread for game by some hunters, and the Mouse heard and recognised\nhis roars of anger and ran to the spot. Without more ado it set to\nwork to gnaw the ropes with its teeth, and succeeded before long in\nsetting the Lion free. \"There!\" said the Mouse, \"you laughed at me\nwhen I promised I would repay you: but now you see, even a Mouse can\nhelp a Lion.\""
+      }
+     ]
+    },
+    "tags": [
+     "fable",
+     "animals"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Aesop's Fables, a new translation (V. S. Vernon Jones), 'The Lion and the Mouse'",
+    "source_author": "Aesop",
+    "source_url": "https://www.gutenberg.org/ebooks/11339",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-en-aesop-north-wind-and-sun",
+    "title": "The North Wind and the Sun",
+    "level": "B1",
+    "summary": "Two forces compete to make a traveller take off his coat.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The North Wind and the Sun",
+       "content": "A dispute arose between the North Wind and the Sun, each claiming\nthat he was stronger than the other. At last they agreed to try their\npowers upon a traveller, to see which could soonest strip him of his\ncloak. The North Wind had the first try; and, gathering up all his\nforce for the attack, he came whirling furiously down upon the man,\nand caught up his cloak as though he would wrest it from him by one\nsingle effort: but the harder he blew, the more closely the man\nwrapped it round himself. Then came the turn of the Sun. At first he\nbeamed gently upon the traveller, who soon unclasped his cloak and\nwalked on with it hanging loosely about his shoulders: then he shone\nforth in his full strength, and the man, before he had gone many\nsteps, was glad to throw his cloak right off and complete his journey\nmore lightly clad.\n\n    Persuasion is better than force"
+      }
+     ]
+    },
+    "tags": [
+     "fable",
+     "weather"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Aesop's Fables, a new translation (V. S. Vernon Jones), 'The North Wind and the Sun'",
+    "source_author": "Aesop",
+    "source_url": "https://www.gutenberg.org/ebooks/11339",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-en-aesop-crow-and-pitcher",
+    "title": "The Crow and the Pitcher",
+    "level": "A2",
+    "summary": "A thirsty crow works out how to raise the water in a jug.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Crow and the Pitcher",
+       "content": "A thirsty Crow found a Pitcher with some water in it, but so little\nwas there that, try as she might, she could not reach it with her\nbeak, and it seemed as though she would die of thirst within sight of\nthe remedy. At last she hit upon a clever plan. She began dropping\npebbles into the Pitcher, and with each pebble the water rose a little\nhigher until at last it reached the brim, and the knowing bird was\nenabled to quench her thirst.\n\n    Necessity is the mother of invention."
+      }
+     ]
+    },
+    "tags": [
+     "fable",
+     "animals"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Aesop's Fables, a new translation (V. S. Vernon Jones), 'The Crow and the Pitcher'",
+    "source_author": "Aesop",
+    "source_url": "https://www.gutenberg.org/ebooks/11339",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   }
+  ],
+  "dialogue": [
+   {
+    "slug": "op-dlg-en-formal-greetings",
+    "title": "Formal Greetings",
+    "level": "A1",
+    "summary": "A college corridor. A student introduces a friend to a professor.",
+    "body": {
+     "setting": "A college corridor. A student introduces a friend to a professor.",
+     "turns": [
+      {
+       "speaker": "James",
+       "text": "Good morning, Professor Austin, how are you doing?"
+      },
+      {
+       "speaker": "Professor Austin",
+       "text": "Good morning, James. I am doing well. And you?"
+      },
+      {
+       "speaker": "James",
+       "text": "I’m great, thank you. This is my friend Emma. She is thinking about applying to this college. She has a few questions. Would you mind telling us about the process, please?"
+      },
+      {
+       "speaker": "Professor Austin",
+       "text": "Hello, Emma! It’s a pleasure to meet you. I’m more than happy to speak with you. Please stop by my office next week."
+      },
+      {
+       "speaker": "Emma",
+       "text": "It’s a pleasure to meet you, professor. Thank you so much for helping us."
+      },
+      {
+       "speaker": "Professor Austin",
+       "text": "Don’t mention it. Hopefully, I will be able to answer your questions!"
+      }
+     ]
+    },
+    "tags": [
+     "conversation",
+     "everyday"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Everyday Conversations: Learning American English, Dialogue 1-1",
+    "source_author": "U.S. Department of State, Bureau of International Information Programs",
+    "source_url": "https://americanenglish.state.gov/resources/everyday-conversations-learning-american-english",
+    "license": "Public domain (United States)",
+    "license_url": "https://americanenglish.state.gov/",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-dlg-en-informal-greetings",
+    "title": "Informal Greetings and Farewells",
+    "level": "A1",
+    "summary": "Two friends meet in the street.",
+    "body": {
+     "setting": "Two friends meet in the street.",
+     "turns": [
+      {
+       "speaker": "Jane",
+       "text": "Hi, Helen! How’s it going?"
+      },
+      {
+       "speaker": "Helen",
+       "text": "Fine, thanks — and you?"
+      },
+      {
+       "speaker": "Jane",
+       "text": "Just fine. Where are you off to?"
+      },
+      {
+       "speaker": "Helen",
+       "text": "To the library. I’ve got a history exam next week and need to start studying. Ugh."
+      },
+      {
+       "speaker": "Jane",
+       "text": "Oh, no. Well, I’ll see you later then. Good luck!"
+      },
+      {
+       "speaker": "Helen",
+       "text": "Thanks. See you later."
+      }
+     ]
+    },
+    "tags": [
+     "conversation",
+     "everyday"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Everyday Conversations: Learning American English, Dialogue 1-2",
+    "source_author": "U.S. Department of State, Bureau of International Information Programs",
+    "source_url": "https://americanenglish.state.gov/resources/everyday-conversations-learning-american-english",
+    "license": "Public domain (United States)",
+    "license_url": "https://americanenglish.state.gov/",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-dlg-en-ordering-a-meal",
+    "title": "Ordering a Meal",
+    "level": "A2",
+    "summary": "A restaurant table, just after being seated.",
+    "body": {
+     "setting": "A restaurant table, just after being seated.",
+     "turns": [
+      {
+       "speaker": "Waiter",
+       "text": "Hello, I’ll be your waiter today. Can I start you off with something to drink?"
+      },
+      {
+       "speaker": "Ralph",
+       "text": "Yes. I’ll have iced tea, please."
+      },
+      {
+       "speaker": "Anna",
+       "text": "And I’ll have lemonade."
+      },
+      {
+       "speaker": "Waiter",
+       "text": "OK. Are you ready to order, or do you need a few minutes?"
+      },
+      {
+       "speaker": "Ralph",
+       "text": "I think we’re ready. I’ll have the tomato soup to start, and the roast beef with mashed potatoes and peas."
+      },
+      {
+       "speaker": "Waiter",
+       "text": "How do you want the beef — rare, medium, or well done?"
+      },
+      {
+       "speaker": "Ralph",
+       "text": "Well done, please."
+      },
+      {
+       "speaker": "Anna",
+       "text": "And I’ll just have the fish, with potatoes and a salad."
+      }
+     ]
+    },
+    "tags": [
+     "conversation",
+     "everyday"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Everyday Conversations: Learning American English, Dialogue 2-1",
+    "source_author": "U.S. Department of State, Bureau of International Information Programs",
+    "source_url": "https://americanenglish.state.gov/resources/everyday-conversations-learning-american-english",
+    "license": "Public domain (United States)",
+    "license_url": "https://americanenglish.state.gov/",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-dlg-en-at-the-doctor",
+    "title": "At the Doctor’s Office",
+    "level": "B1",
+    "summary": "A doctor’s office.",
+    "body": {
+     "setting": "A doctor’s office.",
+     "turns": [
+      {
+       "speaker": "Doctor",
+       "text": "What seems to be the problem?"
+      },
+      {
+       "speaker": "Cathy",
+       "text": "Well, I have a bad cough and a sore throat. I also have a headache."
+      },
+      {
+       "speaker": "Doctor",
+       "text": "How long have you had these symptoms?"
+      },
+      {
+       "speaker": "Cathy",
+       "text": "About three days now. And I’m really tired, too."
+      },
+      {
+       "speaker": "Doctor",
+       "text": "Hmm. It sounds like you’ve got the flu. Take aspirin every four hours and get plenty of rest. Make sure you drink lots of fluids. Call me if you’re still sick next week."
+      },
+      {
+       "speaker": "Cathy",
+       "text": "OK, thanks."
+      }
+     ]
+    },
+    "tags": [
+     "conversation",
+     "everyday"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Everyday Conversations: Learning American English, Dialogue 2-2",
+    "source_author": "U.S. Department of State, Bureau of International Information Programs",
+    "source_url": "https://americanenglish.state.gov/resources/everyday-conversations-learning-american-english",
+    "license": "Public domain (United States)",
+    "license_url": "https://americanenglish.state.gov/",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-dlg-en-asking-directions",
+    "title": "Asking Directions",
+    "level": "A2",
+    "summary": "A street corner in an unfamiliar town.",
+    "body": {
+     "setting": "A street corner in an unfamiliar town.",
+     "turns": [
+      {
+       "speaker": "Mark",
+       "text": "Excuse me. Could you tell me where the library is?"
+      },
+      {
+       "speaker": "Nancy",
+       "text": "Yes, it’s that way. You go three blocks to Washington Street, then turn right. It’s on the corner, across from the bank."
+      },
+      {
+       "speaker": "Mark",
+       "text": "Thanks! I’ve only been in town a few days, so I really don’t know my way around yet."
+      },
+      {
+       "speaker": "Nancy",
+       "text": "Oh, I know how you feel. We moved here a year ago, and I still don’t know where everything is!"
+      }
+     ]
+    },
+    "tags": [
+     "conversation",
+     "everyday"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Everyday Conversations: Learning American English, Dialogue 2-3",
+    "source_author": "U.S. Department of State, Bureau of International Information Programs",
+    "source_url": "https://americanenglish.state.gov/resources/everyday-conversations-learning-american-english",
+    "license": "Public domain (United States)",
+    "license_url": "https://americanenglish.state.gov/",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-dlg-en-transportation",
+    "title": "Transportation",
+    "level": "A2",
+    "summary": "Two colleagues leaving work.",
+    "body": {
+     "setting": "Two colleagues leaving work.",
+     "turns": [
+      {
+       "speaker": "Joyce",
+       "text": "Should we take a taxi or a bus to the mall?"
+      },
+      {
+       "speaker": "Bill",
+       "text": "Let’s take a bus. It’s impossible to get a taxi during rush hour."
+      },
+      {
+       "speaker": "Joyce",
+       "text": "Isn’t that a bus stop over there?"
+      },
+      {
+       "speaker": "Bill",
+       "text": "Yes ... Oh! There’s a bus now. We’ll have to run to catch it."
+      },
+      {
+       "speaker": "Joyce",
+       "text": "Oh, no! We just missed it."
+      },
+      {
+       "speaker": "Bill",
+       "text": "No problem. There’ll be another one in 10 minutes. L ANGUAGE NOTES • Should we … or …? Is a way of asking “Which is better?” “Should” is used to ask • I sn’t that This is a negative question. The speaker expects an affirmative answer. It for an opinion. Note that we do not say “Will” here. is used to check information. • Take a taxi or a bus? The word “or” signals a choice here. Notice the rising • Bus stop is a compound noun, with the main stress on the first word. intonation on taxi (the first choice) and falling intonation on bus (the second choice). • Oh! is an exclamation used to express alarm or surprise. • Let’s (Let us) means “I think we should do this.” • Oh, no! is an expression used to express disappointment. • Rush hour is the time of day when most people are going to or from work. In most • We just missed it here means “We arrived a moment too late to get the bus.” American cities, rush hour is from about 7:30 to 9:00 a.m. and from about 4:30 to Notice the emphasis on “just” to show the very recent past. 6:30 p.m. Notice that “rush hour” is a compound noun, with the main stress on the first word. • No problem here means “It doesn’t matter.” Pastimes and Activities"
+      }
+     ]
+    },
+    "tags": [
+     "conversation",
+     "everyday"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Everyday Conversations: Learning American English, Dialogue 2-10",
+    "source_author": "U.S. Department of State, Bureau of International Information Programs",
+    "source_url": "https://americanenglish.state.gov/resources/everyday-conversations-learning-american-english",
+    "license": "Public domain (United States)",
+    "license_url": "https://americanenglish.state.gov/",
+    "is_adapted": false,
+    "adaptation_note": null
+   }
+  ]
+ },
+ "es": {
+  "reading": [
+   {
+    "slug": "op-es-samaniego-cigarra",
+    "title": "La Cigarra y la Hormiga",
+    "level": "B1",
+    "summary": "La cigarra cantó todo el verano y en invierno no tiene qué comer.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "La Cigarra y la Hormiga",
+       "content": "Cantando la Cigarra,\nPasó el verano entero\nSin hacer provisiones\nAllá para el invierno.\nLos fríos la obligaron\nÁ guardar el silencio,\nY á acogerse al abrigo\nDe su estrecho aposento.\nVióse desproveída[15]\nDel preciso sustento,\nSin mosca, sin gusano,\nSin trigo, sin centeno.\nHabitaba la Hormiga\nAllí tabique en medio[16],\nY con mil expresiones\nDe atención y respeto\nLa dijo:--Doña Hormiga,\nPues que en vuestros graneros\nSobran las provisiones\nPara vuestro alimento,\nPrestad alguna cosa\nCon que viva este invierno\nEsta triste Cigarra,\nQue alegre en otro tiempo,\nNunca conoció el daño,\nNunca supo temerlo.\nNo dudéis en prestarme,\nQue fielmente prometo\nPagaros con ganancias,\nPor el nombre que tengo.--\nLa codiciosa Hormiga\nRespondió con denuedo,\nOcultando á la espalda\nLas llaves del granero:\n--¡Yo prestar lo que gano\nCon un trabajo inmenso!\nDíme pues, holgazana,\n¿Qué has hecho en el buen tiempo?\n--Yo, dijo la Cigarra,\nÁ todo pasajero\nCantaba alegremente\nSin cesar ni un momento.\n--¡Hola! ¿conque cantabas\nCuando yo andaba al remo[17]?\nPues ahora que yo como,\nBaila ¡pese á tu cuerpo!\nFÁBULA III\n[imagen]\nEl Muchacho y la Fortuna.\nÁ la orilla de un pozo,\nSobre la fresca hierba,\nUn incauto mancebo[18]\nDormía á pierna suelta.\nGritóle la Fortuna:\n--Insensato, despierta;\n¿No ves que ahogarte puedes\nÁ poco que te muevas?\nPor ti y otros canallas\nÁ veces me motejan,\nLos unos de inconstante,\nY los otros de adversa.\n_Reveses de fortuna\nLlamáis á las miserias:\n¿Por qué, si son reveses\nDe la conducta necia?_\nFÁBULA IV\n[imagen]\nLa Codorniz.\nPresa en estrecho lazo\nLa Codorniz sencilla\nDaba quejas al aire,\nYa tarde arrepentida.\n--¡Ay de mí miserable,\nInfeliz avecilla[19],\nQue antes cantaba libre,\nY ya lloro cautiva!\nPerdí mi nido amado,\nPerdí en él mis delicias;\nAl fin perdílo todo,\nPues que perdí la vida.\n¿Por qué desg"
+      }
+     ]
+    },
+    "tags": [
+     "fábula",
+     "animales"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Fábulas de Félix María Samaniego, «La Cigarra y la Hormiga»",
+    "source_author": "Félix María Samaniego",
+    "source_url": "https://www.gutenberg.org/ebooks/55206",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-es-samaniego-leon-y-raton",
+    "title": "El León y el Ratón",
+    "level": "B1",
+    "summary": "Un ratón pequeño salva a un león grande.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "El León y el Ratón",
+       "content": "Estaba un Ratoncillo aprisionado\nEn las garras de un León: el desdichado\nEn la tal ratonera no fué preso\nPor ladrón de tocino ni de queso,\nSino porque con otros molestaba\nAl León que en su retiro descansaba.\nPide perdón llorando su insolencia;\nAl oír implorar la real clemencia,\nResponde el rey en majestuoso tono:\n(No dijera más Tito)--Te perdono.\nPoco después, cazando el León, tropieza\nEn una red oculta en la maleza;\nQuiere salir, mas queda prisionero:\nAtronando la selva, ruge fiero.\nEl libre Ratoncillo, que lo siente,\nCorriendo llega, roe[222] diligente\nLos nudos de la red, de tal manera,\nQue al fin rompió los grillos de la fiera.\n_Conviene al poderoso\nPara[223] los infelices ser piadoso:\nTal vez se puede[224] ver necesitado\nDel auxilio de aquel más desdichado._\nFÁBULA XIII\n[imagen]\nLas Liebres y las Ranas.\nAsustadas las Liebres de un estruendo,\nEcharon á correr todas diciendo:\n«Á quien la vida cuesta tanto susto,\nLa muerte causará menos disgusto.»\nLlegan á una laguna de esta suerte\nÁ dar en lo profundo con la muerte.\nAl ver á tanta Rana, que asustada\nÁ las aguas se arroja á su llegada:\n«--¡Hola! dijo una Liebre[225] ¿con que hay otras\nTan tímidas que aun tiemblan de nosotras?\nPues suframos como ellas el destino»:\nConocieron sin más su desatino.\n_Así la suerte adversa es tolerable,\nComparada con otra miserable[226]._\nFÁBULA XIV\n[imagen]\nEl Gallo y el Zorro.\nUn Gallo muy maduro\nDe edad provecta, duros espolones,\nPacífico y seguro,\nSobre un árbol oía las razones\nDe un Zorro muy cortés y muy atento,\nMás elocuente cuanto más hambriento.\n--Hermano, le decía,\nYa cesó entre nosotros una guerra,\nQue cruel repartía\nSangre y plumas al viento y á la tierra:\nBaja, daré para perpetuo sello\nMis amorosos brazos á tu cuello.\n--Amigo de mi alma,\nResponde el Gallo, ¡qué placer inmenso\nEn deliciosa calma\nDeja esta vez mi espíritu suspenso!\nAllá bajo, allá voy tierno y ansioso\nÁ gozar en tu seno mi reposo;\nPero aguard"
+      }
+     ]
+    },
+    "tags": [
+     "fábula",
+     "animales"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Fábulas de Félix María Samaniego, «El León y el Ratón»",
+    "source_author": "Félix María Samaniego",
+    "source_url": "https://www.gutenberg.org/ebooks/55206",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   }
+  ],
+  "listening": [
+   {
+    "slug": "op-ls-es-poe-annabel",
+    "title": "Annabel Lee",
+    "level": "B2",
+    "summary": null,
+    "body": {
+     "turns": [
+      {
+       "speaker": "LibriVox",
+       "text": "Hace ya bastantes años, en un reino más\nallá de la mar vivía una niña que podéis conocer\ncon el nombre de Annabel Lee. Esa niña\nvivía sin ningún otro pensamiento que\namarme y ser amada por mí.\nYo era un niño y _ella_ era una niña en ese\nreino más allá de la mar; pero Annabel Lee\ny yo nos amábamos con un amor que era más\nque el amor; un amor tan poderoso que los\nserafines del cielo nos envidiaban, a ella y a mí.\nY esa fué la razón por la cual, hace ya bastante\ntiempo, en ese reino más allá de la mar\nun soplo descendió de una nube, y heló a mi\nbella Annabel Lee; de suerte que sus padres\nvinieron y se la llevaron lejos de mí para encerrarla\nen un sepulcro, en ese reino más allá de\nla mar.\nLos ángeles que en el cielo no se sentían ni\nla mitad de lo felices que éramos nosotros, nos\nenvidiaban nuestra alegría a ella y a mí. He ahí\nporque (como cada uno lo sabe en ese reino\nmás allá de la mar) un soplo descendió desde\nla noche de una nube, helando a mi Annabel\nLee.\nPero nuestro amor era más fuerte que el\namor de aquellos que nos aventajan en edad\ny en saber, y ni los ángeles del cielo ni los demonios\nde los abismos de la mar podrán separar\njamás mi alma del alma de la bella Annabel\nLee.\nPorque la luna jamás resplandece sin traerme\nrecuerdos de la bella Annabel Lee; y cuando\nlas estrellas se levantan, creo ver brillar los\nojos de la bella Annabel Lee; y así paso largas\nnoches ten"
+      }
+     ],
+     "quiz": {
+      "question": "¿Qué frase aparece en esta grabación?",
+      "options": [
+       "Hace ya bastantes años, en un reino más\nallá de la mar vivía una niña que podéis conocer\ncon el nombre de Annabel Lee.",
+       "Me parece que el amor de los ángeles era más fuerte que el nuestro.",
+       "Era un niño y ella era una niña en un reino junto al mar.",
+       "Y así pasó la noche de una nube, helando a mi Annabel Lee."
+      ],
+      "correct": 0,
+      "explanation": "La primera frase pertenece a esta grabación."
+     },
+     "audio_url": "https://www.archive.org/download/poemas_1807_librivox/poemas_02_poe_64kb.mp3",
+     "duration_seconds": 129,
+     "narrator": "LibriVox"
+    },
+    "tags": [
+     "audio",
+     "listening"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Poemas de Edgar Allan Poe, «Annabel Lee» (traducción española)",
+    "source_author": "Edgar Allan Poe",
+    "source_url": "https://www.gutenberg.org/ebooks/25807",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": "Grabación de dominio público de LibriVox; el texto es el mismo poema en la edición de Gutenberg 25807."
+   },
+   {
+    "slug": "op-ls-es-poe-eldorado",
+    "title": "Eldorado",
+    "level": "B2",
+    "summary": null,
+    "body": {
+     "turns": [
+      {
+       "speaker": "LibriVox",
+       "text": "Brillantemente ataviado, un galante caballero,\nviajó largo tiempo al sol y a la sombra,\ncantando su canción, a la busca del Eldorado.\nPero llegó a viejo, el animoso caballero, y\nsobre su corazón cayó la noche porque en ninguna\nparte encontró la tierra del Eldorado.\nY al fin, cuando le faltaron las fuerzas, pudo\nhallar una sombra peregrina.--Sombra,--le\npreguntó--¿dónde podría estar esa tierra del\nEldorado?\n--«Más allá de las montañas de la Luna, en\nel fondo del valle de las sombras; cabalgad,\ncabalgad sin descanso--respondió la sombra,--si\nbuscáis el Eldorado....».\n1849."
+      }
+     ],
+     "quiz": {
+      "question": "¿Qué frase aparece en esta grabación?",
+      "options": [
+       "Brillantemente ataviado, un galante caballero,\nviajó largo tiempo al sol y a la sombra,\ncantando su canción, a la busca del Eldorado.",
+       "Un caballero galante iba cantando su canción.",
+       "Nunca se encontró la tierra del Eldorado.",
+       "¿Dónde puede estar el Eldorado?"
+      ],
+      "correct": 0,
+      "explanation": "La primera frase pertenece a esta grabación."
+     },
+     "audio_url": "https://www.archive.org/download/poemas_1807_librivox/poemas_05_poe_64kb.mp3",
+     "duration_seconds": 68,
+     "narrator": "LibriVox"
+    },
+    "tags": [
+     "audio",
+     "listening"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Poemas de Edgar Allan Poe, «Eldorado» (traducción española)",
+    "source_author": "Edgar Allan Poe",
+    "source_url": "https://www.gutenberg.org/ebooks/25807",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": "Grabación de dominio público de LibriVox; el texto es el mismo poema en la edición de Gutenberg 25807."
+   }
+  ]
+ },
+ "fr": {
+  "reading": [
+   {
+    "slug": "op-fr-lafontaine-cigale",
+    "title": "La Cigale et la Fourmi",
+    "level": "B1",
+    "summary": "La cigale a chanté tout l’été et demande à manger à la fourmi.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "La Cigale et la Fourmi",
+       "content": "La cigale, ayant chanté\n      Tout l'été,\n  Se trouva fort dépourvue\n  Quand la bise fut venue:\n  Pas un seul petit morceau\n  De mouche ou de vermisseau.\n  Elle alla crier famine\n  Chez la fourmi sa voisine,\n  La priant de lui prêter\n  Quelque grain pour subsister\n  Jusqu'à la saison nouvelle:\n  Je vous paîrai, lui dit-elle,\n  Avant l'oût, foi d'animal,\n  Intérêt et principal.\n  La fourmi n'est pas prêteuse;\n  C'est là son moindre défaut:\n  Que faisiez-vous au temps chaud?\n  Dit-elle à cette emprunteuse.--\n  Nuit et jour à tout venant\n  Je chantois, ne vous déplaise.--\n  Vous chantiez! j'en suis fort aise.\n  Hé bien! dansez maintenant.\n\n  [Illustration]\n\n  [Illustration]\n\n  II"
+      }
+     ]
+    },
+    "tags": [
+     "fable",
+     "animaux"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Fables de La Fontaine, livre I, « La Cigale et la Fourmi »",
+    "source_author": "Jean de La Fontaine",
+    "source_url": "https://www.gutenberg.org/ebooks/56327",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-fr-lafontaine-corbeau",
+    "title": "Le Corbeau et le Renard",
+    "level": "B2",
+    "summary": "Le renard flatte le corbeau pour lui prendre son fromage.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Le Corbeau et le Renard",
+       "content": "Maître corbeau, sur un arbre perché,\n          Tenoit en son bec un fromage.\n      Maître renard, par l'odeur alléché,\n          Lui tint à peu près ce langage:\n          Hé bonjour, monsieur du corbeau.\n  Que vous êtes joli! que vous me semblez beau!\n          Sans mentir, si votre ramage\n          Se rapporte à votre plumage,\n  Vous êtes le phénix des hôtes de ces bois.\n  A ces mots, le corbeau ne se sent pas de joie;\n          Et, pour montrer sa belle voix,\n  Il ouvre un large bec, laisse tomber sa proie.\n  Le renard s'en saisit, et dit: Mon bon monsieur,\n          Apprenez que tout flatteur\n      Vit aux dépens de celui qui l'écoute:\n  Cette leçon vaut bien un fromage, sans doute.\n          Le corbeau, honteux et confus,\n  Jura, mais un peu tard, qu'on ne l'y prendroit plus.\n\n  [Illustration]\n\n  [Illustration]\n\n  III"
+      }
+     ]
+    },
+    "tags": [
+     "fable",
+     "animaux"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Fables de La Fontaine, livre I, « Le Corbeau et le Renard »",
+    "source_author": "Jean de La Fontaine",
+    "source_url": "https://www.gutenberg.org/ebooks/56327",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   }
+  ]
+ },
+ "de": {
+  "reading": [
+   {
+    "slug": "op-de-trakl-raben",
+    "title": "Die Raben",
+    "level": "C1",
+    "summary": "Ein expressionistisches Gedicht über Raben, Stille und Verwesung.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Die Raben",
+       "content": "Über den schwarzen Winkel hasten\n   Am Mittag die Raben mit hartem Schrei.\n   Ihr Schatten streift an der Hirschkuh vorbei\n   Und manchmal sieht man sie mürrisch rasten.\n\n   O wie sie die braune Stille stören,\n   In der ein Acker sich verzückt,\n   Wie ein Weib, das schwere Ahnung berückt,\n   Und manchmal kann man sie keifen hören\n\n   Um ein Aas, das sie irgendwo wittern,\n   Und plötzlich richten nach Nord sie den Flug\n   Und schwinden wie ein Leichenzug\n   In Lüften, die von Wollust zittern."
+      }
+     ]
+    },
+    "tags": [
+     "gedicht",
+     "literatur"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Gedichte von Georg Trakl, «Die Raben»",
+    "source_author": "Georg Trakl",
+    "source_url": "https://www.gutenberg.org/ebooks/40221",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   }
+  ],
+  "listening": [
+   {
+    "slug": "op-ls-de-trakl-romanze",
+    "title": "Romanze zur Nacht",
+    "level": "C1",
+    "summary": null,
+    "body": {
+     "turns": [
+      {
+       "speaker": "LibriVox",
+       "text": "Einsamer unterm Sternenzelt\n   Geht durch die stille Mitternacht.\n   Der Knab aus Träumen wirr erwacht,\n   Sein Antlitz grau im Mond verfällt.\n\n   Die Närrin weint mit offnem Haar\n   Am Fenster, das vergittert starrt.\n   Im Teich vorbei auf süßer Fahrt\n   Ziehn Liebende sehr wunderbar.\n\n   Der Mörder lächelt bleich im Wein,\n   Die Kranken Todesgrausen packt.\n   Die Nonne betet wund und nackt\n   Vor des Heilands Kreuzespein.\n\n   Die Mutter leis' im Schlafe singt.\n   Sehr friedlich schaut zur Nacht das Kind\n   Mit Augen, die ganz wahrhaft sind.\n   Im Hurenhaus Gelächter klingt.\n\n   Beim Talglicht drunt' im Kellerloch\n   Der Tote malt mit weißer Hand\n   Ein grinsend Schweigen an die Wand.\n   Der Schläfer flüstert immer noch."
+      }
+     ],
+     "quiz": {
+      "question": "Welcher Satz kommt in dieser Aufnahme vor?",
+      "options": [
+       "Einsamer unterm Sternenzelt\n   Geht durch die stille Mitternacht.",
+       "Die Raben hasten über den schwarzen Winkel.",
+       "Ein Knab erwacht aus wirren Träumen.",
+       "Die Stille liegt über dem Acker."
+      ],
+      "correct": 0,
+      "explanation": "Die erste Zeile stammt aus dieser Aufnahme."
+     },
+     "audio_url": "https://www.archive.org/download/gedichte_trakl_1707_librivox/gedichte_03_trakl_64kb.mp3",
+     "duration_seconds": 86,
+     "narrator": "LibriVox"
+    },
+    "tags": [
+     "audio",
+     "listening"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Gedichte von Georg Trakl, «Romanze zur Nacht»",
+    "source_author": "Georg Trakl",
+    "source_url": "https://www.gutenberg.org/ebooks/40221",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": "Gemeinfreie LibriVox-Aufnahme; der Text steht in derselben Ausgabe bei Gutenberg (40221)."
+   }
+  ],
+  "conversation_topic": [
+   {
+    "slug": "op-ct-de-reiseziel",
+    "title": "Mein Reiseziel",
+    "level": "A2",
+    "summary": "Über Reiseziele sprechen und Gründe nennen.",
+    "body": {
+     "prompt": "Sprechen Sie mit anderen Studierenden in Ihrer Gruppe: Wohin möchten Sie reisen, und warum? Nennen Sie ein Ziel und zwei Gründe.",
+     "questions": [
+      "Wohin möchten Sie reisen?",
+      "Warum gerade dorthin: wegen der Sehenswürdigkeiten oder wegen der Aktivitäten?",
+      "Wer würde mit Ihnen reisen?",
+      "Was würden Sie dort unbedingt machen?"
+     ]
+    },
+    "tags": [
+     "reisen",
+     "sprechen"
+    ],
+    "source_type": "open_license",
+    "source_title": "Deutsch im Blick, 2nd edition (COERLL, 2017), Kapitel 6, Aktivität 14 «Mein Reiseziel»",
+    "source_author": "Zsuzsanna Abrams (COERLL)",
+    "source_url": "https://coerll.utexas.edu/dib/",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Die Aufgabe aus Kapitel 6 wurde gekürzt und in die Fragenform des Kurses gebracht."
+   },
+   {
+    "slug": "op-ct-de-begruessungen",
+    "title": "Begrüßungen vergleichen",
+    "level": "A1",
+    "summary": "Verschiedene Formen der Begrüßung im deutschsprachigen Raum.",
+    "body": {
+     "prompt": "Im Deutschen, Österreichischen und in der Schweiz grüßt man unterschiedlich. Sammeln Sie Begrüßungen und probieren Sie sie in einem kurzen Gespräch aus.",
+     "questions": [
+      "Wie begrüßen Sie eine Freundin, wie einen Lehrer?",
+      "Welche Begrüßung hören Sie in Deutschland, welche in Österreich?",
+      "Was sagen Sie am Morgen, was am Abend?",
+      "Welche Begrüßung aus Ihrer Sprache fehlt im Deutschen?"
+     ]
+    },
+    "tags": [
+     "begrüßung",
+     "sprechen"
+    ],
+    "source_type": "open_license",
+    "source_title": "Deutsch im Blick, 2nd edition (COERLL, 2017), Kapitel 1, Aktivität 32 «Sprechen Sie Deutsch?»",
+    "source_author": "Zsuzsanna Abrams (COERLL)",
+    "source_url": "https://coerll.utexas.edu/dib/",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Aus der Aufgabe zu Begrüßungen wurden Sprechfragen gebaut."
+   }
+  ],
+  "writing_topic": [
+   {
+    "slug": "op-wt-de-reisebericht",
+    "title": "Ihr eigener Reisebericht",
+    "level": "B1",
+    "summary": "Einen kurzen Reisebericht schreiben.",
+    "body": {
+     "prompt": "Schreiben Sie Ihren eigenen Reisebericht: Wohin sind Sie gereist, wie war die Reise, und was hat Sie überrascht?",
+     "guidance": [
+      "Schreiben Sie in der Vergangenheit.",
+      "Beschreiben Sie einen Ort mit zwei Adjektiven.",
+      "Beenden Sie den Bericht mit einer Empfehlung."
+     ],
+     "min_words": 120
+    },
+    "tags": [
+     "reisen",
+     "schreiben"
+    ],
+    "source_type": "open_license",
+    "source_title": "Deutsch im Blick, 2nd edition (COERLL, 2017), Kapitel 6, Abschnitt C «Ihr Reisebericht»",
+    "source_author": "Zsuzsanna Abrams (COERLL)",
+    "source_url": "https://coerll.utexas.edu/dib/",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Die Aufgabe wurde um Gliederungshinweise und eine Wortzahl ergänzt."
+   },
+   {
+    "slug": "op-wt-de-wetterbericht",
+    "title": "Ein Wetterbericht für Ihre Region",
+    "level": "A2",
+    "summary": "Wetter beschreiben und Ausdrücke aus dem Kapitel benutzen.",
+    "body": {
+     "prompt": "Schreiben Sie einen Wetterbericht für Ihre Region: Wie ist das Wetter heute, und wie wird es morgen?",
+     "guidance": [
+      "Benutzen Sie mindestens fünf Ausdrücke zum Wetter.",
+      "Nennen Sie Temperaturen.",
+      "Geben Sie einen Rat für morgen."
+     ],
+     "min_words": 60
+    },
+    "tags": [
+     "wetter",
+     "schreiben"
+    ],
+    "source_type": "open_license",
+    "source_title": "Deutsch im Blick, 2nd edition (COERLL, 2017), Kapitel 6, Aktivität 32 «Nun zu Ihnen!»",
+    "source_author": "Zsuzsanna Abrams (COERLL)",
+    "source_url": "https://coerll.utexas.edu/dib/",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Die Aufgabe wurde in die Prompt-Form des Kurses gebracht."
+   },
+   {
+    "slug": "op-wt-de-mitbringsel",
+    "title": "Ein Mitbringsel von der Reise",
+    "level": "A2",
+    "summary": "Vier bis fünf Sätze über ein Geschenk von einer Reise.",
+    "body": {
+     "prompt": "Bringen Sie jemandem etwas von einer Reise mit? Schreiben Sie vier bis fünf Sätze darüber, wem Sie was von Ihrer letzten Reise mitgebracht haben.",
+     "guidance": [
+      "Nennen Sie die Person und ihr Verhältnis zu Ihnen.",
+      "Sagen Sie, was es ist und warum gerade das.",
+      "Schreiben Sie, wie die Person reagiert hat."
+     ],
+     "min_words": 50
+    },
+    "tags": [
+     "reisen",
+     "schreiben"
+    ],
+    "source_type": "open_license",
+    "source_title": "Deutsch im Blick, 2nd edition (COERLL, 2017), Kapitel 6, Aufgabe «Und Sie? Bringen Sie jemandem etwas von einer Reise mit?»",
+    "source_author": "Zsuzsanna Abrams (COERLL)",
+    "source_url": "https://coerll.utexas.edu/dib/",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "is_adapted": true,
+    "adaptation_note": "Die Aufgabe wurde um drei Gliederungshinweise ergänzt."
+   }
+  ]
+ },
+ "it": {
+  "reading": [
+   {
+    "slug": "op-it-demarchi-leone-innamorato",
+    "title": "Il Leone innamorato",
+    "level": "B2",
+    "summary": "Un leone innamorato impara quanto costa rinunciare alla propria forza.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Il Leone innamorato",
+       "content": "Sévigné, tu che alle Grazie\nd’ogni grazia sei modello,\ntu che in cor ti vanti rigida\nquanto splende il viso bello,\ndeh! concedimi attenzione\nper il tempo d’una favola,\nnella quale mostrerò\ncome amor vinse il Leone.\n\nIo per pratica già so\nche a parlar d’amor a te\nnon si va senza pericolo.\nDal provar Iddio ti salvi\nquanto Amore sia terribile\nindomabile padrone!\nMa l’amor messo in canzone,\nche si umilia oggi al tuo piè,\npiù terribile non è.\n\nIn quel tempo che le bestie\nragionavan più d’adesso,\ni Leoni pretendevano\ncon noi stringer società.\n- Non ha forse, - essi dicevano, -\nnon ha forse il nostro sesso\nintelletto e forza ed anima\ncome l’uomo, e una criniera\nper di più che l’uom non ha? -\n\nUn mattin di primavera\nun Leone in una bella\npastorella s’incontrò,\ntanto bella che al pastore\nper isposa dimandò.\n\nDico il ver che il pover’omo\nsi aspettava forse un genero\npiù modesto e galantuomo:\nma poteva dir di no?\nEi temeva che la bestia\nnon andasse sulle furie:\no che, smessa la modestia,\nnon facesse uno sproposito\nla fanciulla, a cui non era,\ncome avvien, punto antipatico\nun amante ardito e forte\ne con tanto di criniera.\n\nPer venir dunque alle corte\ndisse il padre: - Anima mia,\nla fanciulla è così timida,\nche temer forse potria\ndelle dure tue carezze,\nde’ tuoi baci troppo ardenti.\nFatti prima rader l’unghia\ne limare un poco i denti -.\n\nPer non perder la dolcezza\nd’un amor che cieco il rende,\nl’animale innamorato\nal consiglio acconsentì;\nma un leone disarmato\nè un castello che si arrende.\nQuattro cani ed un bastone\nammazzarono il Leone.\n\nSempre Amor, se fuoco prende,\ntu vedrai finir così.\n\nfr:Fables (La Fontaine) orthographe modernisée/Livre IV/1"
+      }
+     ]
+    },
+    "tags": [
+     "favola",
+     "animali"
+    ],
+    "source_type": "open_license",
+    "source_title": "Favole di La Fontaine, libro quarto, I, traduzione di Emilio De Marchi",
+    "source_author": "Jean de La Fontaine; trad. Emilio De Marchi",
+    "source_url": "https://it.wikisource.org/wiki/Favole_(La_Fontaine)/Libro_quarto/I_-_Il_Leone_innamorato",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "Testo copiato dalla trascrizione di Wikisource (CC BY-SA 4.0); la traduzione di De Marchi è di pubblico dominio."
+   },
+   {
+    "slug": "op-it-demarchi-asino-cagnolino",
+    "title": "L’Asino e il Cagnolino",
+    "level": "B1",
+    "summary": "Un asino vuole fare le feste al padrone come un cagnolino.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "L’Asino e il Cagnolino",
+       "content": "Solo ai pochi che il Ciel ha in maggior cura\nè dato il dolce dono di natura\nd’esser cari e simpatici.\nContro il suo genio invan altri s’ingegna\ndi comparir amabile.\nUn spaccalegna è sempre un spaccalegna.\n\nUn Asino già fu, conta la favola,\nche, pensando di rendersi simpatico,\ndisse un giorno fra sé:\n\"Il Cagnolin, perché piccino, è il frugolo\nde’ padroni, che in grembo se lo stringono,\ne giusto ciò non è.\n\nA lui bocconi prelibati e zucchero,\nperché sa dar la zampa al suo padrone,\ne per ogni smorfietta una carezza:\ne a me, perché son bestia non avvezza\nai complimenti, sugo di bastone\".\n\nCosì disse fra sé la grossa bestia,\ne un dì che il suo padron sedeva a tavola,\nalzò una brutta zampa, e colla musica\npiù soave che ciuco modulò,\nal padroncin la guancia carezzò.\n\n- Oh! oh! quale carezza! oh quale musica!\nOlà, Martino, olà -.\nMartino accorre e subito\nballar con altra solfa me lo fa.\n\ncs:Bajky Lafonténovy/Osel a psík\nfr:L’Âne et le petit Chien\nvi:Lừa và Chó con"
+      }
+     ]
+    },
+    "tags": [
+     "favola",
+     "animali"
+    ],
+    "source_type": "open_license",
+    "source_title": "Favole di La Fontaine, libro quarto, V, traduzione di Emilio De Marchi",
+    "source_author": "Jean de La Fontaine; trad. Emilio De Marchi",
+    "source_url": "https://it.wikisource.org/wiki/Favole_(La_Fontaine)/Libro_quarto/V_-_L%27Asino_e_il_Cagnolino",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "Testo copiato dalla trascrizione di Wikisource (CC BY-SA 4.0)."
+   }
+  ],
+  "listening": [
+   {
+    "slug": "op-ls-it-pastore-mare",
+    "title": "Il Pastore e il Mare",
+    "level": "B1",
+    "summary": null,
+    "body": {
+     "turns": [
+      {
+       "speaker": "LibriVox",
+       "text": "Un Pastor sen vivea felicemente\ndel suo gregge da un pezzo in riva al mare,\ne s’anco non avea da scialacquare,\ndi quel poco vivea sicuramente.\n\nMa la vista di tanti bei tesori,\nche ogni giorno sbarcavan sulla sponda,\ntanto accese il suo cor, che a sé maggiori\nfortune procacciar volle sull’onda.\n\nVende il bel gregge, e tolti i capitali,\nin breve se li vide andare in fondo,\ne chi prima parea padron del mondo,\ntornò servo a guardar capre e maiali.\n\nSe prima egli era un Tirsi, un Melibeo,\npoco dopo restò Bartolomeo;\npur seppe tanto bene operar poi\nche in pochi anni rifece i cenci suoi.\n\nRifatti i cenci, quando dalle sponde\ndi nuovo il mar col suo splendor l’alletta,\n- Signor mar, - il Pastore gli risponde, -\ntu vorresti il denar, ma aspetta, aspetta!\n\nQuesto racconto è fatto per mostrare\nche un soldo in tasca ne val cento al vento,\nl’ambizïon, terribil come il mare,\ncoglie l’uomo e la barca a tradimento.\n\nNon ti fidar! per uno che si fida\nalzano i mille disperate strida;\nfortuna ti promette mari e monti,\nma come i venti i disastri son pronti.\n\nfr:Fables (La Fontaine) orthographe modernisée/Livre IV/2"
+      }
+     ],
+     "quiz": {
+      "question": "Quale frase compare in questa registrazione?",
+      "options": [
+       "Un Pastor sen vivea felicemente\ndel suo gregge da un pezzo in riva al mare,\ne s’anco non avea da scialacquare,\ndi quel poco vivea sicuramente.",
+       "Il mare in tempesta portò via ogni cosa.",
+       "Chi si fida della fortuna spesso resta deluso.",
+       "Il pastore contava le pecore per ingannare il tempo."
+      ],
+      "correct": 0,
+      "explanation": "La prima frase appartiene a questa registrazione."
+     },
+     "audio_url": "https://www.archive.org/download/favole_di_la_fontaine_04_pf_librivox/favole_02_libro04_lafontaine_64kb.mp3",
+     "duration_seconds": 97,
+     "narrator": "LibriVox"
+    },
+    "tags": [
+     "audio",
+     "listening"
+    ],
+    "source_type": "open_license",
+    "source_title": "Favole di La Fontaine, libro quarto, II, traduzione di Emilio De Marchi",
+    "source_author": "Jean de La Fontaine; trad. Emilio De Marchi",
+    "source_url": "https://it.wikisource.org/wiki/Favole_(La_Fontaine)/Libro_quarto/II_-_Il_Pastore_e_il_Mare",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "Registrazione di pubblico dominio (LibriVox); testo dalla trascrizione Wikisource (CC BY-SA 4.0)."
+   },
+   {
+    "slug": "op-ls-it-mosca-formica",
+    "title": "La Mosca e la Formica",
+    "level": "B1",
+    "summary": null,
+    "body": {
+     "turns": [
+      {
+       "speaker": "LibriVox",
+       "text": "- Dio grande degli dèi! -\ndicea la Mosca in odio alla Formica,\nche ardiva in grado gareggiar con lei.\n- E come mai può darsi\nche un animal sì vile e sì minuscolo\nalla figlia dell’aria osi eguagliarsi?\n\nIo frequento i palagi e siedo a tavola\ncon Giove e bevo il sangue dell’altare,\nmentre questa imbecille tisicuzza\nin tre giorni non mangia una pagliuzza,\nche fatica tre giorni a trasportare.\nÈ forse a te concesso,\npiccina, di sedere in testa ai re?\nE di volar in seno del bel sesso\ncom’è concesso a me?\n\nIo do spicco al candore naturale\ndelle belle donnine innamorate,\nche non credono d’essere acconciate\nsenza almeno una mosca artificiale;\nma tu, sciocca, con tutti i tuoi granai\nsempre una miserabile sarai -.\n\n- Or che avete adoprato la linguetta, -\nproruppe la pacifica formica,\n- è ben che anch’io vi dica\nche nei palagi siete maledetta:\nche il sangue dell’altare\nnon è poi quel nèttare che pare;\nche con egual discernimento e festa\ndei re volate e dei somari in testa,\nfinché la troppa lunga seccatura\nmorte improvvisa spesso vi procura.\n\nIn quanto al dir che siete l’ornamento\ndelle belle donnine civettuole,\nè un giuoco di parole,\nché poca gloria io vedo in verità,\nse un po’ di taffettà\na te somigli oppur somigli a me,\ne merito non c’è\nse della Mosca il nome gli si dà.\n\nE non si chiaman mosche i parassiti\ndei ricchi e dei conviti?\nDunque, amica, non far più la saccente,\ne non parlar sì forte.\nMosche e Mosconi, razza maledetta,\nnon stanno nelle sale della Corte:\ne questo sol vi aspetta\nche al cader delle foglie\nfinite poi di gel, di fame e in doglie.\n\nTranquilla in casa mia\nallora io men vivrò,\ncon pena e con fatica\nper valli e per montagne non andrò,\nché la prudenza è di fortuna amica.\nVorrei che tu potessi in tal maniera\nla falsa gloria scerner dalla vera.\n\nMa il tempo passa: il mio\nmagazzino non empio a ciarle inutili\ne nemmen la dispensa. Or dunque addio -.\n\ncs:Bajky Lafonténovy/Moucha a mravenec\nfr:La Mouche et la Fourmi"
+      }
+     ],
+     "quiz": {
+      "question": "Quale frase compare in questa registrazione?",
+      "options": [
+       "- Dio grande degli dèi!",
+       "La formica lavorava tutto il giorno.",
+       "D’inverno la mosca non trovò nulla da mangiare.",
+       "Chi non lavora d’estate patisce d’inverno."
+      ],
+      "correct": 0,
+      "explanation": "La prima frase appartiene a questa registrazione."
+     },
+     "audio_url": "https://www.archive.org/download/favole_di_la_fontaine_04_pf_librivox/favole_03_libro04_lafontaine_64kb.mp3",
+     "duration_seconds": 149,
+     "narrator": "LibriVox"
+    },
+    "tags": [
+     "audio",
+     "listening"
+    ],
+    "source_type": "open_license",
+    "source_title": "Favole di La Fontaine, libro quarto, III, traduzione di Emilio De Marchi",
+    "source_author": "Jean de La Fontaine; trad. Emilio De Marchi",
+    "source_url": "https://it.wikisource.org/wiki/Favole_(La_Fontaine)/Libro_quarto/III_-_La_Mosca_e_la_Formica",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "Registrazione di pubblico dominio (LibriVox); testo dalla trascrizione Wikisource (CC BY-SA 4.0)."
+   }
+  ]
+ },
+ "pt": {
+  "reading": [
+   {
+    "slug": "op-pt-eca-no-moinho",
+    "title": "No Moinho",
+    "level": "C1",
+    "summary": "O primeiro parágrafo de «No Moinho», de Eça de Queirós.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "No Moinho",
+       "content": "D. Maria da Piedade era considerada em toda a vila como «uma senhora modêlo». O vélho Nunes, director do correio, sempre que se falava nela, dizia, acariciando com autoridade os quatro pêlos da calva: --É uma santa! É o que ela é! A vila tinha quási orgulho na sua beleza delicada e tocante; era uma loura, de perfil fino, a pele eburnea, e os olhos escuros de um tom de violeta, a que as pestanas longas escureciam mais o brilho sombrio e doce. Morava ao fim da estrada, numa casa azul de três sacadas; e era, para a gente que às tardes ia fazer o giro até ao moinho, um encanto sempre novo vê-la por trás da vidraça, entre as cortinas de cassa, curvada sôbre a sua costura, vestida de preto, recolhida e séria. Poucas vezes saía. O marido, mais vélho que ela, era um inválido, sempre de cama, inutilizado por uma doença de espinha; havia anos que não descia à rua; avistavam-no às vezes tambêm à janela murcho e trôpego, agarrado à bengala, encolhido na _robe-de-chambre_, com uma face macilenta, a barba desleixada e com um barretinho de sêda enterrado melancólicamente até ao cachaço. Os filhos, duas rapariguitas e"
+      }
+     ]
+    },
+    "tags": [
+     "conto",
+     "literatura"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Contos de Eça de Queirós, «No Moinho»",
+    "source_author": "José Maria de Eça de Queirós",
+    "source_url": "https://www.gutenberg.org/ebooks/31347",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   },
+   {
+    "slug": "op-pt-eca-um-poeta-lyrico",
+    "title": "Um Poeta Lírico",
+    "level": "C1",
+    "summary": "O conto «Um Poeta Lírico», de Eça de Queirós, nas primeiras linhas.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Um Poeta Lírico",
+       "content": "Aqui está, simplesmente, sem frases e sem ornatos, a história triste do poeta Korriscosso. De todos os poetas líricos de que tenho notícia, é êste, certamente, o mais infeliz. Conheci-o em Londres, no hotel de Charing-Cross, uma madrugada regelada de dezembro. Tinha eu chegado do continente, prostrado por duas horas de Canal da Mancha... Ah! que mar! E era só uma brisa fresca de Noroeste: mas ali, no tombadilho, sob uma capa de oleado de que um marujo me tinha coberto, como se cobre um corpo morto, fustigado da neve e da vaga, oprimido por aquela treva tumultuosa que o paquete ia rompendo aos roncos e aos encontrões--parecia-me um tufão dos mares da China... Apenas entrei no hotel, gelado e estremunhado, corri ao vasto fogão do perístilo, e ali fiquei, saturando-me daquela paz quente em que a sala estava adormecida, com os olhos beatamente postos na boa brasa escarlate... E foi então que vi aquela figura esguia e longa, já de casaca e gravata branca, que do outro lado da chaminé, de pé, com a taciturna tristeza duma cegonha que scisma, olhava tambêm os carvões ardentes, com um guardanapo no braço. Mas o porteiro tinha rolado a minha bagagem, e"
+      }
+     ]
+    },
+    "tags": [
+     "conto",
+     "literatura"
+    ],
+    "source_type": "public_domain",
+    "source_title": "Contos de Eça de Queirós, «Um Poeta Lírico»",
+    "source_author": "José Maria de Eça de Queirós",
+    "source_url": "https://www.gutenberg.org/ebooks/31347",
+    "license": "Public domain (United States)",
+    "license_url": "https://www.gutenberg.org/policy/license.html",
+    "is_adapted": false,
+    "adaptation_note": null
+   }
+  ]
+ },
+ "ru": {
+  "reading": [
+   {
+    "slug": "op-ru-tolstoy-voron-lisitsa",
+    "title": "Ворон и лисица",
+    "level": "B1",
+    "summary": "Лисица хвалит ворона, чтобы он заговорил и выронил мясо.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Ворон и лисица",
+       "content": "Ворон добыл мяса кусок и сел на дерево. Захотелось лисице мяса, она подошла и говорит:\n\n— Эх, ворон, как посмотрю на тебя, — по твоему росту да красоте только бы тебе царем быть! И, верно, был бы царем, если бы у тебя голос был.\n\nВорон разинул рот и заорал что было мочи. Мясо упало. Лисица подхватила и говорит:\n\n— Ах, ворон, коли бы еще у тебя и ум был, быть бы тебе царем.\n\nКатегория:Басни Эзопа\nКатегория:Античная литература\nКатегория:Переводы, выполненные Львом Николаевичем Толстым\nКатегория:Проза Льва Николаевича Толстого\nКатегория:Русская проза\nКатегория:Рассказы\nКатегория:Литература 1875 года\nКатегория:Басни в прозе\n\ncs:Krkavec a liška\nel:Αισώπου Μύθοι/Κόραξ και αλώπηξ\nen:The Fox and the Crow\nes:La zorra y el cuervo gritón\nfr:Fables d’Ésope/Le Corbeau et le Renard\nla:Fabulae (Aesopus) - 15. De uulpe et coruo"
+      }
+     ]
+    },
+    "tags": [
+     "басня",
+     "животные"
+    ],
+    "source_type": "open_license",
+    "source_title": "Басни Эзопа в переводе Л. Н. Толстого, «Ворон и лисица»",
+    "source_author": "Эзоп; перевод Л. Н. Толстого",
+    "source_url": "https://ru.wikisource.org/wiki/Ворон_и_лисица_(Эзоп;_Лев_Толстой)",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "Текст скопирован из Викитеки (CC BY-SA 4.0); перевод Толстого — общественное достояние."
+   }
+  ],
+  "listening": [
+   {
+    "slug": "op-ls-ru-volk-zhuravl",
+    "title": "Волк и журавль",
+    "level": "B1",
+    "summary": null,
+    "body": {
+     "turns": [
+      {
+       "speaker": "LibriVox",
+       "text": "Подавился волк костью и не мог выперхнуть. Он подозвал журавля и сказал:\n\n«Ну-ка, ты, журавль, у тебя шея длинная, засунь ты мне в глотку голову и вытащи кость: я тебя награжу».\n\nЖуравль засунул голову, вытащил кость и говорит:\n\n«Давай же награду».\n\nВолк заскрипел зубами, да и говорит:\n\n«Или тебе мало награды, что я тебе голову не откусил, когда она у меня в зубах была?»\n\nКатегория:Басни Эзопа\nКатегория:Античная литература\nКатегория:Переводы, выполненные Львом Николаевичем Толстым\nКатегория:Проза Льва Николаевича Толстого\nКатегория:Русская проза\nКатегория:Рассказы\nКатегория:Литература 1875 года\nКатегория:Басни в прозе\nКатегория:Сказочный сюжет 76: Волк и журавль\n\nel:Αισώπου Μύθοι/Λύκος και ερωδιός\nen:The Wolf and the Crane\nes:El lobo y la grulla\nja:イソップ童話集/狼と鶴\nla:Fabulae (Aesopus) - 8. De lupo et grue"
+      }
+     ],
+     "quiz": {
+      "question": "Какая фраза звучит в этой записи?",
+      "options": [
+       "Подавился волк костью и не мог выперхнуть.",
+       "Ворон добыл мяса кусок и сел на дерево.",
+       "Лисица захотела мяса и стала хвалить ворона.",
+       "Галка вымазалась в краску и стала смеяться над голубями."
+      ],
+      "correct": 0,
+      "explanation": "Первая фраза звучит в этой записи."
+     },
+     "audio_url": "https://www.archive.org/download/aesops_fables_russian_0905_librivox/basni_01_ezop_64kb.mp3",
+     "duration_seconds": 73,
+     "narrator": "LibriVox"
+    },
+    "tags": [
+     "audio",
+     "listening"
+    ],
+    "source_type": "open_license",
+    "source_title": "Басни Эзопа в переводе Л. Н. Толстого, «Волк и журавль»",
+    "source_author": "Эзоп; перевод Л. Н. Толстого",
+    "source_url": "https://ru.wikisource.org/wiki/Волк_и_журавль_(Эзоп;_Лев_Толстой)",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "Запись LibriVox в общественном достоянии; текст — перевод Толстого (Викитека, CC BY-SA 4.0)."
+   }
+  ]
+ },
+ "ar": {
+  "reading": [
+   {
+    "slug": "op-ar-kalila-asad-thawr",
+    "title": "كليلة ودمنة: باب الأسد والثور",
+    "level": "C1",
+    "summary": "افتتاح باب الأسد والثور من كليلة ودمنة.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "كليلة ودمنة: باب الأسد والثور",
+       "content": "قال دبشليم الملك لبيدبا الفيلسوف، وهو رأس البراهمة: اضرب لنا مثلاً لمتحابين يقطع بينهما الكذوب المحتال، حتى يحملهما على العداوة والبغضاء. قال بيدبا: إذا ابتلي المتحابان بأن يدخل بينهما الكذوب المحتال، لم يلبثا أن يتقاطعا ويتدابرا. ومن أمثال ذلك أنه كان بأرض دستاوند رجلٌ شيخٌ وكان له ثلاثة بنين. فلما بلغوا أشدهم أسرفوا في مال أبيهم؛ ولم يكونوا احترفوا حرفةً يكسبون لأنفسهم بها خيراً. فلامهم أبوهم؛ ووعظهم على سوء فعلهم؛ وكان من قوله لهم: يا بني إن صاحب الدنيا يطلب ثلاثة أمور لن يدركها إلا بأربعة أشياء: أما الثلاثة التي يطلب، فالسعة في الرزق والمنزلة في الناس والزاد للآخرة؛ وأما الأربعة التي يحتاج إليها في درك هذه الثلاثة، فاكتساب المال من أحسن وجه يكون، ثم حسن القيام على ما اكتسب منه، ثم استثماره، ثم إنفاقه فيما يصلح المعيشة ويرضي الأهل والإخوان، فيعود عليه نفعه في الآخرة. فمن ضيع شيئاً من هذه الأحوال لم يدرك ما أراد من حاجته: لأنه إن لم يكتسب، لم يكن مالٌ يعيش به؛ وإن هو كان ذا مالٍ واكتسابٍ ثم لم يحسن القيام عليه، أوشك المال أن يفنى ويبقى معدماً؛ وإن هو وضعه ولم يستثمره، لم تنفعه قلة الإنفاق من سرعة الذهاب: كالكحل الذي لا يؤخذ منه إلا غبار الميل ثم هو مع ذلك سريعٌ فناؤه. وإن أنفقه في غير وجهه، ووضعه في غير موضعه، وأخطأ في مواضع استحقاقه، صار بمنزلة الفقير الذي لا مال له؛"
+      }
+     ]
+    },
+    "tags": [
+     "حكاية",
+     "أدب"
+    ],
+    "source_type": "open_license",
+    "source_title": "كليلة ودمنة لابن المقفع، «باب الأسد والثور»",
+    "source_author": "عبد الله بن المقفع",
+    "source_url": "https://ar.wikisource.org/wiki/كليلة_ودمنة/باب_الأسد_والثور_وهو_أول_الكتاب",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "النص منسوخ من ويكي مصدر (CC BY-SA 4.0)؛ العمل نفسه في الملك العام."
+   }
+  ]
+ },
+ "tr": {
+  "reading": [
+   {
+    "slug": "op-tr-seyfettin-kasagi",
+    "title": "Kaşağı",
+    "level": "B2",
+    "summary": "Ömer Seyfettin’in çocukluk anısı üzerine öyküsünün girişi.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Kaşağı",
+       "content": "Ahırın avlusunda oynarken aşağıda, gümüş söğütler altında görünmeyen derenin hazin şırıltısını işitirdik. Evimiz iç çitin büyük kestane ağaçları arkasında kaybolmuş gibiydi. Annem, İstanbul'a gittiği için benden bir yaş küçük olan kardeşim Hasan'la artık Dadaruh'un yanından hiç ayrılmıyorduk. Bu, babamın seyisi, ihtiyar bir adamdı. Sabahleyin erkenden ahıra koşuyorduk. En sevdiğimiz şey atlardı. Dadaruh'la beraber onları suya götürmek, çıplak sırtlarına binmek, ne doyulmaz bir zevkti. Hasan korkar, yalnız binemezdi. Dadaruh onu kendi önüne alırdı. Torbalara arpa koymak, yemliklere ot doldurmak, gübreleri kaldırmak eğlenceli bir oyundan ziyade, bizim hoşumuza gidiyordu. Hele tımar... Bu en zevkli şeydi. Dadaruh eline kaşağıyı alıp işe başladı mı, tıpkı... tık... tık... tık... tıpkı bir saat gibi... yerimde duramaz: — Ben de yapacağım! diye tuttururdum. O vakit Dadaruh, beni Tosun'un sırtına koyar, elime kaşağıyı verir, — Hadi yap! derdi. Bu demir aleti hayvanın üstüne sürter, fakat o uyumlu tıkırtıyı çıkaramazdım. — Kuyruğunu sallıyor mu? — Sallıyor. — Hani bakayım?.. Eğilirdim, uzanırdım. Lakin atın sağrısından kuyruğu görünmezdi. Her sabah ahıra gelir gelmez, At, ahır işlerinde yalnız tımarı beceremiyordum. Boyum atın karnına bile varmıyordu. Halbuki en keyifli, en eğlenceli şey buydu. Sanki kaşağının muntazam tıkırtısı Tosun'un hoşuna gidiyor, kulaklarını kısıyor, kuyruğunu kocaman bir püskül gibi sallıyordu. Tam tımar biteceğine yakın huysuzlanır,"
+      }
+     ]
+    },
+    "tags": [
+     "öykü",
+     "edebiyat"
+    ],
+    "source_type": "open_license",
+    "source_title": "Ömer Seyfettin, «Kaşağı»",
+    "source_author": "Ömer Seyfettin",
+    "source_url": "https://tr.wikisource.org/wiki/Kaşağı",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "Metin Vikikaynak transkripsiyonundan alınmıştır (CC BY-SA 4.0); eserin kendisi kamu malıdır."
+   },
+   {
+    "slug": "op-tr-seyfettin-kasagi-2",
+    "title": "Kaşağı (devamı)",
+    "level": "B2",
+    "summary": "Ömer Seyfettin’in öyküsünün devamı.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Kaşağı (devamı)",
+       "content": "o zaman Dadaruh, \"Höyt..\" diye sağrısına bir tokat indirir, sonra öteki atları tımara başlardı. Ben bir gün yalnız başıma kaldım. Hasan'la Dadaruh dere kenarına inmişlerdi. İçimde bir tımar etmek hırsı uyandı. Kaşağıyı aradım, bulamadım. Ahırın köşesinde Dadaruh'un penceresiz küçük bir odası vardı. Buraya girdim. Rafları aradım. Eyerlerin arasına falan baktım. Yok, yok! Yatağın altında, yeşil tahtadan bir sandık duruyordu. Onu açtım. Az daha sevincimden haykıracaktım. Annemin bir hafta önce İstanbul'dan gönderdiği hediyeler içinden çıkan fakfon kaşağı, pırıl pırıl parlıyordu. Hemen kaptım. Tosun'un yanına koştum. Karnına sürtmek istedim. Rahat durmuyordu. Gümüş gibi parlayan bu güzel kaşağının dişlerine baktım. Çok keskin, çok sivriydi. Biraz köreltmek için duvarın taşlarına sürtmeye başladım. Dişleri bozulunca tekrar tecrübe ettim. Gene atların hiçbiri durmuyordu. Kızdım. Öfkemi sanki kaşağıdan çıkarmak istedim. On adım ilerdeki çeşmeye koştum. Kaşağıyı yalağın taşına koydum. Yerden kaldırabileceğim en ağır bir taş bularak üstüne hızlı hızlı indirmeye başladım. İstanbul'dan gelen, ihtimal, Dadaruh'un kullanmaya kıyamadığı bu güzel kaşağıyı ezdim, parçaladım. Sonra yalağın içine attım. Babam, her sabah dışarıya giderken bir kere ahıra uğrar, öteye beriye bakardı. Ben o gün gene ahırda yalnızdım. Hasan evde hizmetçimiz Pervin'le kalmıştı. Babam çeşmeye bakarken, yalağın içinde kırılmış kaşağıyı gördü; Dadaruh'a haykırdı: Nefesim kesilecekti, bilmem neden, çok korkmuştum. Dadaruh şaşırdı,"
+      }
+     ]
+    },
+    "tags": [
+     "öykü",
+     "edebiyat"
+    ],
+    "source_type": "open_license",
+    "source_title": "Ömer Seyfettin, «Kaşağı» (devamı)",
+    "source_author": "Ömer Seyfettin",
+    "source_url": "https://tr.wikisource.org/wiki/Kaşağı",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "Metin Vikikaynak transkripsiyonundan alınmıştır (CC BY-SA 4.0)."
+   }
+  ]
+ },
+ "ja": {
+  "reading": [
+   {
+    "slug": "op-ja-soseki-wagahai",
+    "title": "吾輩は猫である（冒頭）",
+    "level": "C1",
+    "summary": "夏目漱石の小説の書き出し。",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "吾輩は猫である（冒頭）",
+       "content": "吾輩は猫である。名前はまだ無い。\n\n　どこで生れたかとんと見当がつかぬ。何でも薄暗いじめじめした所でニャーニャー泣いていた事だけは記憶している。吾輩はここで始めて人間というものを見た。しかもあとで聞くとそれは書生という人間中で一番獰悪な種族であったそうだ。この書生というのは時々我々を捕えて煮て食うという話である。しかしその当時は何という考もなかったから別段恐しいとも思わなかった。ただ彼の掌に載せられてスーと持ち上げられた時何だかフワフワした感じがあったばかりである。掌の上で少し落ちついて書生の顔を見たのがいわゆる人間というものの見始であろう。この時妙なものだと思った感じが今でも残っている。第一毛をもって装飾されべきはずの顔がつるつるしてまるで薬缶だ。その後猫にもだいぶ逢ったがこんな片輪には一度も出会わした事がない。のみならず顔の真中があまりに突起している。そうしてその穴の中から時々ぷうぷうと煙を吹く。どうも咽せぽくて実に弱った。これが人間の飲む煙草というものである事はようやくこの頃知った。\n\n　この書生の掌の裏でしばらくはよい心持に坐っておったが、しばらくすると非常な速力で運転し始めた。書生が動くのか自分だけが動くのか分らないが無暗に眼が廻る。胸が悪くなる。到底助からないと思っていると、どさりと音がして眼から火が出た。それまでは記憶しているがあとは何の事やらいくら考え出そうとしても分らない。\n\n　ふと気が付いて見ると書生はいない。たくさんおった兄弟が一疋も見えぬ。肝心の母親さえ姿を隠してしまった。その上今までの所とは違って無暗に明るい。眼を明いていられぬくらいだ。はてな何でも容"
+      }
+     ]
+    },
+    "tags": [
+     "小説",
+     "文学"
+    ],
+    "source_type": "open_license",
+    "source_title": "夏目漱石『吾輩は猫である』冒頭",
+    "source_author": "夏目漱石",
+    "source_url": "https://ja.wikisource.org/wiki/吾輩は猫である",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "本文はウィキソースの翻刻（CC BY-SA 4.0）から引用。作品自体はパブリックドメインです。"
+   },
+   {
+    "slug": "op-ja-soseki-wagahai-2",
+    "title": "吾輩は猫である（続き）",
+    "level": "C1",
+    "summary": "夏目漱石の小説の続きの部分。",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "吾輩は猫である（続き）",
+       "content": "子がおかしいと、のそのそ這い出して見ると非常に痛い。吾輩は藁の上から急に笹原の中へ棄てられたのである。\n\n　ようやくの思いで笹原を這い出すと向うに大きな池がある。吾輩は池の前に坐ってどうしたらよかろうと考えて見た。別にこれという分別も出ない。しばらくして泣いたら書生がまた迎に来てくれるかと考え付いた。ニャー、ニャーと試みにやって見たが誰も来ない。そのうち池の上をさらさらと風が渡って日が暮れかかる。腹が非常に減って来た。泣きたくても声が出ない。仕方がない、何でもよいから食物のある所まであるこうと決心をしてそろりそろりと池を左りに廻り始めた。どうも非常に苦しい。そこを我慢して無理やりに這って行くとようやくの事で何となく人間臭い所へ出た。ここへ這入ったら、どうにかなると思って竹垣の崩れた穴から、とある邸内にもぐり込んだ。縁は不思議なもので、もしこの竹垣が破れていなかったなら、吾輩はついに路傍に餓死したかも知れんのである。一樹の蔭とはよく云ったものだ。この垣根の穴は今日に至るまで吾輩が隣家の三毛を訪問する時の通路になっている。さて邸へは忍び込んだもののこれから先どうして善いか分らない。そのうちに暗くなる、腹は減る、寒さは寒し、雨が降って来るという始末でもう一刻の猶予が出来なくなった。仕方がないからとにかく明るくて暖かそうな方へ方へとあるいて行く。今から考えるとその時はすでに家の内に這入っておったのだ。ここで吾輩は彼の書生以外の人間を再び見るべき機会に遭遇したのである。第一に逢ったのがおさんである。これは前の書生より一層乱暴な方で吾輩を見るや否やいきなり頸筋をつかんで表へ抛り出した。いやこれは駄目だと思ったから眼をねぶって運を天に任せていた。しかしひもじいのと寒いのにはどうしても我慢が出来ん。吾輩は再びおさんの隙を見て台所へ這い上った。すると間もなくまた投げ出された。吾輩は投げ出され"
+      }
+     ]
+    },
+    "tags": [
+     "小説",
+     "文学"
+    ],
+    "source_type": "open_license",
+    "source_title": "夏目漱石『吾輩は猫である』",
+    "source_author": "夏目漱石",
+    "source_url": "https://ja.wikisource.org/wiki/吾輩は猫である",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "本文はウィキソースの翻刻（CC BY-SA 4.0）から引用。"
+   }
+  ]
+ },
+ "ko": {
+  "reading": [
+   {
+    "slug": "op-ko-hyeon-unsu",
+    "title": "운수 좋은 날",
+    "level": "C1",
+    "summary": "현진건의 단편 소설 도입부.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "운수 좋은 날",
+       "content": "새침하게 흐린 품이 눈이 올 듯하더니 눈은 아니 오고 얼다가 만 비가 추적추적 내리었다. 이날이야말로 동소문 안에서 인력거꾼 노릇을 하는 김 첨지에게는 오래간만에도 닥친 운수 좋은 날이었다. 문안에(거기도 문밖은 아니지만) 들어간답시는 앞집 마나님을 전찻길까지 모셔다 드린 것을 비롯으로 행여나 손님이 있을까 하고 정류장에서 어정어정하며 내리는 사람 하나하나에게 거의 비는 듯한 눈결을 보내고 있다가 마침내 교원인 듯한 양복장이를 동광학교(東光學校)까지 태워다 주기로 되었다. 첫번에 삼십 전, 둘째 번에 오십 전 - 아침 댓바람에 그리 흔치 않은 일이었다. 그야말로 재수가 옴붙어서 근 열흘 동안 돈 구경도 못한 김 첨지는 십 전짜리 백통화 서 푼, 또는 다섯 푼이 찰깍하고 손바닥에 떨어질 제 거의 눈물을 흘릴 만큼 기뻤었다. 더구나 이날 이때에 이 팔십 전이라는 돈이 그에게 얼마나 유용한지 몰랐다. 컬컬한 목에 모주 한 잔도 적실 수 있거니와 그보다도 앓는 아내에게 설렁탕 한 그릇도 사다줄 수 있음이다. 그의 아내가 기침으로 쿨럭거리기는 벌써 달포가 넘었다. 조밥도 굶기를 먹다시피 하는 형편이니 물론 약 한 첩 써 본 일이 없다. 구태여 쓰려면 못 쓸 바도 아니로되 그는 병이란 놈에게 약을 주어 보내면 재미를 붙여서 자꾸 온다는 자기의 신조(信條)에 어디까지 충실하였다. 따라서 의사에게 보인 적이 없으니 무슨 병인지는 알 수 없으되 반듯이 누워 가지고, 일어나기는새로 모로도 못 눕는 걸 보면 중증은 중증인 듯. 병이 이대도록 심해지기는 열흘 전에 조밥을 먹고"
+      }
+     ]
+    },
+    "tags": [
+     "소설",
+     "문학"
+    ],
+    "source_type": "open_license",
+    "source_title": "현진건, 「운수 좋은 날」",
+    "source_author": "현진건",
+    "source_url": "https://ko.wikisource.org/wiki/운수_좋은_날",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "위키문헌 전사본(CC BY-SA 4.0)을 그대로 옮겼습니다. 작품 자체는 저작권이 만료되었습니다."
+   },
+   {
+    "slug": "op-ko-hyeon-unsu-2",
+    "title": "운수 좋은 날 (후반부)",
+    "level": "C1",
+    "summary": "현진건의 단편 소설 후반부.",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "운수 좋은 날 (후반부)",
+       "content": "체한 때문이다. 그때도 김 첨지가 오래간만에 돈을 얻어서 좁쌀 한 되와 십 전짜리 나무 한 단을 사다 주었더니 김 첨지의 말에 의지하면 그 오라질 년이 천방지축(天方地軸)으로 남비에 대고 끓였다. 마음은 급하고 불길은 닿지 않아 채 익지도 않은 것을 그 오라질 년이 숟가락은 고만두고 손으로 움켜서 두 뺨에 주먹덩이 같은 혹이 불거지도록 누가 빼앗을 듯이 처박질 하더니만 그날 저녁부터 가슴이 땅긴다, 배가 켕긴다고 눈을 홉뜨고 지랄병을 하였다. 그때 김 첨지는 열화와 같이 성을 내며, “에이, 오라질 년, 조롱복은 할 수가 없어, 못 먹어 병, 먹어서 병, 어쩌란 말이야! 왜 눈을 바루 뜨지 못해!”하고 김 첨지는 앓는 이의 뺨을 한 번 후려갈겼다. 홉뜬 눈은 조금 바루어졌건만 이슬이 맺히었다. 김 첨지의 눈시울도 뜨끈뜨끈하였다. 이 환자가 그러고도 먹는 데는 물리지 않았다. 사흘 전부터 설렁탕 국물이 마시고 싶다고 남편을 졸랐다. “이런 오라질 년! 조밥도 못 먹는 년이 설렁탕은, 또 처먹고 지랄병을 하게.”라고, 야단을 쳐보았건만, 못 사주는 마음이 시원치는 않았다. 인제 설렁탕을 사줄 수도 있다. 앓는 어미 곁에서 배고파 보채는 개똥이(세 살먹이)에게 죽을 사줄 수도 있다. — 팔십 전을 손에 쥔 김 첨지의 마음은 푼푼하였다. 그러나 그의 행운은 그걸로 그치지 않았다. 땀과 빗물이 섞여 흐르는 목덜미를 기름주머니가 다 된 왜목 수건으로 닦으며, 그 학교 문을 돌아나올 때였다. 뒤에서 하고 부르는 소리가 난다. 자기를 불러 멈춘 사람이"
+      }
+     ]
+    },
+    "tags": [
+     "소설",
+     "문학"
+    ],
+    "source_type": "open_license",
+    "source_title": "현진건, 「운수 좋은 날」 (후반부)",
+    "source_author": "현진건",
+    "source_url": "https://ko.wikisource.org/wiki/운수_좋은_날",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "위키문헌 전사본(CC BY-SA 4.0)에서 이어지는 부분을 옮겼습니다."
+   }
+  ]
+ },
+ "zh": {
+  "reading": [
+   {
+    "slug": "op-zh-sunzi-shiji",
+    "title": "孫子兵法 · 始計第一",
+    "level": "C1",
+    "summary": "《孫子兵法》第一篇「始計」。",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "孫子兵法 · 始計第一",
+       "content": "孫子曰：兵者，國之大事，死生之地，存亡之道，不可不察也。故經之以五事，校之以計，而索其情：一曰道，二曰天，三曰地，四曰將，五曰法。\n\n道者，令民與上同意，可與之死，可與之生，而不畏危也。天者，陰陽、寒暑、時制也。地者，高下、遠近、險易、廣狹、死生也。將者，智、信、仁、勇、嚴也。法者，曲制、官道、主用也。凡此五者，將莫不聞，知之者勝，不知者不勝。故校之以七計而索其情，曰：主孰有道？將孰有能？天地孰得？法令孰行？兵眾孰強？士卒孰練？賞罰孰明？吾以此知勝負矣。\n\n將聽吾計，用之必勝，留之；將不聽吾計，用之必敗，去之。計利以聽，乃為之勢，以佐其外。勢者，因利而制權也。兵者，詭道也。故能而示之不能，用而示之不用，近而示之遠，遠而示之近。利而誘之，亂而取之，實而備之，強而避之，怒而撓之，卑而驕之，佚而勞之，親而離之。攻其無備，出其不意。此兵家之勝，不可先傳也。\n\n夫未戰而廟算勝者，得算多也；未戰而廟算不勝者，得算少也。多算勝，少算不勝，而況於無算乎？吾以此觀之，勝負見矣。"
+      }
+     ]
+    },
+    "tags": [
+     "古文",
+     "兵法"
+    ],
+    "source_type": "open_license",
+    "source_title": "孫子兵法，始計第一",
+    "source_author": "孫武",
+    "source_url": "https://zh.wikisource.org/wiki/孫子兵法",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "文字取自維基文庫轉錄本（CC BY-SA 4.0）；原著已進入公有領域。"
+   },
+   {
+    "slug": "op-zh-sunzi-mougong",
+    "title": "孫子兵法 · 謀攻第三",
+    "level": "C1",
+    "summary": "《孫子兵法》第三篇「謀攻」。",
+    "body": {
+     "chapters": [
+      {
+       "number": 1,
+       "title": "孫子兵法 · 謀攻第三",
+       "content": "孫子曰：凡用兵之法，全國為上，破國次之；全軍為上，破軍次之；全旅為上，破旅次之；全卒為上，破卒次之；全伍為上，破伍次之。是故百戰百勝，非善之善者也；不戰而屈人之兵，善之善者也。\n\n故上兵伐謀，其次伐交，其次伐兵，其下攻城。攻城之法，為不得已。修櫓轒轀，具器械，三月而後成；距闉，又三月而後已。將不勝其忿，而蟻附之，殺士三分之一，而城不拔者，此攻之災也。\n\n故善用兵者，屈人之兵而非戰也，拔人之城而非攻也，毀人之國而非久也，必以全爭於天下，故兵不頓而利可全，此謀攻之法也。\n\n故用兵之法，十則圍之，五則攻之，倍則分之，敵則能戰之，少則能守之，不若則能避之。故小敵之堅，大敵之擒也。\n\n夫將者，國之輔也。輔周則國必強，輔隙則國必弱。\n\n故君之所以患於軍者三：不知軍之不可以進而謂之進，不知軍之不可以退而謂之退，是為縻軍；不知三軍之事，而同三軍之政，則軍士惑矣；不知三軍之權，而同三軍之任，則軍士疑矣。三軍既惑且疑，則諸侯之難至矣，是謂亂軍引勝。\n\n故知勝有五：知可以戰與不可以戰者勝，識衆寡之用者勝，上下同欲者勝，以虞待不虞者勝，將能而君不御者勝。此五者，知勝之道也。\n\n故曰：知彼知己，百戰不殆；不知彼而知己，一勝一負；不知彼不知己，每戰必殆。"
+      }
+     ]
+    },
+    "tags": [
+     "古文",
+     "兵法"
+    ],
+    "source_type": "open_license",
+    "source_title": "孫子兵法，謀攻第三",
+    "source_author": "孫武",
+    "source_url": "https://zh.wikisource.org/wiki/孫子兵法",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "文字取自維基文庫轉錄本（CC BY-SA 4.0）；原著已進入公有領域。"
+   }
+  ],
+  "listening": [
+   {
+    "slug": "op-ls-zh-sunzi-zuozhan",
+    "title": "孫子兵法 · 作戰第二",
+    "level": "C1",
+    "summary": null,
+    "body": {
+     "turns": [
+      {
+       "speaker": "LibriVox",
+       "text": "孫子曰：凡用兵之法，馳車千駟，革車千乘，帶甲十萬，千里饋糧，則內外之費，賓客之用，膠漆之材，車甲之奉，日費千金，然後十萬之師舉矣。其用戰也，貴勝，久則鈍兵挫銳，攻城則力屈，久暴師則國用不足。夫鈍兵挫銳，屈力殫貨，則諸侯乘其弊而起，雖有智者，不能善其後矣。故兵聞拙速，未睹巧之久也。夫兵久而國利者，未之有也。故不盡知用兵之害者，則不能盡知用兵之利也。\n\n善用兵者，役不再籍，糧不三載；取用於國，因糧於敵，故軍食可足也。\n\n國之貧於師者遠輸，遠輸則百姓貧；近師者貴賣，貴賣則百姓財竭，財竭則急於丘役。力屈財殫，中原內虛於家。百姓之費，十去其七；公家之費，破車罷馬，甲胄矢弩，戟楯蔽櫓，丘牛大車，十去其六。\n\n故智將務食於敵，食敵一鍾，當吾二十鍾；萁稈一石，當吾二十石。\n\n故殺敵者，怒也；取敵之利者，貨也。故車戰，得車十乘以上，賞其先得者，而更其旌旗。車雜而乘之，卒善而養之，是謂勝敵而益強。\n\n故兵貴勝，不貴久。故知兵之將，民之司命，國家安危之主也。"
+      }
+     ],
+     "quiz": {
+      "question": "哪句話出現在這段錄音裡？",
+      "options": [
+       "孫子曰：凡用兵之法，馳車千駟，革車千乘，帶甲十萬，千里饋糧，則內外之費，賓客之用，膠漆之材，車甲之奉，日費千金，然後十萬之師舉矣。",
+       "兵者，國之大事，死生之地。",
+       "故經之以五事，校之以計。",
+       "知彼知己，百戰不殆。"
+      ],
+      "correct": 0,
+      "explanation": "第一句出自這段錄音。"
+     },
+     "audio_url": "https://www.archive.org/download/art_of_war_chinese_1506_librivox/artofwar_02_sun_64kb.mp3",
+     "duration_seconds": 146,
+     "narrator": "LibriVox"
+    },
+    "tags": [
+     "audio",
+     "listening"
+    ],
+    "source_type": "open_license",
+    "source_title": "孫子兵法，作戰第二",
+    "source_author": "孫武",
+    "source_url": "https://zh.wikisource.org/wiki/孫子兵法",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "is_adapted": false,
+    "adaptation_note": "LibriVox 公有領域錄音；文字取自維基文庫轉錄本（CC BY-SA 4.0）。"
+   }
+  ]
+ }
+}
