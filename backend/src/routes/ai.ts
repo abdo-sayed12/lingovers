@@ -534,7 +534,7 @@ router.post('/chat', enforceAIQuota, async (req: Request, res: Response) => {
   const mode = sanitizePromptInput(req.body?.mode, 40) || 'conversation';
   const targetLanguage = sanitizePromptInput(req.body?.language, 40) || 'English';
   const level = sanitizePromptInput(req.body?.level, 10) || 'B1';
-  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-12) : [];
+  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-24) : [];
 
   if (!message) {
     res.status(400).json({ error: 'Please write a message first.' });
@@ -561,7 +561,7 @@ router.post('/chat/stream', enforceAIQuota, async (req: Request, res: Response) 
   const mode = sanitizePromptInput(req.body?.mode, 40) || 'conversation';
   const targetLanguage = sanitizePromptInput(req.body?.language, 40) || 'English';
   const level = sanitizePromptInput(req.body?.level, 10) || 'B1';
-  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-12) : [];
+  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-24) : [];
 
   if (!message) {
     res.status(400).json({ error: 'Please write a message first.' });
