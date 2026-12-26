@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookMarked, BookOpen, CheckCircle2, Headphones, Layers, LayoutGrid } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { flagUrl, useI18n } from '@/context/I18nContext';
-import { getStoryCoverUrl } from '@/lib/storyCovers';
+import { buildStoryCoverMap, getStoryCoverUrl } from '@/lib/storyCovers';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -94,13 +94,14 @@ export default function Reading() {
   }, [profile, levelFilter]);
 
   const filtered = stories.filter((s) => levelFilter === 'all' || s.level === levelFilter);
+  const coverMap = useMemo(() => buildStoryCoverMap(filtered), [filtered]);
 
   const renderStoryCard = (s: StoryCard, idx: number) => (
     <Card className="group flex h-full flex-col overflow-hidden border border-white/15 p-0 transition-all hover:border-violet-400/60">
       {/* Full-bleed edge-to-edge photorealistic story photograph */}
       <div className="relative h-48 w-full overflow-hidden">
         <img
-          src={getStoryCoverUrl(s.slug, idx)}
+          src={coverMap.get(s.id) || getStoryCoverUrl(s.slug, idx, s.title, s.genre)}
           alt={s.title}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"

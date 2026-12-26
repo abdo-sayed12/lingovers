@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Headphones, Pause, Play, Search, Volume2, X } from 'lucide-react';
 import { BRAND_NAME, CEFR_LEVELS, LANGUAGES_COUNT } from '@/config/constants';
 import { flagUrl, UI_LANGUAGES, useI18n } from '@/context/I18nContext';
-import { getStoryCoverUrl } from '@/lib/storyCovers';
+import { buildStoryCoverMap, getStoryCoverUrl } from '@/lib/storyCovers';
 import { supabase } from '@/lib/supabase';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { Button } from '@/components/ui/Button';
@@ -73,6 +73,7 @@ export default function Explore() {
       return true;
     });
   }, [stories, level, query]);
+  const coverMap = useMemo(() => buildStoryCoverMap(filtered), [filtered]);
 
   const openStory = (s: PublicStory) => {
     setActiveStory(s);
@@ -184,7 +185,7 @@ export default function Explore() {
               >
                 <div className="relative h-40 w-full overflow-hidden">
                   <img
-                    src={getStoryCoverUrl(s.slug, idx)}
+                    src={coverMap.get(s.id) || getStoryCoverUrl(s.slug, idx, s.title, s.genre)}
                     alt={s.title}
                     loading="lazy"
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
