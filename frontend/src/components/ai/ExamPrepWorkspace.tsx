@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   BookOpen,
@@ -9,6 +9,8 @@ import {
   FileText,
   GraduationCap,
   Headphones,
+  Languages,
+  ListChecks,
   Loader2,
   PenTool,
   RefreshCw,
@@ -16,8 +18,15 @@ import {
   Sparkles,
   Volume2,
   XCircle,
+  type LucideIcon,
 } from 'lucide-react';
-import { generateAIExam, gradeAIExam, type AIExam, type AIExamGradeResult } from '@/lib/api';
+import {
+  generateAIExam,
+  gradeAIExam,
+  type AIExam,
+  type AIExamGradeResult,
+  type AIExamQuestion,
+} from '@/lib/api';
 import { recordActivity } from '@/lib/learning';
 import { speak, stopSpeech } from '@/lib/tts';
 import { Button } from '@/components/ui/Button';
@@ -41,6 +50,35 @@ const DIFFICULTY_OPTIONS = [
   { id: 'hard' as const, labelAr: 'صعب (تحدّي حقيقي)', labelEn: 'Hard' },
   { id: 'strict' as const, labelAr: 'احترافي صارم (IELTS / CEFR)', labelEn: 'Strict Exam Grade' },
 ];
+
+/**
+ * Every section the exam API can return, with the name the learner sees.
+ *
+ * The record is keyed by the API's own section union, so adding a section on
+ * the server without labelling it here fails the TypeScript build. Anything
+ * unrecognised that still reaches the page falls back to a readable version of
+ * its own id, so no question can appear with a bare prompt and no section name.
+ */
+const SECTION_META: Record<
+  AIExamQuestion['section'],
+  { labelEn: string; labelAr: string; Icon: LucideIcon; className: string }
+> = {
+  reading: { labelEn: 'Reading Comprehension', labelAr: 'فهم القراءة (قصة)', Icon: BookOpen, className: 'text-sky-400' },
+  listening: { labelEn: 'Listening', labelAr: 'الاستماع', Icon: Headphones, className: 'text-emerald-400' },
+  vocabulary: { labelEn: 'Vocabulary', labelAr: 'المفردات', Icon: Languages, className: 'text-fuchsia-400' },
+  grammar: { labelEn: 'Grammar', labelAr: 'القواعد', Icon: FileText, className: 'text-violet-400' },
+  true_false: { labelEn: 'True / False', labelAr: 'صح / خطأ', Icon: ListChecks, className: 'text-amber-300' },
+  writing: { labelEn: 'Writing', labelAr: 'الكتابة', Icon: PenTool, className: 'text-amber-400' },
+};
+
+function sectionMeta(section: string) {
+  const known = SECTION_META[section as AIExamQuestion['section']];
+  if (known) return known;
+  const readable = String(section || 'question')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return { labelEn: readable, labelAr: readable, Icon: FileText, className: 'text-slate-300' };
+}
 
 interface ExamPrepWorkspaceProps {
   languageCode: string;
@@ -67,6 +105,7 @@ export function ExamPrepWorkspace({
   const [grading, setGrading] = useState(false);
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const reviewAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const [exam, setExam] = useState<AIExam | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -96,8 +135,32 @@ export function ExamPrepWorkspace({
   }, [exam, gradeResult, secondsLeft]);
 
   useEffect(() => {
-    return () => stopSpeech();
+    return () => {
+      stopSpeech();
+      if (reviewAudioRef.current) {
+        reviewAudioRef.current.pause();
+        reviewAudioRef.current = null;
+      }
+    };
   }, []);
+
+  // Warm every listening clip as soon as the exam exists, so pressing play reads
+  // a file the browser already holds instead of waiting on synthesis.
+  useEffect(() => {
+    if (!exam) return;
+    const clips = exam.questions
+      .filter((item) => item.section === 'listening' && item.audioUrl)
+      .slice(0, 12)
+      .map((item) => {
+        const audio = new Audio();
+        audio.preload = 'auto';
+        audio.src = String(item.audioUrl);
+        return audio;
+      });
+    return () => {
+      for (const audio of clips) audio.src = '';
+    };
+  }, [exam]);
 
   const handleGenerateExam = async () => {
     if (disabled || generating) return;
@@ -152,6 +215,25 @@ export function ExamPrepWorkspace({
     }
   };
 
+  // Post-exam review playback: the stored clip when the item has one, synthesis
+  // only for an item that somehow arrived without it.
+  const playReviewAudio = (item: AIExamQuestion) => {
+    if (reviewAudioRef.current) {
+      reviewAudioRef.current.pause();
+      reviewAudioRef.current = null;
+    }
+    if (item.audioUrl) {
+      const audio = new Audio(item.audioUrl);
+      reviewAudioRef.current = audio;
+      void audio.play().catch(() => {
+        reviewAudioRef.current = null;
+      });
+      return;
+    }
+    if (!item.audioScript || !exam) return;
+    void speak(item.audioScript, { lang: exam.languageCode });
+  };
+
   const answeredCount = useMemo(() => {
     if (!exam) return 0;
     return exam.questions.filter((q) => {
@@ -167,17 +249,14 @@ export function ExamPrepWorkspace({
   };
 
   const sectionLabel = (sec: string) => {
-    if (sec === 'reading') return isRTL ? 'فهم القراءة (قصة)' : 'Reading Comprehension';
-    if (sec === 'listening') return isRTL ? 'الاستماع' : 'Listening';
-    if (sec === 'writing') return isRTL ? 'الكتابة' : 'Writing';
-    return isRTL ? 'القواعد والمفردات' : 'Grammar & Vocabulary';
+    const meta = sectionMeta(sec);
+    return isRTL ? meta.labelAr : meta.labelEn;
   };
 
-  const sectionIcon = (sec: string) => {
-    if (sec === 'reading') return <BookOpen size={14} className="text-sky-400" />;
-    if (sec === 'listening') return <Headphones size={14} className="text-emerald-400" />;
-    if (sec === 'writing') return <PenTool size={14} className="text-amber-400" />;
-    return <FileText size={14} className="text-violet-400" />;
+  const sectionIcon = (sec: string, size = 14) => {
+    const meta = sectionMeta(sec);
+    const Icon = meta.Icon;
+    return <Icon size={size} className={meta.className} />;
   };
 
   // ── STATE 1: EXAM GENERATOR CONFIGURATOR ──────────────────────────
@@ -446,7 +525,7 @@ export function ExamPrepWorkspace({
                       <span className="font-bold text-emerald-300">{isRTL ? 'نص الاستماع:' : 'Audio Transcript:'}</span>
                       <button
                         type="button"
-                        onClick={() => void speak(q.audioScript!, { lang: exam.languageCode })}
+                        onClick={() => playReviewAudio(q)}
                         className="inline-flex items-center gap-1 text-violet-300 hover:text-white"
                       >
                         <Volume2 size={12} /> {isRTL ? 'استمع' : 'Play'}
@@ -647,7 +726,7 @@ export function ExamPrepWorkspace({
               <audio
                 key={q.id}
                 controls
-                preload="metadata"
+                preload="auto"
                 src={q.audioUrl}
                 className="h-10 w-full rounded-xl"
               />
@@ -656,8 +735,15 @@ export function ExamPrepWorkspace({
         )}
 
         <div>
-          <div className="mb-1 text-xs font-bold text-slate-400">
-            {isRTL ? `السؤال ${currentIdx + 1} من ${exam.questions.length}` : `Question ${currentIdx + 1} of ${exam.questions.length}`}
+          <div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-400">
+            <span>
+              {isRTL ? `السؤال ${currentIdx + 1} من ${exam.questions.length}` : `Question ${currentIdx + 1} of ${exam.questions.length}`}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[11px] font-bold ${sectionMeta(q.section).className}`}
+            >
+              {sectionIcon(q.section, 12)} {sectionLabel(q.section)}
+            </span>
           </div>
           <h3 dir="auto" className="text-base font-extrabold leading-relaxed text-white">
             {q.prompt}

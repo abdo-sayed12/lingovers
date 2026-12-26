@@ -313,7 +313,8 @@ export async function getHealth(): Promise<{ ok: boolean; database: string; serv
 
 export interface AIExamQuestion {
   id: string;
-  section: 'reading' | 'listening' | 'grammar' | 'writing';
+  /** Every section the exam generator can emit. Each one needs a label in ExamPrepWorkspace. */
+  section: 'reading' | 'listening' | 'vocabulary' | 'grammar' | 'true_false' | 'writing';
   level: string;
   source?: 'curriculum' | 'podcast' | 'story' | 'ai';
   passage?: string;
@@ -337,6 +338,8 @@ export interface AIExam {
   durationMinutes: number;
   questionCount: number;
   questions: AIExamQuestion[];
+  /** Listening clips prepared at creation time, so play never waits on synthesis. */
+  listeningAudio?: { listening: number; reused: number; generated: number; failed: number };
   generatedAt: string;
 }
 

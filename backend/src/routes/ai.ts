@@ -14,6 +14,7 @@ import {
   runWithAIFailover,
   streamWithAIFailover,
 } from '../lib/aiFailover.js';
+import { prepareExamListeningAudio } from '../lib/examAudio.js';
 import { WHISPER_MODEL, getOpenAI } from '../lib/openai.js';
 import { adminSupabase } from '../lib/supabase.js';
 
@@ -619,9 +620,52 @@ const CEFR_OFFICIAL_SPECS: Record<ExamLevel, { count: number; minutes: number }>
   ALL: { count: 45, minutes: 75 },
 };
 
+/* ─── Exam sections ───
+ * One list drives the generator, the grader and the labels the learner sees.
+ * Adding a section here is enough for the API; the workspace maps each id to an
+ * Arabic and an English label, and its TypeScript build fails until the new
+ * section has one.
+ */
+export const EXAM_SECTIONS = ['reading', 'listening', 'vocabulary', 'grammar', 'true_false', 'writing'] as const;
+export type ExamSection = (typeof EXAM_SECTIONS)[number];
+
+/** What the model tends to write, mapped onto a section we can label. */
+export const SECTION_ALIASES: Record<string, ExamSection> = {
+  reading: 'reading',
+  comprehension: 'reading',
+  reading_comprehension: 'reading',
+  listening: 'listening',
+  listening_comprehension: 'listening',
+  vocabulary: 'vocabulary',
+  vocab: 'vocabulary',
+  lexis: 'vocabulary',
+  word_usage: 'vocabulary',
+  definitions: 'vocabulary',
+  grammar: 'grammar',
+  syntax: 'grammar',
+  grammar_vocabulary: 'grammar',
+  grammar_and_vocabulary: 'grammar',
+  true_false: 'true_false',
+  truefalse: 'true_false',
+  tf: 'true_false',
+  true_or_false: 'true_false',
+  writing: 'writing',
+  essay: 'writing',
+  free_writing: 'writing',
+};
+
+export function normalizeExamSection(raw: unknown, fallback: ExamSection): ExamSection {
+  const key = String(raw ?? '')
+    .toLowerCase()
+    .trim()
+    .replace(/[\s/\-|]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return SECTION_ALIASES[key] || fallback;
+}
+
 interface ExamQuestion {
   id: string;
-  section: 'reading' | 'listening' | 'grammar' | 'writing';
+  section: ExamSection;
   level: string;
   source?: 'curriculum' | 'podcast' | 'story' | 'ai';
   passage?: string;
@@ -655,9 +699,7 @@ function sanitizeBatchQuestions(
   if (!Array.isArray(rawQuestions)) return [];
   return rawQuestions
     .map((q: any, idx: number) => {
-      const section = (['reading', 'listening', 'grammar', 'writing'].includes(q?.section)
-        ? q.section
-        : defaultSection) as ExamQuestion['section'];
+      const section = normalizeExamSection(q?.section, defaultSection);
       const options =
         section === 'writing'
           ? undefined
@@ -876,8 +918,8 @@ Rules:
   const grammarBatch2Count = Math.max(0, aiGrammarNeeded - grammarBatch1Count);
 
   const batchGrammar1 = runWithAIFailover(
-    `You are an official CEFR ${languageName} exam writer. Return ONLY valid JSON: {"questions":[{"section":"grammar","level":"${isComprehensive ? 'B1' : level}","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}"}]}
-Generate EXACTLY ${grammarBatch1Count} diverse grammar, syntax, idioms, and vocabulary questions in ${languageName} for ${levelDesc}.
+    `You are an official CEFR ${languageName} exam writer. Return ONLY valid JSON: {"questions":[{"section":"grammar"|"vocabulary"|"true_false","level":"${isComprehensive ? 'B1' : level}","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}"}]}
+Generate EXACTLY ${grammarBatch1Count} diverse questions in ${languageName} for ${levelDesc}: mix grammar and syntax, vocabulary and word usage (a target word or sentence with four definitions, synonyms or gap fills), and true/false statements (options exactly ["True","False"]).
 ${difficultyInstruction}
 Do not repeat questions. Every correctIndex must be 0..3 and unambiguously correct.`,
     [],
@@ -887,8 +929,8 @@ Do not repeat questions. Every correctIndex must be 0..3 and unambiguously corre
   );
 
   const batchWritingAndExtra = runWithAIFailover(
-    `You are an official CEFR ${languageName} examiner. Return ONLY valid JSON: {"questions":[{"section":"grammar"|"writing","level":"${isComprehensive ? 'B2' : level}","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}","sampleAnswer":"for writing only"}]}
-Generate EXACTLY ${writingTarget} "writing" prompt(s) (omit options/correctIndex, include high-band sampleAnswer in ${languageName}) AND ${grammarBatch2Count} additional distinct "grammar" MCQ questions in ${languageName} for ${levelDesc}.
+    `You are an official CEFR ${languageName} examiner. Return ONLY valid JSON: {"questions":[{"section":"grammar"|"vocabulary"|"true_false"|"writing","level":"${isComprehensive ? 'B2' : level}","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}","sampleAnswer":"for writing only"}]}
+Generate EXACTLY ${writingTarget} "writing" prompt(s) (omit options/correctIndex, include high-band sampleAnswer in ${languageName}) AND ${grammarBatch2Count} additional distinct "grammar", "vocabulary" or "true_false" MCQ questions in ${languageName} for ${levelDesc}.
 ${difficultyInstruction}`,
     [],
     `Generate ${writingTarget} writing tasks and ${grammarBatch2Count} grammar/vocabulary MCQ questions in ${languageName}.`,
@@ -953,8 +995,8 @@ ${difficultyInstruction}`,
   if (combined.length < targetCount) {
     const missing = targetCount - combined.length;
     const topUp = await runWithAIFailover(
-      `Return ONLY valid JSON: {"questions":[{"section":"grammar","level":"${isComprehensive ? 'B1' : level}","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}"}]}
-Generate EXACTLY ${missing} new, unique ${difficulty} ${languageName} vocabulary & grammar questions for ${levelDesc}.`,
+      `Return ONLY valid JSON: {"questions":[{"section":"grammar"|"vocabulary"|"true_false","level":"${isComprehensive ? 'B1' : level}","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}"}]}
+Generate EXACTLY ${missing} new, unique ${difficulty} ${languageName} grammar, vocabulary and true/false questions for ${levelDesc}.`,
       [],
       `Generate ${missing} more unique ${languageName} exam questions.`,
       0.55,
@@ -976,7 +1018,14 @@ Generate EXACTLY ${missing} new, unique ${difficulty} ${languageName} vocabulary
   }
 
   // Re-order cleanly by section and assign sequential IDs q1..qN
-  const sectionRank: Record<ExamQuestion['section'], number> = { reading: 0, listening: 1, grammar: 2, writing: 3 };
+  const sectionRank: Record<ExamSection, number> = {
+    reading: 0,
+    listening: 1,
+    vocabulary: 2,
+    grammar: 3,
+    true_false: 4,
+    writing: 5,
+  };
   combined = combined
     .slice(0, targetCount)
     .sort((a, b) => sectionRank[a.section] - sectionRank[b.section])
@@ -989,6 +1038,17 @@ Generate EXACTLY ${missing} new, unique ${difficulty} ${languageName} vocabulary
         : 'Could not generate the exam right now. Please try again in a moment.',
     });
     return;
+  }
+
+  // Listening audio is synthesised and stored now, while the exam is being
+  // built, so pressing play during the exam is a fetch of a file that already
+  // exists. A failure leaves that item on the client fallback; it never blocks
+  // or fails the exam itself.
+  let listeningAudio = { listening: 0, reused: 0, generated: 0, failed: 0 };
+  try {
+    listeningAudio = await prepareExamListeningAudio(combined, languageCode);
+  } catch (error: any) {
+    console.warn('[AI Exam] Audio preparation warning:', error?.message);
   }
 
   res.json({
@@ -1009,6 +1069,7 @@ Generate EXACTLY ${missing} new, unique ${difficulty} ${languageName} vocabulary
     durationMinutes,
     questionCount: combined.length,
     questions: combined,
+    listeningAudio,
     generatedAt: new Date().toISOString(),
   });
 });
@@ -1109,7 +1170,14 @@ router.post('/exam/grade', async (req: Request, res: Response) => {
   const totalScore = Math.round(results.reduce((sum, r) => sum + r.scorePct, 0) / Math.max(1, results.length));
   const correctCount = results.filter((r) => r.isCorrect).length;
   const sections: Record<string, { total: number; scorePct: number; correct: number }> = {};
-  for (const sec of ['reading', 'listening', 'grammar', 'writing']) {
+  const sectionOrder = (section: string) => {
+    const index = (EXAM_SECTIONS as readonly string[]).indexOf(section);
+    return index === -1 ? EXAM_SECTIONS.length : index;
+  };
+  const gradedSections = [...new Set(results.map((r) => r.section))].sort(
+    (a, b) => sectionOrder(a) - sectionOrder(b),
+  );
+  for (const sec of gradedSections) {
     const items = results.filter((r) => r.section === sec);
     if (items.length > 0) {
       sections[sec] = {
