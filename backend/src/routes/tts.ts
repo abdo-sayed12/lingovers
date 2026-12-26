@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { speak, voiceList, LANGUAGE_VOICES } from '../lib/edgeTts.js';
+import { speak, voiceList, LANGUAGE_VOICES, sanitizeForSpeech } from '../lib/edgeTts.js';
+import { getOpenAI } from '../lib/openai.js';
 import { estimateAudioSeconds } from '../lib/plans.js';
 import { enforceQuota } from '../middleware/planGuard.js';
 import { requireSupabaseAuth } from '../middleware/supabaseAuth.js';
@@ -82,7 +83,31 @@ router.post(
     res.setHeader('X-TTS-Cache', result.cached ? 'hit' : 'miss');
     res.end(result.audio);
   } catch (error: any) {
-    console.error('[tts] synthesis failed:', error?.message);
+    console.warn('[tts] Edge neural voice failed, trying OpenAI neural TTS fallback:', error?.message);
+    const openai = getOpenAI();
+    if (openai) {
+      try {
+        const cleaned = sanitizeForSpeech(text).slice(0, 2600);
+        const voice = role === 'male' ? 'onyx' : 'nova';
+        const speech = await openai.audio.speech.create({
+          model: 'tts-1',
+          voice,
+          input: cleaned,
+          response_format: 'mp3',
+          speed: typeof rate === 'number' && Number.isFinite(rate) ? Math.max(0.5, Math.min(2.0, rate)) : 1.0,
+        });
+        const audioBuf = Buffer.from(await speech.arrayBuffer());
+        res.setHeader('Content-Type', 'audio/mpeg');
+        res.setHeader('Content-Length', String(audioBuf.length));
+        res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+        res.setHeader('X-TTS-Voice', `openai-${voice}`);
+        res.setHeader('X-TTS-Locale', lang);
+        res.end(audioBuf);
+        return;
+      } catch (oaErr: any) {
+        console.error('[tts] OpenAI TTS fallback also failed:', oaErr?.message);
+      }
+    }
     res.status(503).json({
       error: 'Voice engine unavailable',
       detail: error?.message || 'unknown error',

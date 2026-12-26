@@ -15,12 +15,29 @@ export interface FailoverResult {
 }
 
 export const AI_MODELS = {
-  openai: process.env.OPENAI_MODEL || CHAT_MODEL || 'gpt-4o',
-  gemini: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
-  geminiFallback: 'gemini-3.5-flash-lite',
-  groq: process.env.GROQ_MODEL || 'qwen/qwen3.8-27b',
-  groqFallback: 'openai/gpt-oss-120b',
+  openai: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  gemini: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  geminiFallback: 'gemini-2.0-flash',
+  groq: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+  groqFallback: 'llama-3.1-8b-instant',
 };
+
+// If a provider fails with auth/quota/billing error, skip it briefly so subsequent
+// messages don't pay multi-second failure latency on every turn.
+const providerCooldownUntil = new Map<ProviderId, number>();
+const COOLDOWN_MS = 5 * 60 * 1000;
+
+function isCoolingDown(provider: ProviderId): boolean {
+  const until = providerCooldownUntil.get(provider) || 0;
+  return Date.now() < until;
+}
+
+function markProviderFailed(provider: ProviderId, status?: number): void {
+  // Cool down immediately on quota/auth/not-found errors
+  if (status === 401 || status === 402 || status === 403 || status === 404 || status === 429) {
+    providerCooldownUntil.set(provider, Date.now() + COOLDOWN_MS);
+  }
+}
 
 function stripThinkingTags(text: string): string {
   return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
@@ -74,33 +91,37 @@ export async function runWithAIFailover(
 ): Promise<FailoverResult> {
   const attempted: string[] = [];
 
-  // ── SLOT 1: OpenAI (gpt-4o) ─────────────────────────────────────
+  // ── SLOT 1: OpenAI (gpt-4o-mini) ────────────────────────────────
   const openai = getOpenAI();
-  if (openai) {
+  if (openai && !isCoolingDown('openai')) {
     attempted.push('openai');
     try {
-      const completion = await openai.chat.completions.create({
-        model: AI_MODELS.openai,
-        temperature,
-        ...(jsonMode ? { response_format: { type: 'json_object' as const } } : {}),
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...history,
-          { role: 'user', content: userMessage },
-        ],
-      });
+      const completion = await openai.chat.completions.create(
+        {
+          model: AI_MODELS.openai,
+          temperature,
+          ...(jsonMode ? { response_format: { type: 'json_object' as const } } : {}),
+          messages: [
+            { role: 'system', content: systemPrompt },
+            ...history,
+            { role: 'user', content: userMessage },
+          ],
+        },
+        { timeout: 6000 },
+      );
       const text = completion.choices[0]?.message?.content?.trim();
       if (text) {
         return { reply: text, provider: 'openai', model: AI_MODELS.openai, attempted };
       }
     } catch (err: any) {
+      markProviderFailed('openai', err?.status);
       console.warn('[AI Failover] Slot 1 (OpenAI) unavailable, switching to Slot 2 (Gemini):', err?.status || err?.message);
     }
   }
 
-  // ── SLOT 2: Google Gemini (gemini-3.5-flash -> gemini-3.5-flash-lite) ──
+  // ── SLOT 2: Google Gemini (gemini-2.5-flash -> gemini-2.0-flash) ──
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (geminiKey) {
+  if (geminiKey && !isCoolingDown('gemini')) {
     attempted.push('gemini');
     const geminiModels = [AI_MODELS.gemini, AI_MODELS.geminiFallback];
     for (const modelName of geminiModels) {
@@ -205,18 +226,21 @@ export async function streamWithAIFailover(
 ): Promise<{ provider: ProviderId; model: string }> {
   // ── SLOT 1: OpenAI Live Stream ──────────────────────────────────
   const openai = getOpenAI();
-  if (openai) {
+  if (openai && !isCoolingDown('openai')) {
     try {
-      const stream = await openai.chat.completions.create({
-        model: AI_MODELS.openai,
-        temperature,
-        stream: true,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...history,
-          { role: 'user', content: userMessage },
-        ],
-      });
+      const stream = await openai.chat.completions.create(
+        {
+          model: AI_MODELS.openai,
+          temperature,
+          stream: true,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            ...history,
+            { role: 'user', content: userMessage },
+          ],
+        },
+        { timeout: 6000 },
+      );
       let emitted = false;
       for await (const chunk of stream) {
         if (isAborted()) return { provider: 'openai', model: AI_MODELS.openai };
@@ -228,13 +252,14 @@ export async function streamWithAIFailover(
       }
       if (emitted) return { provider: 'openai', model: AI_MODELS.openai };
     } catch (err: any) {
+      markProviderFailed('openai', err?.status);
       console.warn('[AI Stream Failover] Slot 1 (OpenAI) failed, switching to Slot 2 (Gemini):', err?.status || err?.message);
     }
   }
 
   // ── SLOT 2: Google Gemini Live SSE Stream ───────────────────────
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (geminiKey) {
+  if (geminiKey && !isCoolingDown('gemini')) {
     for (const modelName of [AI_MODELS.gemini, AI_MODELS.geminiFallback]) {
       try {
         const contents = [
@@ -295,73 +320,78 @@ export async function streamWithAIFailover(
     }
   }
 
-  // ── SLOT 3: Groq Live SSE Stream ────────────────────────────────
+  // ── SLOT 3: Groq Live SSE Stream (ultra-fast ~200ms TTFT) ────────
   const groqKey = (process.env.GROQ_API_KEY || '').trim();
-  if (groqKey) {
-    try {
-      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${groqKey}`,
-        },
-        body: JSON.stringify({
-          model: AI_MODELS.groq,
-          temperature,
-          stream: true,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...history,
-            { role: 'user', content: userMessage },
-          ],
-        }),
-      });
-      if (resp.ok && resp.body) {
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-        let emitted = false;
-        let inThink = false;
-        while (true) {
-          if (isAborted()) {
-            await reader.cancel().catch(() => {});
-            return { provider: 'groq', model: AI_MODELS.groq };
-          }
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-          for (const line of lines) {
-            if (!line.startsWith('data: ')) continue;
-            const raw = line.slice(6).trim();
-            if (!raw || raw === '[DONE]') continue;
-            try {
-              const parsed = JSON.parse(raw);
-              let token: string = parsed?.choices?.[0]?.delta?.content || '';
-              if (!token) continue;
-              if (token.includes('<think>')) inThink = true;
-              if (inThink) {
-                if (token.includes('</think>')) {
-                  inThink = false;
-                  token = token.split('</think>').pop() || '';
-                } else {
-                  continue;
+  if (groqKey && !isCoolingDown('groq')) {
+    for (const modelName of [AI_MODELS.groq, AI_MODELS.groqFallback]) {
+      try {
+        const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${groqKey}`,
+          },
+          body: JSON.stringify({
+            model: modelName,
+            temperature,
+            stream: true,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...history,
+              { role: 'user', content: userMessage },
+            ],
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (resp.ok && resp.body) {
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let emitted = false;
+          let inThink = false;
+          while (true) {
+            if (isAborted()) {
+              await reader.cancel().catch(() => {});
+              return { provider: 'groq', model: modelName };
+            }
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+            for (const line of lines) {
+              if (!line.startsWith('data: ')) continue;
+              const raw = line.slice(6).trim();
+              if (!raw || raw === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(raw);
+                let token: string = parsed?.choices?.[0]?.delta?.content || '';
+                if (!token) continue;
+                if (token.includes('<think>')) inThink = true;
+                if (inThink) {
+                  if (token.includes('</think>')) {
+                    inThink = false;
+                    token = token.split('</think>').pop() || '';
+                  } else {
+                    continue;
+                  }
                 }
+                if (token) {
+                  emitted = true;
+                  onToken(token, 'groq', modelName);
+                }
+              } catch {
+                // ignore partial frames
               }
-              if (token) {
-                emitted = true;
-                onToken(token, 'groq', AI_MODELS.groq);
-              }
-            } catch {
-              // ignore partial frames
             }
           }
+          if (emitted) return { provider: 'groq', model: modelName };
+        } else {
+          console.warn(`[AI Stream Failover] Groq ${modelName} HTTP ${resp.status}`);
         }
-        if (emitted) return { provider: 'groq', model: AI_MODELS.groq };
+      } catch (err: any) {
+        console.warn(`[AI Stream Failover] Slot 3 (Groq ${modelName}) failed:`, err?.message);
       }
-    } catch (err: any) {
-      console.warn('[AI Stream Failover] Slot 3 (Groq) failed:', err?.message);
     }
   }
 

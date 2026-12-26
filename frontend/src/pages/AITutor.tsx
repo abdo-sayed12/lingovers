@@ -92,9 +92,20 @@ export default function AITutor() {
     };
   }, [profile, topicLevel]);
 
+  const detectReplyLang = (text: string): string => {
+    const arCount = (text.match(/[\u0600-\u06FF]/g) || []).length;
+    if (arCount >= 4) return 'ar';
+    if (/[\u3040-\u30FF]/.test(text)) return 'ja';
+    if (/[\uAC00-\uD7AF]/.test(text)) return 'ko';
+    if (/[\u4E00-\u9FFF]/.test(text)) return 'zh';
+    if (/[\u0400-\u04FF]/.test(text)) return 'ru';
+    return profile?.active_language || 'en';
+  };
+
   const speakReply = (text: string) => {
-    // The tutor answers in the language being learned, so it speaks in it too.
-    void speak(text, { lang: profile?.active_language || 'en' });
+    // Match the voice to the actual script/language of the reply so Arabic
+    // replies use Egyptian Arabic neural speech instead of an English voice.
+    void speak(text, { lang: detectReplyLang(text) });
   };
 
   const handleStop = () => {

@@ -31,16 +31,16 @@ export interface VoicePair {
 }
 
 export const LANGUAGE_VOICES: Record<string, VoicePair> = {
-  en: { locale: 'en-GB', female: 'en-GB-HollieNeural', male: 'en-GB-OliverNeural' },
+  en: { locale: 'en-US', female: 'en-US-AvaMultilingualNeural', male: 'en-US-AndrewMultilingualNeural' },
   es: { locale: 'es-ES', female: 'es-ES-ElviraNeural', male: 'es-ES-AlvaroNeural' },
-  fr: { locale: 'fr-FR', female: 'fr-FR-YvetteNeural', male: 'fr-FR-YvesNeural' },
-  de: { locale: 'de-DE', female: 'de-DE-TanjaNeural', male: 'de-DE-ChristophNeural' },
-  it: { locale: 'it-IT', female: 'it-IT-IsabellaNeural', male: 'it-IT-DiegoNeural' },
-  pt: { locale: 'pt-BR', female: 'pt-BR-FranciscaNeural', male: 'pt-BR-AntonioNeural' },
+  fr: { locale: 'fr-FR', female: 'fr-FR-VivienneMultilingualNeural', male: 'fr-FR-RemyMultilingualNeural' },
+  de: { locale: 'de-DE', female: 'de-DE-SeraphinaMultilingualNeural', male: 'de-DE-FlorianMultilingualNeural' },
+  it: { locale: 'it-IT', female: 'it-IT-IsabellaNeural', male: 'it-IT-GiuseppeMultilingualNeural' },
+  pt: { locale: 'pt-BR', female: 'pt-BR-ThalitaMultilingualNeural', male: 'pt-BR-AntonioNeural' },
   ru: { locale: 'ru-RU', female: 'ru-RU-SvetlanaNeural', male: 'ru-RU-DmitryNeural' },
   ar: { locale: 'ar-EG', female: 'ar-EG-SalmaNeural', male: 'ar-EG-ShakirNeural' },
   tr: { locale: 'tr-TR', female: 'tr-TR-EmelNeural', male: 'tr-TR-AhmetNeural' },
-  zh: { locale: 'zh-CN', female: 'zh-CN-XiaoxiaoNeural', male: 'zh-CN-YunjianNeural' },
+  zh: { locale: 'zh-CN', female: 'zh-CN-XiaoxiaoNeural', male: 'zh-CN-YunxiNeural' },
   ja: { locale: 'ja-JP', female: 'ja-JP-NanamiNeural', male: 'ja-JP-KeitaNeural' },
   ko: { locale: 'ko-KR', female: 'ko-KR-SunHiNeural', male: 'ko-KR-InJoonNeural' },
 };
@@ -372,7 +372,7 @@ function rateToPercent(rate?: number, lesson?: boolean): string {
     const pct = Math.max(-50, Math.min(100, Math.round((rate - 1) * 100)));
     return `${pct >= 0 ? '+' : ''}${pct}%`;
   }
-  return lesson ? '-10%' : '-4%';
+  return lesson ? '-8%' : '+0%';
 }
 
 export interface SynthesizedAudio {
