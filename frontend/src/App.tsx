@@ -26,6 +26,8 @@ const AITutor = lazy(() => import('@/pages/AITutor'));
 const CertificatePage = lazy(() => import('@/pages/Certificate'));
 const VerifyCertificatePage = lazy(() => import('@/pages/VerifyCertificate'));
 const Pricing = lazy(() => import('@/pages/Pricing'));
+const Explore = lazy(() => import('@/pages/Explore'));
+const Credits = lazy(() => import('@/pages/Credits'));
 const Settings = lazy(() => import('@/pages/Settings'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 const AdminApp = lazy(() => import('@/admin/AdminApp'));
@@ -62,6 +64,8 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/explore" element={<Explore />} />
+            <Route path="/credits" element={<Credits />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/refund" element={<RefundPolicy />} />

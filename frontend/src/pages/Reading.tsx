@@ -24,6 +24,7 @@ interface StoryCard {
   level: CEFRLevel;
   genre: string;
   audio_minutes: number;
+  audio_url?: string | null;
   word_count: number;
   chapters_count: number;
   progress: number;
@@ -57,9 +58,9 @@ export default function Reading() {
     async function load() {
       const [{ data: storyRows }, { data: progressRows }] = await Promise.all([
         (levelFilter === 'all'
-          ? supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, word_count, chapters_count').eq('language_code', profile!.active_language)
-          : supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, word_count, chapters_count').eq('language_code', profile!.active_language).eq('level', levelFilter)
-        ).order('created_at').range(0, 47),
+          ? supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, audio_url, word_count, chapters_count').eq('language_code', profile!.active_language)
+          : supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, audio_url, word_count, chapters_count').eq('language_code', profile!.active_language).eq('level', levelFilter)
+        ).order('created_at').range(0, 199),
         supabase.from('user_progress').select('content_id, progress_pct, status').eq('user_id', profile!.id).eq('content_type', 'story'),
       ]);
 
@@ -75,6 +76,7 @@ export default function Reading() {
           level: s.level as CEFRLevel,
           genre: s.genre,
           audio_minutes: s.audio_minutes || 5,
+          audio_url: s.audio_url || null,
           word_count: s.word_count || 0,
           chapters_count: s.chapters_count || 1,
           progress: p?.progress_pct || 0,
@@ -109,6 +111,11 @@ export default function Reading() {
           <span className="rounded-full border border-white/20 bg-black/55 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-md">
             {s.genre}
           </span>
+          {s.audio_url && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-200 backdrop-blur-md">
+              <Headphones size={10} /> Audio
+            </span>
+          )}
         </div>
       </div>
 

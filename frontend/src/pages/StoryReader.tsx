@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BookmarkPlus, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, BookmarkPlus, CheckCircle2, Pause, Play, Volume2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { contentDirection } from '@/lib/text';
@@ -37,8 +37,16 @@ interface StoryDetail {
   genre: string;
   cover: string;
   language_code: string;
+  audio_url?: string | null;
   chapters: Chapter[];
   vocab_words: VocabItem[];
+}
+
+function formatClock(sec: number): string {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
 }
 
 export default function StoryReader() {
@@ -51,6 +59,25 @@ export default function StoryReader() {
   const [saving, setSaving] = useState(false);
   const [savedWords, setSavedWords] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState<string | null>(null);
+  const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [audioTime, setAudioTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [audioRate, setAudioRate] = useState(1);
+
+  const toggleStoryAudio = () => {
+    if (!audioEl) return;
+    if (audioPlaying) audioEl.pause();
+    else {
+      audioEl.playbackRate = audioRate;
+      void audioEl.play().catch(() => {});
+    }
+  };
+
+  const changeStoryRate = (rate: number) => {
+    setAudioRate(rate);
+    if (audioEl) audioEl.playbackRate = rate;
+  };
 
   useEffect(() => {
     if (!id || !profile) return;
@@ -200,6 +227,69 @@ export default function StoryReader() {
             </p>
           </div>
         </div>
+
+        {story.audio_url && (
+          <div className="border-b border-white/10 bg-[#17122c]/90 px-6 py-4 sm:px-8">
+            <audio
+              ref={setAudioEl}
+              src={story.audio_url}
+              preload="metadata"
+              onPlay={() => setAudioPlaying(true)}
+              onPause={() => setAudioPlaying(false)}
+              onEnded={() => setAudioPlaying(false)}
+              onTimeUpdate={(e) => setAudioTime(e.currentTarget.currentTime)}
+              onLoadedMetadata={(e) => setAudioDuration(e.currentTarget.duration || 0)}
+            />
+            <div className="flex flex-wrap items-center gap-3.5">
+              <button
+                type="button"
+                aria-label={audioPlaying ? 'Pause story audio' : 'Play story audio'}
+                onClick={toggleStoryAudio}
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 via-fuchsia-500 to-amber-400 text-white shadow-lg shadow-violet-500/30 transition hover:scale-105"
+              >
+                {audioPlaying ? <Pause size={18} /> : <Play size={18} className="ms-0.5" />}
+              </button>
+              <div className="min-w-[180px] flex-1">
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-violet-200">
+                    <Volume2 size={13} className="text-amber-300" /> {isRTL ? 'استمع للقصة' : 'Listen to this story'}
+                  </span>
+                  <span className="font-mono text-slate-300" dir="ltr">
+                    {formatClock(audioTime)} / {formatClock(audioDuration)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  aria-label="Audio progress"
+                  min={0}
+                  max={audioDuration || 100}
+                  step={0.1}
+                  value={audioTime}
+                  onChange={(e) => {
+                    const next = Number(e.target.value);
+                    setAudioTime(next);
+                    if (audioEl) audioEl.currentTime = next;
+                  }}
+                  className="h-1.5 w-full cursor-pointer accent-violet-500"
+                />
+              </div>
+              <div className="flex items-center gap-1">
+                {[0.75, 1, 1.25].map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => changeStoryRate(r)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      audioRate === r ? 'bg-violet-600 text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {r}x
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="space-y-8 p-8">
           {(story.chapters || []).map((ch) => (

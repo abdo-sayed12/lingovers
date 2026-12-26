@@ -191,6 +191,18 @@ export default function Landing() {
 
               <div className="space-y-2">
                 <Link
+                  to="/explore"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-white transition hover:border-emerald-400/60"
+                >
+                  <span className="flex items-center gap-3">
+                    <Globe size={17} className="text-emerald-300" />
+                    {isRTL ? 'تصفّح المكتبة والصوتيات مجاناً' : 'Explore Free Library & Audio'}
+                  </span>
+                  <ChevronRight size={16} className="text-emerald-300" />
+                </Link>
+
+                <Link
                   to="/pricing"
                   onClick={() => setMenuOpen(false)}
                   className="flex items-center justify-between rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-500/15 to-violet-600/15 px-4 py-3 text-sm font-bold text-white transition hover:border-amber-400/60"

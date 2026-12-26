@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  BookOpen, Bot, ClipboardList, Crown, Film, Globe, Headphones, Home, Map as MapIcon, Menu, Mic, PenLine, Settings as SettingsIcon, X,
+  Award, BookOpen, Bot, ClipboardList, Crown, Film, Globe, Headphones, Home, Map as MapIcon, Menu, Mic, PenLine, Settings as SettingsIcon, X,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { LingoVerseLogo3D } from '@/components/ui/LingoVerseLogo3D';
 
 export function Sidebar() {
   const loc = useLocation();
+  const { profile } = useAuth();
   const { t, isRTL } = useI18n();
   const [open, setOpen] = useState(false);
+  const activeLang = profile?.active_language || 'en';
 
   const nav = [
     { to: '/app', icon: Home, label: t('nav.dashboard') },
@@ -22,6 +25,7 @@ export function Sidebar() {
     { to: '/app/clips', icon: Film, label: t('nav.clips') },
     { to: '/app/ai-tutor', icon: Bot, label: isRTL ? 'المعلّم الذكي AI' : 'AI Tutor' },
     { to: '/app/test', icon: ClipboardList, label: t('nav.test') },
+    { to: `/app/certificate/${activeLang}`, icon: Award, label: isRTL ? 'الشهادة المعتمدة' : 'Certificate' },
     { to: '/app/settings', icon: SettingsIcon, label: t('nav.settings') },
     { to: '/pricing', icon: Crown, label: t('nav.pricing') },
   ];

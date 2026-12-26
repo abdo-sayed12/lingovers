@@ -33,6 +33,7 @@ export function Footer() {
             </h2>
             <ul className="space-y-2 text-xs text-slate-400">
               <li><Link to="/" className="hover:text-white">{isRTL ? 'الرئيسية' : 'Home'}</Link></li>
+              <li><Link to="/explore" className="hover:text-white">{isRTL ? 'تصفّح المكتبة مجاناً' : 'Explore Free Library'}</Link></li>
               <li><Link to="/pricing" className="hover:text-white">{isRTL ? 'الباقات والأسعار' : 'Pricing'}</Link></li>
               <li><Link to="/auth" className="hover:text-white">{isRTL ? 'تسجيل الدخول' : 'Sign In'}</Link></li>
               <li><Link to="/contact" className="hover:text-white">{isRTL ? 'تواصل معنا' : 'Contact'}</Link></li>
@@ -47,6 +48,7 @@ export function Footer() {
               <li><Link to="/privacy" className="hover:text-white">{isRTL ? 'سياسة الخصوصية' : 'Privacy Policy'}</Link></li>
               <li><Link to="/terms" className="hover:text-white">{isRTL ? 'شروط الاستخدام' : 'Terms of Service'}</Link></li>
               <li><Link to="/refund" className="hover:text-white">{isRTL ? 'سياسة الاسترجاع' : 'Refund Policy'}</Link></li>
+              <li><Link to="/credits" className="hover:text-white">{isRTL ? 'حقوق الأصوات والتراخيص' : 'Voice & Audio Credits'}</Link></li>
             </ul>
           </div>
         </div>
