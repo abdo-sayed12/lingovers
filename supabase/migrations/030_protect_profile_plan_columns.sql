@@ -5,22 +5,20 @@
 -- own `plan` or `plan_expires_at` via Supabase REST and self-upgrade to lifetime
 -- Guardian for free, because public.effective_plan(uuid) reads profiles.plan.
 --
--- This trigger preserves normal client-side profile updates while blocking any
--- client (authenticated/anon) from modifying `plan`, `plan_expires_at`, or `email`.
--- Server-side webhooks and admin operations run with service_role / postgres and
--- continue to work untouched.
+-- IMPORTANT: Must be SECURITY INVOKER so `current_user` reflects the actual caller
+-- (`authenticated` / `anon` vs `service_role` / `postgres`).
 
 CREATE OR REPLACE FUNCTION public.protect_profile_plan_columns()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path TO 'public'
 AS $$
 DECLARE
   v_jwt_role text := coalesce(current_setting('request.jwt.claim.role', true), '');
 BEGIN
   -- Allow server-side service_role, postgres superuser, and internal SQL migrations
-  IF v_jwt_role = 'service_role' OR current_user IN ('postgres', 'supabase_admin') THEN
+  IF v_jwt_role = 'service_role' OR current_user IN ('postgres', 'supabase_admin', 'service_role') THEN
     RETURN NEW;
   END IF;
 
