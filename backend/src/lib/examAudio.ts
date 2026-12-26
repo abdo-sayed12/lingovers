@@ -24,10 +24,14 @@ import { adminSupabase } from './supabase.js';
 const AUDIO_BUCKET = 'audio';
 const EXAM_AUDIO_PREFIX = 'exam-audio';
 
-/** How long audio preparation may add to one exam request. */
-const DEFAULT_BUDGET_MS = 20_000;
+/**
+ * How long audio preparation may add to one exam request. Exam creation already
+ * waits on the AI batches, so this stays small: a clip that does not make it
+ * keeps the client fallback rather than risking the whole request.
+ */
+const DEFAULT_BUDGET_MS = 12_000;
 /** Parallel syntheses: the Edge endpoint drops connections when hammered. */
-const DEFAULT_CONCURRENCY = 4;
+const DEFAULT_CONCURRENCY = 5;
 const PER_CLIP_TIMEOUT_MS = 12_000;
 
 export interface ExamAudioQuestion {
