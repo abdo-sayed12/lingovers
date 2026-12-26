@@ -5,6 +5,59 @@ import { estimateAudioSeconds } from '../lib/plans.js';
 import { enforceQuota } from '../middleware/planGuard.js';
 import { requireSupabaseAuth } from '../middleware/supabaseAuth.js';
 
+function pcm24kToWav(pcm: Buffer): Buffer {
+  const header = Buffer.alloc(44);
+  const sampleRate = 24000;
+  const channels = 1;
+  const bitsPerSample = 16;
+  const byteRate = (sampleRate * channels * bitsPerSample) / 8;
+  const blockAlign = (channels * bitsPerSample) / 8;
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
+}
+
+async function synthesizeWithGeminiTts(text: string, role: 'female' | 'male'): Promise<Buffer | null> {
+  const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!geminiKey) return null;
+  try {
+    const voiceName = role === 'male' ? 'Puck' : 'Kore';
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(geminiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
+          },
+        }),
+        signal: AbortSignal.timeout(12000),
+      },
+    );
+    if (!resp.ok) return null;
+    const data: any = await resp.json();
+    const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+    if (!b64) return null;
+    return pcm24kToWav(Buffer.from(b64, 'base64'));
+  } catch {
+    return null;
+  }
+}
+
 const router = Router();
 
 /**
@@ -83,12 +136,25 @@ router.post(
     res.setHeader('X-TTS-Cache', result.cached ? 'hit' : 'miss');
     res.end(result.audio);
   } catch (error: any) {
-    console.warn('[tts] Edge neural voice failed, trying OpenAI neural TTS fallback:', error?.message);
+    console.warn('[tts] Edge neural voice failed, trying Gemini 2.5 Flash neural TTS:', error?.message);
+    const cleaned = sanitizeForSpeech(text).slice(0, 1800);
+    const voiceRole = role === 'male' ? 'male' : 'female';
+
+    const geminiWav = await synthesizeWithGeminiTts(cleaned, voiceRole);
+    if (geminiWav && geminiWav.length > 512) {
+      res.setHeader('Content-Type', 'audio/wav');
+      res.setHeader('Content-Length', String(geminiWav.length));
+      res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+      res.setHeader('X-TTS-Voice', voiceRole === 'male' ? 'gemini-puck' : 'gemini-kore');
+      res.setHeader('X-TTS-Locale', lang);
+      res.end(geminiWav);
+      return;
+    }
+
     const openai = getOpenAI();
     if (openai) {
       try {
-        const cleaned = sanitizeForSpeech(text).slice(0, 2600);
-        const voice = role === 'male' ? 'onyx' : 'nova';
+        const voice = voiceRole === 'male' ? 'onyx' : 'nova';
         const speech = await openai.audio.speech.create({
           model: 'tts-1',
           voice,

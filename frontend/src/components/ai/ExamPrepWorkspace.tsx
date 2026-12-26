@@ -25,15 +25,22 @@ import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
 
 const EXAM_LEVEL_OPTIONS = [
-  { id: 'A0', labelAr: 'A0 (مبتدئ تماماً)', labelEn: 'A0 (Starter)' },
-  { id: 'A1', labelAr: 'A1 (أساسي)', labelEn: 'A1 (Elementary)' },
-  { id: 'A2', labelAr: 'A2 (ما قبل المتوسط)', labelEn: 'A2 (Pre-Int)' },
-  { id: 'B1', labelAr: 'B1 (متوسط)', labelEn: 'B1 (Intermediate)' },
-  { id: 'B2', labelAr: 'B2 (فوق المتوسط)', labelEn: 'B2 (Upper-Int)' },
-  { id: 'C1', labelAr: 'C1 (متقدم)', labelEn: 'C1 (Advanced)' },
-  { id: 'C2', labelAr: 'C2 (إتقان كامل)', labelEn: 'C2 (Mastery)' },
-  { id: 'ALL', labelAr: 'كل المستويات (شامل A0–C2)', labelEn: 'All Levels (Comprehensive A0–C2)' },
+  { id: 'A0', labelAr: 'A0 (مبتدئ تماماً)', labelEn: 'A0 (Starter)', officialQ: 20, officialMin: 25 },
+  { id: 'A1', labelAr: 'A1 (أساسي)', labelEn: 'A1 (Elementary)', officialQ: 25, officialMin: 30 },
+  { id: 'A2', labelAr: 'A2 (ما قبل المتوسط)', labelEn: 'A2 (Pre-Int)', officialQ: 30, officialMin: 40 },
+  { id: 'B1', labelAr: 'B1 (متوسط)', labelEn: 'B1 (Intermediate)', officialQ: 35, officialMin: 50 },
+  { id: 'B2', labelAr: 'B2 (فوق المتوسط)', labelEn: 'B2 (Upper-Int)', officialQ: 40, officialMin: 60 },
+  { id: 'C1', labelAr: 'C1 (متقدم)', labelEn: 'C1 (Advanced)', officialQ: 45, officialMin: 70 },
+  { id: 'C2', labelAr: 'C2 (إتقان كامل)', labelEn: 'C2 (Mastery)', officialQ: 45, officialMin: 75 },
+  { id: 'ALL', labelAr: 'كل المستويات (شامل A0–C2)', labelEn: 'All Levels (Comprehensive A0–C2)', officialQ: 45, officialMin: 75 },
 ] as const;
+
+const CUSTOM_COUNTS = [15, 20, 25, 30, 35, 40, 45] as const;
+const DIFFICULTY_OPTIONS = [
+  { id: 'standard' as const, labelAr: 'متوسط (متوازن)', labelEn: 'Standard' },
+  { id: 'hard' as const, labelAr: 'صعب (تحدّي حقيقي)', labelEn: 'Hard' },
+  { id: 'strict' as const, labelAr: 'احترافي صارم (IELTS / CEFR)', labelEn: 'Strict Exam Grade' },
+];
 
 interface ExamPrepWorkspaceProps {
   languageCode: string;
@@ -52,24 +59,26 @@ export function ExamPrepWorkspace({
   disabled,
   onQuotaChange,
 }: ExamPrepWorkspaceProps) {
+  const [examMode, setExamMode] = useState<'official' | 'custom'>('official');
   const [selectedLevel, setSelectedLevel] = useState<string>(defaultLevel || 'B1');
-  const [questionCount, setQuestionCount] = useState<number>(12);
+  const [questionCount, setQuestionCount] = useState<number>(20);
+  const [difficulty, setDifficulty] = useState<'standard' | 'hard' | 'strict'>('hard');
   const [generating, setGenerating] = useState(false);
   const [grading, setGrading] = useState(false);
+  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [exam, setExam] = useState<AIExam | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number | string>>({});
-  const [audioPlays, setAudioPlays] = useState<Record<string, number>>({});
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [gradeResult, setGradeResult] = useState<AIExamGradeResult | null>(null);
 
-  // Adjust defaults automatically when choosing "All Levels"
+  const selectedLevelSpec =
+    EXAM_LEVEL_OPTIONS.find((o) => o.id === selectedLevel) || EXAM_LEVEL_OPTIONS[3];
+
   const handleSelectLevel = (lvl: string) => {
     setSelectedLevel(lvl);
-    if (lvl === 'ALL') setQuestionCount(20);
-    else if (questionCount === 20) setQuestionCount(12);
   };
 
   // Live countdown timer during active exam
@@ -97,16 +106,17 @@ export function ExamPrepWorkspace({
     setGradeResult(null);
     setExam(null);
     setAnswers({});
-    setAudioPlays({});
     setCurrentIdx(0);
     stopSpeech();
 
     try {
       const generated = await generateAIExam({
         level: selectedLevel,
+        examMode,
+        difficulty: examMode === 'official' ? 'hard' : difficulty,
         languageCode,
         languageName,
-        questionCount: selectedLevel === 'ALL' ? 20 : questionCount,
+        questionCount: examMode === 'official' ? selectedLevelSpec.officialQ : questionCount,
         uiLang: isRTL ? 'ar' : 'en',
       });
       setExam(generated);
@@ -192,6 +202,47 @@ export function ExamPrepWorkspace({
           </div>
         </div>
 
+        {/* Mode Switcher: Official CEFR Exam vs Custom Exam */}
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setExamMode('official')}
+            className={`rounded-2xl border p-4 text-start transition ${
+              examMode === 'official'
+                ? 'border-violet-400 bg-violet-600/25 text-white shadow-lg shadow-violet-600/15'
+                : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+            }`}
+          >
+            <div className="text-sm font-extrabold">
+              {isRTL ? 'امتحان رسمي (الإطار الأوروبي CEFR)' : 'Official CEFR Exam'}
+            </div>
+            <div className="mt-1 text-xs text-slate-300">
+              {isRTL
+                ? 'عدد الأسئلة والوقت يتحددان تلقائياً حسب معايير المستوى الأوروبي + المنهج الفعلي والذكاء الاصطناعي.'
+                : 'Official CEFR question count & timer set automatically per level from curriculum + AI.'}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setExamMode('custom')}
+            className={`rounded-2xl border p-4 text-start transition ${
+              examMode === 'custom'
+                ? 'border-amber-400 bg-amber-500/20 text-white shadow-lg shadow-amber-500/15'
+                : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+            }`}
+          >
+            <div className="text-sm font-extrabold">
+              {isRTL ? 'امتحان مخصص (15 إلى 45 سؤال)' : 'Custom Exam (15–45 Questions)'}
+            </div>
+            <div className="mt-1 text-xs text-slate-300">
+              {isRTL
+                ? 'اختر العدد الدقيق للأسئلة ومستوى الصعوبة (متوسط / صعب / احترافي صارم).'
+                : 'Pick exact question count (15–45) and difficulty level.'}
+            </div>
+          </button>
+        </div>
+
         {/* Level Selector */}
         <div className="space-y-2.5">
           <div className="text-xs font-bold text-slate-300">
@@ -209,54 +260,81 @@ export function ExamPrepWorkspace({
                     : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white'
                 } ${opt.id === 'ALL' ? 'col-span-2 sm:col-span-2' : ''}`}
               >
-                {isRTL ? opt.labelAr : opt.labelEn}
+                <div>{isRTL ? opt.labelAr : opt.labelEn}</div>
+                {examMode === 'official' && (
+                  <div className="mt-0.5 text-[10px] font-normal text-violet-200/80">
+                    {isRTL ? `${opt.officialQ} سؤال · ${opt.officialMin} دقيقة` : `${opt.officialQ} Q · ${opt.officialMin} min`}
+                  </div>
+                )}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Question Count & Duration */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <div className="text-xs font-bold text-slate-300">
-              {isRTL ? '2. عدد الأسئلة:' : '2. Number of questions:'}
+        {/* Custom Exam Controls (only shown in Custom mode) */}
+        {examMode === 'custom' ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <div className="text-xs font-bold text-slate-300">
+                {isRTL ? '2. عدد الأسئلة الدقيق:' : '2. Exact question count:'}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {CUSTOM_COUNTS.map((cnt) => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => setQuestionCount(cnt)}
+                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      questionCount === cnt
+                        ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                        : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {cnt}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex gap-2">
-              {(selectedLevel === 'ALL' ? [20] : [10, 12, 16, 20]).map((cnt) => (
-                <button
-                  key={cnt}
-                  type="button"
-                  onClick={() => setQuestionCount(cnt)}
-                  className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${
-                    (selectedLevel === 'ALL' ? 20 : questionCount) === cnt
-                      ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                      : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10'
-                  }`}
-                >
-                  {cnt} {isRTL ? 'سؤال' : 'Q'}
-                </button>
-              ))}
-            </div>
-          </div>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-            <Clock size={20} className="text-violet-400" />
-            <div className="text-xs">
-              <div className="font-bold text-white">
-                {isRTL ? 'مدة الامتحان التقديرية' : 'Exam Timer'}
+            <div className="space-y-2">
+              <div className="text-xs font-bold text-slate-300">
+                {isRTL ? '3. درجة الصعوبة:' : '3. Difficulty:'}
               </div>
-              <div className="text-slate-300">
-                {selectedLevel === 'ALL'
-                  ? isRTL
-                    ? '30 دقيقة · 20 سؤال شامل (قراءة + استماع + قواعد + كتابة)'
-                    : '30 minutes · 20 comprehensive questions (A0–C2)'
-                  : isRTL
-                    ? `${Math.max(12, questionCount)} دقيقة · ${questionCount} سؤال لمستوى ${selectedLevel}`
-                    : `${Math.max(12, questionCount)} minutes · ${questionCount} questions (${selectedLevel})`}
+              <div className="flex flex-wrap gap-1.5">
+                {DIFFICULTY_OPTIONS.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => setDifficulty(d.id)}
+                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      difficulty === d.id
+                        ? 'border-violet-400 bg-violet-600/30 text-white'
+                        : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {isRTL ? d.labelAr : d.labelEn}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex items-center gap-3 rounded-2xl border border-violet-400/25 bg-violet-500/[0.07] px-4 py-3.5">
+            <Clock size={22} className="flex-shrink-0 text-violet-300" />
+            <div className="text-xs leading-relaxed">
+              <div className="font-extrabold text-white">
+                {isRTL
+                  ? `مواصفات امتحان الإطار الأوروبي (${selectedLevel === 'ALL' ? 'شامل A0–C2' : `المستوى ${selectedLevel}`})`
+                  : `Official CEFR Specification (${selectedLevel === 'ALL' ? 'Comprehensive A0–C2' : `Level ${selectedLevel}`})`}
+              </div>
+              <div className="text-slate-200">
+                {isRTL
+                  ? `${selectedLevelSpec.officialQ} سؤالاً معتمداً (قراءة من المنهج + استماع بصوت بشري + قواعد ومفردات + كتابة) · المدة الرسمية: ${selectedLevelSpec.officialMin} دقيقة.`
+                  : `${selectedLevelSpec.officialQ} verified questions (Curriculum Reading + Neural Listening + Grammar & Vocab + Writing) · Official timer: ${selectedLevelSpec.officialMin} min.`}
+              </div>
+            </div>
+          </div>
+        )}
 
         {error && (
           <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs text-rose-200">
@@ -441,7 +519,21 @@ export function ExamPrepWorkspace({
 
   // ── STATE 2: ACTIVE TIMED EXAM (NO SPOILERS UNTIL SUBMIT) ─────────
   const q = exam.questions[currentIdx];
-  const playsUsed = audioPlays[q.id] || 0;
+
+  const handlePlayListening = async () => {
+    if (!q.audioScript) return;
+    if (playingAudioId === q.id) {
+      stopSpeech();
+      setPlayingAudioId(null);
+      return;
+    }
+    setPlayingAudioId(q.id);
+    try {
+      await speak(q.audioScript, { lang: exam.languageCode, lesson: true });
+    } finally {
+      setPlayingAudioId(null);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -522,27 +614,44 @@ export function ExamPrepWorkspace({
           </div>
         )}
 
-        {q.section === 'listening' && q.audioScript && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.07] p-4">
-            <div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
-                <Headphones size={14} /> {isRTL ? 'مقطع استماع — النص مخفي أثناء الامتحان' : 'Listening Clip — Transcript hidden during exam'}
+        {q.section === 'listening' && (q.audioUrl || q.audioScript) && (
+          <div className="space-y-3 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.07] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+                  <Headphones size={14} /> {isRTL ? 'مقطع استماع بصوت بشري طبيعي — النص مخفي أثناء الامتحان' : 'Natural Neural Listening Clip — Transcript hidden during exam'}
+                </div>
+                <div className="mt-0.5 text-[11px] text-slate-300">
+                  {isRTL ? 'يمكنك إعادة الاستماع للمقطع بحرية بدون قيود.' : 'Replay freely as many times as you need.'}
+                </div>
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-300">
-                {isRTL ? `متاح الاستماع حتى مرتين (استمعت ${playsUsed}/2)` : `Up to 2 listens allowed (${playsUsed}/2 used)`}
-              </div>
+              {!q.audioUrl && q.audioScript && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void handlePlayListening()}
+                >
+                  {playingAudioId === q.id ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" /> {isRTL ? 'إيقاف الصوت' : 'Stop Audio'}
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 size={14} /> {isRTL ? 'تشغيل الصوت البشري' : 'Play Neural Audio'}
+                    </>
+                  )}
+                </Button>
+              )}
             </div>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={playsUsed >= 2}
-              onClick={() => {
-                setAudioPlays((prev) => ({ ...prev, [q.id]: (prev[q.id] || 0) + 1 }));
-                void speak(q.audioScript!, { lang: exam.languageCode, lesson: true });
-              }}
-            >
-              <Volume2 size={14} /> {isRTL ? 'تشغيل الصوت' : 'Play Audio'}
-            </Button>
+            {q.audioUrl && (
+              <audio
+                key={q.id}
+                controls
+                preload="metadata"
+                src={q.audioUrl}
+                className="h-10 w-full rounded-xl"
+              />
+            )}
           </div>
         )}
 

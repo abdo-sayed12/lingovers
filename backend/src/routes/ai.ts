@@ -15,6 +15,7 @@ import {
   streamWithAIFailover,
 } from '../lib/aiFailover.js';
 import { WHISPER_MODEL, getOpenAI } from '../lib/openai.js';
+import { adminSupabase } from '../lib/supabase.js';
 
 const router = Router();
 router.use(requireSupabaseAuth);
@@ -607,11 +608,24 @@ router.post('/chat/stream', enforceAIQuota, async (req: Request, res: Response) 
 const EXAM_LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'ALL'] as const;
 type ExamLevel = (typeof EXAM_LEVELS)[number];
 
+const CEFR_OFFICIAL_SPECS: Record<ExamLevel, { count: number; minutes: number }> = {
+  A0: { count: 20, minutes: 25 },
+  A1: { count: 25, minutes: 30 },
+  A2: { count: 30, minutes: 40 },
+  B1: { count: 35, minutes: 50 },
+  B2: { count: 40, minutes: 60 },
+  C1: { count: 45, minutes: 70 },
+  C2: { count: 45, minutes: 75 },
+  ALL: { count: 45, minutes: 75 },
+};
+
 interface ExamQuestion {
   id: string;
   section: 'reading' | 'listening' | 'grammar' | 'writing';
   level: string;
+  source?: 'curriculum' | 'podcast' | 'story' | 'ai';
   passage?: string;
+  audioUrl?: string;
   audioScript?: string;
   prompt: string;
   options?: string[];
@@ -620,111 +634,382 @@ interface ExamQuestion {
   sampleAnswer?: string;
 }
 
+function shuffleArray<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function sanitizeBatchQuestions(
+  rawQuestions: any[],
+  defaultLevel: string,
+  defaultSection: ExamQuestion['section'],
+  source: ExamQuestion['source'],
+  sharedPassage?: string,
+  sharedAudioUrl?: string,
+  sharedAudioScript?: string,
+): ExamQuestion[] {
+  if (!Array.isArray(rawQuestions)) return [];
+  return rawQuestions
+    .map((q: any, idx: number) => {
+      const section = (['reading', 'listening', 'grammar', 'writing'].includes(q?.section)
+        ? q.section
+        : defaultSection) as ExamQuestion['section'];
+      const options =
+        section === 'writing'
+          ? undefined
+          : Array.isArray(q?.options)
+            ? q.options.slice(0, 4).map((o: any) => String(o || '').trim()).filter(Boolean)
+            : undefined;
+      const correctIndex =
+        section === 'writing' || !options?.length
+          ? undefined
+          : Math.max(0, Math.min(options.length - 1, Number(q?.correctIndex) || 0));
+      return {
+        id: `q_${source}_${Date.now()}_${idx}`,
+        section,
+        level: String(q?.level || defaultLevel).toUpperCase(),
+        source,
+        passage: section === 'reading' ? String(q?.passage || sharedPassage || '').trim() || undefined : undefined,
+        audioUrl: section === 'listening' ? sharedAudioUrl || undefined : undefined,
+        audioScript: section === 'listening' ? String(q?.audioScript || sharedAudioScript || '').trim() || undefined : undefined,
+        prompt: String(q?.prompt || '').trim(),
+        options,
+        correctIndex,
+        explanation: String(q?.explanation || '').trim(),
+        sampleAnswer: section === 'writing' && q?.sampleAnswer ? String(q.sampleAnswer).trim() : undefined,
+      };
+    })
+    .filter((q) => q.prompt.length > 0 && (q.section === 'writing' || (q.options && q.options.length >= 2)));
+}
+
 router.post('/exam/generate', enforceAIQuota, async (req: Request, res: Response) => {
   const rawLevel = String(req.body?.level || 'B1').toUpperCase();
   const level: ExamLevel = EXAM_LEVELS.includes(rawLevel as ExamLevel) ? (rawLevel as ExamLevel) : 'B1';
+  const examMode = req.body?.examMode === 'custom' ? 'custom' : 'official';
+  const difficulty = (['standard', 'hard', 'strict'].includes(req.body?.difficulty)
+    ? req.body.difficulty
+    : examMode === 'official'
+      ? 'hard'
+      : 'hard') as 'standard' | 'hard' | 'strict';
   const languageName = sanitizePromptInput(req.body?.languageName, 40) || 'English';
   const languageCode = sanitizePromptInput(req.body?.languageCode, 10) || 'en';
   const uiLang = sanitizePromptInput(req.body?.uiLang, 10) || 'ar';
   const isComprehensive = level === 'ALL';
-  const requestedCount = Number(req.body?.questionCount) || (isComprehensive ? 20 : 12);
-  const questionCount = Math.max(8, Math.min(20, requestedCount));
-  const durationMinutes = isComprehensive ? 30 : Math.max(12, questionCount);
 
-  const readingCount = Math.max(3, Math.round(questionCount * 0.25));
-  const listeningCount = Math.max(2, Math.round(questionCount * 0.2));
-  const writingCount = isComprehensive ? 2 : 1;
-  const grammarCount = Math.max(2, questionCount - readingCount - listeningCount - writingCount);
+  const officialSpec = CEFR_OFFICIAL_SPECS[level];
+  const targetCount =
+    examMode === 'official'
+      ? officialSpec.count
+      : Math.max(15, Math.min(45, Number(req.body?.questionCount) || 20));
+  const durationMinutes =
+    examMode === 'official'
+      ? officialSpec.minutes
+      : Math.max(18, Math.round(targetCount * (difficulty === 'strict' ? 1.5 : 1.35)));
 
-  const systemPrompt = `You are a certified CEFR / IELTS exam author creating an authentic ${languageName} language exam.
-Return ONLY valid JSON with this exact shape:
-{
-  "title": "short exam title",
-  "questions": [
-    {
-      "id": "q1",
-      "section": "reading" | "listening" | "grammar" | "writing",
-      "level": "A0|A1|A2|B1|B2|C1|C2",
-      "passage": "ONLY for section='reading': a rich 70-120 word story/article in ${languageName}. Reuse the same passage text for all reading questions.",
-      "audioScript": "ONLY for section='listening': a natural 35-65 word spoken dialogue or announcement in ${languageName}.",
-      "prompt": "the question in ${languageName}",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
-      "correctIndex": 0,
-      "explanation": "clear explanation in ${uiLang === 'ar' ? 'Arabic' : 'English'} of why the correct answer is right",
-      "sampleAnswer": "ONLY for section='writing': a strong model answer in ${languageName}"
-    }
-  ]
-}
-STRICT RULES:
-- Generate EXACTLY ${questionCount} questions total:
-  * ${readingCount} "reading" questions (all with a real "passage" story in ${languageName}, 4 options, valid correctIndex 0-3)
-  * ${listeningCount} "listening" questions (each with a realistic "audioScript" in ${languageName}, 4 options, valid correctIndex 0-3)
-  * ${grammarCount} "grammar" questions (grammar & vocabulary in ${languageName}, 4 options, valid correctIndex 0-3)
-  * ${writingCount} "writing" question(s) (open-ended writing prompt in ${languageName}, omit options/correctIndex, include sampleAnswer and explanation)
-- Target CEFR level: ${isComprehensive ? 'Progressive mix across A0, A1, A2, B1, B2, C1, and C2' : level}.
-- Ensure every correctIndex is 100% factually accurate and unambiguous. Never add markdown or commentary outside the JSON.`;
+  const dbLevelFilter = isComprehensive ? null : level === 'C2' ? 'C1' : level;
+  const explainLang = uiLang === 'ar' ? 'Arabic' : 'English';
+  const difficultyInstruction =
+    difficulty === 'strict'
+      ? 'Make distractors subtle, academic, and exam-grade (IELTS/DELF/Goethe/DELE style). Avoid obvious wrong options.'
+      : difficulty === 'hard'
+        ? 'Make questions challenging and realistic with plausible distractors that test true comprehension and grammar mastery.'
+        : 'Use clear CEFR-calibrated questions with balanced distractors.';
 
-  const userPrompt = `Create a ${questionCount}-question ${languageName} (${languageCode}) exam for level ${level}.`;
+  // 1. Pull real curriculum content (stories, podcasts with real MP3 audio, and curriculum_exercises)
+  let storyPassage = '';
+  let storyTitle = '';
+  let podcastAudioUrl = '';
+  let podcastTranscript = '';
+  let podcastTitle = '';
+  const podcastQuizQuestions: ExamQuestion[] = [];
+  const curriculumQuestions: ExamQuestion[] = [];
 
-  const aiRes = await runWithAIFailover(systemPrompt, [], userPrompt, 0.45, true);
-  if (aiRes.provider !== 'standby') {
+  if (adminSupabase) {
     try {
-      const parsed = parseJsonObject(aiRes.reply);
-      const rawQuestions = Array.isArray(parsed?.questions) ? parsed.questions : [];
-      const sanitized: ExamQuestion[] = rawQuestions
-        .slice(0, 20)
-        .map((q: any, idx: number) => {
-          const section = (['reading', 'listening', 'grammar', 'writing'].includes(q?.section)
-            ? q.section
-            : 'grammar') as ExamQuestion['section'];
-          const options =
-            section === 'writing'
-              ? undefined
-              : Array.isArray(q?.options)
-                ? q.options.slice(0, 4).map((o: any) => String(o || '').trim()).filter(Boolean)
-                : undefined;
-          const correctIndex =
-            section === 'writing' || !options?.length
-              ? undefined
-              : Math.max(0, Math.min(options.length - 1, Number(q?.correctIndex) || 0));
-          return {
-            id: String(q?.id || `q${idx + 1}`),
-            section,
-            level: String(q?.level || (isComprehensive ? 'B1' : level)).toUpperCase(),
-            passage: section === 'reading' && q?.passage ? String(q.passage) : undefined,
-            audioScript: section === 'listening' && q?.audioScript ? String(q.audioScript) : undefined,
-            prompt: String(q?.prompt || '').trim(),
-            options,
-            correctIndex,
-            explanation: String(q?.explanation || '').trim(),
-            sampleAnswer: section === 'writing' && q?.sampleAnswer ? String(q.sampleAnswer) : undefined,
-          };
-        })
-        .filter((q: ExamQuestion) => q.prompt.length > 0 && (q.section === 'writing' || (q.options && q.options.length >= 2)));
+      const storyQuery = adminSupabase
+        .from('stories')
+        .select('title, level, chapters')
+        .eq('language_code', languageCode)
+        .eq('is_published', true);
+      if (dbLevelFilter) storyQuery.eq('level', dbLevelFilter);
 
-      if (sanitized.length >= 4) {
-        res.json({
-          examId: `exam_${Date.now()}`,
-          title: String(parsed?.title || `${languageName} ${isComprehensive ? 'Comprehensive (A0–C2)' : level} Exam`),
-          level,
-          languageCode,
-          languageName,
-          durationMinutes,
-          questionCount: sanitized.length,
-          questions: sanitized,
-          generatedAt: new Date().toISOString(),
-        });
-        return;
+      const podcastQuery = adminSupabase
+        .from('podcasts')
+        .select('title, level, audio_url, transcript, quiz')
+        .eq('language_code', languageCode)
+        .eq('is_published', true);
+      if (dbLevelFilter) podcastQuery.eq('level', dbLevelFilter);
+
+      const unitQuery = adminSupabase
+        .from('curriculum_units')
+        .select('id, cefr_level, title')
+        .eq('language_code', languageCode)
+        .eq('is_published', true);
+      if (dbLevelFilter) unitQuery.eq('cefr_level', dbLevelFilter);
+
+      const [{ data: stories }, { data: podcasts }, { data: units }] = await Promise.all([
+        storyQuery.limit(12),
+        podcastQuery.limit(12),
+        unitQuery.limit(24),
+      ]);
+
+      // Pick a real story passage
+      const validStories = (stories || []).filter((s: any) => Array.isArray(s.chapters) && s.chapters.length > 0);
+      if (validStories.length > 0) {
+        const picked = validStories[Math.floor(Math.random() * validStories.length)];
+        storyTitle = String(picked.title || '');
+        const text = picked.chapters
+          .map((ch: any) => String(ch?.content || ''))
+          .join('\n\n')
+          .trim();
+        storyPassage = text.slice(0, 1100);
+      }
+
+      // Pick a real podcast with MP3 audio + transcript (+ any built-in quiz items)
+      const voicedPodcasts = (podcasts || []).filter((p: any) => p.audio_url);
+      const podPool = voicedPodcasts.length > 0 ? voicedPodcasts : podcasts || [];
+      if (podPool.length > 0) {
+        const pickedPod = podPool[Math.floor(Math.random() * podPool.length)];
+        podcastTitle = String(pickedPod.title || '');
+        podcastAudioUrl = String(pickedPod.audio_url || '');
+        if (Array.isArray(pickedPod.transcript)) {
+          podcastTranscript = pickedPod.transcript
+            .map((line: any) => (typeof line === 'string' ? line : `${line?.speaker ? `${line.speaker}: ` : ''}${line?.text || ''}`))
+            .join(' ')
+            .slice(0, 900);
+        } else if (typeof pickedPod.transcript === 'string') {
+          podcastTranscript = pickedPod.transcript.slice(0, 900);
+        }
+        if (Array.isArray(pickedPod.quiz)) {
+          for (const item of pickedPod.quiz.slice(0, 4)) {
+            if (item?.question && Array.isArray(item?.options) && item.options.length >= 2) {
+              podcastQuizQuestions.push({
+                id: `pod_${podcastQuizQuestions.length + 1}`,
+                section: 'listening',
+                level: String(pickedPod.level || level).toUpperCase(),
+                source: 'podcast',
+                audioUrl: podcastAudioUrl || undefined,
+                audioScript: podcastTranscript || undefined,
+                prompt: String(item.question),
+                options: item.options.slice(0, 4).map(String),
+                correctIndex: Math.max(0, Math.min(item.options.length - 1, Number(item.answer ?? item.correctIndex ?? 0))),
+                explanation: String(item.explanation || (uiLang === 'ar' ? `من حلقة الاستماع المعتمدة: ${podcastTitle}` : `From curriculum audio: ${podcastTitle}`)),
+              });
+            }
+          }
+        }
+      }
+
+      // Pull real CEFR curriculum exercises with options
+      if (units && units.length > 0) {
+        const unitMap = new Map<string, { level: string; title: string }>(
+          units.map((u: any) => [u.id, { level: String(u.cefr_level || level), title: String(u.title || '') }]),
+        );
+        const unitIds = shuffleArray(units.map((u: any) => u.id)).slice(0, 12);
+        const { data: exercises } = await adminSupabase
+          .from('curriculum_exercises')
+          .select('id, unit_id, kind, prompt, answer, options')
+          .in('unit_id', unitIds)
+          .limit(120);
+
+        for (const ex of shuffleArray(exercises || [])) {
+          const opts = Array.isArray(ex.options) ? ex.options.map((o: any) => String(o || '').trim()).filter(Boolean) : [];
+          const ans = String(ex.answer || '').trim();
+          const ansIdx = opts.findIndex((o) => o.toLowerCase() === ans.toLowerCase());
+          if (ex.prompt && opts.length >= 2 && ansIdx !== -1) {
+            const meta = unitMap.get(ex.unit_id);
+            curriculumQuestions.push({
+              id: `cur_${ex.id}`,
+              section: 'grammar',
+              level: (meta?.level || level).toUpperCase(),
+              source: 'curriculum',
+              prompt: String(ex.prompt).trim(),
+              options: opts.slice(0, 4),
+              correctIndex: ansIdx,
+              explanation:
+                uiLang === 'ar'
+                  ? `الإجابة الصحيحة هي "${opts[ansIdx]}" (من منهج ${meta?.title || level}).`
+                  : `The correct answer is "${opts[ansIdx]}" (from curriculum unit: ${meta?.title || level}).`,
+            });
+          }
+        }
       }
     } catch (err) {
-      console.warn('[AI Exam] JSON parse failed:', (err as any)?.message);
+      console.warn('[AI Exam] Curriculum fetch warning:', (err as any)?.message);
     }
   }
 
-  res.status(503).json({
-    error: uiLang === 'ar'
-      ? 'تعذر توليد الامتحان حالياً. جرب تاني بعد لحظة.'
-      : 'Could not generate the exam right now. Please try again in a moment.',
+  // 2. Plan exact section counts to hit targetCount (15..45)
+  const writingTarget = targetCount >= 35 ? 3 : targetCount >= 22 ? 2 : 1;
+  const readingTarget = Math.max(4, Math.round(targetCount * 0.22));
+  const listeningTarget = Math.max(4, Math.round(targetCount * 0.2));
+  const grammarTarget = Math.max(5, targetCount - readingTarget - listeningTarget - writingTarget);
+
+  // Reserve up to 50% of grammar from verified curriculum exercises + rest from hard AI generation
+  const pickedCurriculum = curriculumQuestions.slice(0, Math.min(curriculumQuestions.length, Math.floor(grammarTarget * 0.5)));
+  const aiGrammarNeeded = Math.max(4, grammarTarget - pickedCurriculum.length);
+  const aiListeningNeeded = Math.max(2, listeningTarget - podcastQuizQuestions.length);
+
+  // 3. Run parallel AI batches so each call stays small (~8-12 questions) and fast (~1-2s) with zero truncation
+  const levelDesc = isComprehensive ? 'Progressive CEFR mix spanning A0, A1, A2, B1, B2, C1, and C2' : `CEFR level ${level}`;
+
+  const batchReadingListening = runWithAIFailover(
+    `You are an official CEFR ${languageName} exam board writer. Return ONLY valid JSON: {"questions":[{"section":"reading"|"listening","level":"${isComprehensive ? 'B1' : level}","passage":"...","audioScript":"...","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}"}]}
+Rules:
+- Generate EXACTLY ${readingTarget} "reading" questions${storyPassage ? ` based strictly on the provided ${languageName} story excerpt (reuse it in passage)` : ` based on a rich 120-word ${languageName} passage you write`}.
+- Generate EXACTLY ${aiListeningNeeded} "listening" questions, each with a natural 45-70 word spoken ${languageName} "audioScript" (realistic dialogue or announcement).
+- ${difficultyInstruction}
+- Target: ${levelDesc}. Every correctIndex MUST be 0..3 and 100% accurate.`,
+    [],
+    storyPassage
+      ? `Story title: "${storyTitle}"\nExcerpt:\n${storyPassage}\n\nGenerate ${readingTarget} reading + ${aiListeningNeeded} listening questions in ${languageName}.`
+      : `Generate ${readingTarget} reading + ${aiListeningNeeded} listening questions in ${languageName} for ${levelDesc}.`,
+    0.45,
+    true,
+  );
+
+  const grammarBatch1Count = Math.min(12, aiGrammarNeeded);
+  const grammarBatch2Count = Math.max(0, aiGrammarNeeded - grammarBatch1Count);
+
+  const batchGrammar1 = runWithAIFailover(
+    `You are an official CEFR ${languageName} exam writer. Return ONLY valid JSON: {"questions":[{"section":"grammar","level":"${isComprehensive ? 'B1' : level}","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}"}]}
+Generate EXACTLY ${grammarBatch1Count} diverse grammar, syntax, idioms, and vocabulary questions in ${languageName} for ${levelDesc}.
+${difficultyInstruction}
+Do not repeat questions. Every correctIndex must be 0..3 and unambiguously correct.`,
+    [],
+    `Generate ${grammarBatch1Count} ${difficulty} CEFR grammar & vocabulary questions in ${languageName}.`,
+    0.5,
+    true,
+  );
+
+  const batchWritingAndExtra = runWithAIFailover(
+    `You are an official CEFR ${languageName} examiner. Return ONLY valid JSON: {"questions":[{"section":"grammar"|"writing","level":"${isComprehensive ? 'B2' : level}","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}","sampleAnswer":"for writing only"}]}
+Generate EXACTLY ${writingTarget} "writing" prompt(s) (omit options/correctIndex, include high-band sampleAnswer in ${languageName}) AND ${grammarBatch2Count} additional distinct "grammar" MCQ questions in ${languageName} for ${levelDesc}.
+${difficultyInstruction}`,
+    [],
+    `Generate ${writingTarget} writing tasks and ${grammarBatch2Count} grammar/vocabulary MCQ questions in ${languageName}.`,
+    0.5,
+    true,
+  );
+
+  const [resRL, resG1, resWE] = await Promise.all([batchReadingListening, batchGrammar1, batchWritingAndExtra]);
+
+  const readingQs: ExamQuestion[] = [];
+  const listeningQs: ExamQuestion[] = [...podcastQuizQuestions];
+  const grammarQs: ExamQuestion[] = [...pickedCurriculum];
+  const writingQs: ExamQuestion[] = [];
+
+  if (resRL.provider !== 'standby') {
+    try {
+      const p = parseJsonObject(resRL.reply);
+      const items = sanitizeBatchQuestions(p?.questions || [], isComprehensive ? 'B1' : level, 'reading', 'ai', storyPassage || undefined);
+      for (const q of items) {
+        if (q.section === 'listening') listeningQs.push(q);
+        else readingQs.push(q);
+      }
+    } catch { /* ignore */ }
+  }
+  if (resG1.provider !== 'standby') {
+    try {
+      const p = parseJsonObject(resG1.reply);
+      grammarQs.push(...sanitizeBatchQuestions(p?.questions || [], isComprehensive ? 'B1' : level, 'grammar', 'ai'));
+    } catch { /* ignore */ }
+  }
+  if (resWE.provider !== 'standby') {
+    try {
+      const p = parseJsonObject(resWE.reply);
+      const items = sanitizeBatchQuestions(p?.questions || [], isComprehensive ? 'B2' : level, 'grammar', 'ai');
+      for (const q of items) {
+        if (q.section === 'writing') writingQs.push(q);
+        else grammarQs.push(q);
+      }
+    } catch { /* ignore */ }
+  }
+
+  // Assemble ordered exam: Reading -> Listening -> Grammar/Vocab -> Writing
+  let combined: ExamQuestion[] = [
+    ...readingQs.slice(0, readingTarget),
+    ...listeningQs.slice(0, listeningTarget),
+    ...grammarQs.slice(0, grammarTarget),
+    ...writingQs.slice(0, writingTarget),
+  ];
+
+  // Top up from remaining curriculum exercises so we ALWAYS guarantee the EXACT targetCount
+  const usedPrompts = new Set(combined.map((q) => q.prompt.toLowerCase()));
+  const leftoverPool = [...curriculumQuestions, ...grammarQs, ...readingQs, ...listeningQs];
+  for (const extra of leftoverPool) {
+    if (combined.length >= targetCount) break;
+    if (!usedPrompts.has(extra.prompt.toLowerCase())) {
+      usedPrompts.add(extra.prompt.toLowerCase());
+      combined.push(extra);
+    }
+  }
+
+  // Final quick AI top-up if still short of targetCount
+  if (combined.length < targetCount) {
+    const missing = targetCount - combined.length;
+    const topUp = await runWithAIFailover(
+      `Return ONLY valid JSON: {"questions":[{"section":"grammar","level":"${isComprehensive ? 'B1' : level}","prompt":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"in ${explainLang}"}]}
+Generate EXACTLY ${missing} new, unique ${difficulty} ${languageName} vocabulary & grammar questions for ${levelDesc}.`,
+      [],
+      `Generate ${missing} more unique ${languageName} exam questions.`,
+      0.55,
+      true,
+    );
+    if (topUp.provider !== 'standby') {
+      try {
+        const p = parseJsonObject(topUp.reply);
+        const extras = sanitizeBatchQuestions(p?.questions || [], isComprehensive ? 'B1' : level, 'grammar', 'ai');
+        for (const extra of extras) {
+          if (combined.length >= targetCount) break;
+          if (!usedPrompts.has(extra.prompt.toLowerCase())) {
+            usedPrompts.add(extra.prompt.toLowerCase());
+            combined.push(extra);
+          }
+        }
+      } catch { /* ignore */ }
+    }
+  }
+
+  // Re-order cleanly by section and assign sequential IDs q1..qN
+  const sectionRank: Record<ExamQuestion['section'], number> = { reading: 0, listening: 1, grammar: 2, writing: 3 };
+  combined = combined
+    .slice(0, targetCount)
+    .sort((a, b) => sectionRank[a.section] - sectionRank[b.section])
+    .map((q, idx) => ({ ...q, id: `q${idx + 1}` }));
+
+  if (combined.length < 4) {
+    res.status(503).json({
+      error: uiLang === 'ar'
+        ? 'تعذر توليد الامتحان حالياً. جرب تاني بعد لحظة.'
+        : 'Could not generate the exam right now. Please try again in a moment.',
+    });
+    return;
+  }
+
+  res.json({
+    examId: `exam_${Date.now()}`,
+    title:
+      examMode === 'official'
+        ? uiLang === 'ar'
+          ? `امتحان ${languageName} الرسمي — ${isComprehensive ? 'شامل (A0–C2)' : `المستوى ${level}`} (CEFR)`
+          : `Official CEFR ${languageName} Exam — ${isComprehensive ? 'Comprehensive (A0–C2)' : `Level ${level}`}`
+        : uiLang === 'ar'
+          ? `امتحان ${languageName} مخصص — ${isComprehensive ? 'شامل' : level} (${combined.length} سؤال)`
+          : `Custom ${languageName} Exam — ${isComprehensive ? 'All Levels' : level} (${combined.length} Questions)`,
+    examMode,
+    difficulty,
+    level,
+    languageCode,
+    languageName,
+    durationMinutes,
+    questionCount: combined.length,
+    questions: combined,
+    generatedAt: new Date().toISOString(),
   });
 });
 

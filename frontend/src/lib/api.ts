@@ -315,7 +315,9 @@ export interface AIExamQuestion {
   id: string;
   section: 'reading' | 'listening' | 'grammar' | 'writing';
   level: string;
+  source?: 'curriculum' | 'podcast' | 'story' | 'ai';
   passage?: string;
+  audioUrl?: string;
   audioScript?: string;
   prompt: string;
   options?: string[];
@@ -327,6 +329,8 @@ export interface AIExamQuestion {
 export interface AIExam {
   examId: string;
   title: string;
+  examMode?: 'official' | 'custom';
+  difficulty?: 'standard' | 'hard' | 'strict';
   level: string;
   languageCode: string;
   languageName: string;
@@ -358,6 +362,8 @@ export interface AIExamGradeResult {
 
 export async function generateAIExam(params: {
   level: string;
+  examMode?: 'official' | 'custom';
+  difficulty?: 'standard' | 'hard' | 'strict';
   languageCode: string;
   languageName: string;
   questionCount?: number;
