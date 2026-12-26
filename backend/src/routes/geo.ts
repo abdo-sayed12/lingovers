@@ -139,7 +139,6 @@ router.post('/egypt-payment', requireSupabaseAuth, async (req: Request, res: Res
   const cycle = String(req.body?.cycle || 'yearly').toLowerCase();
   const method = String(req.body?.method || 'instapay').slice(0, 40);
   const reference = String(req.body?.reference || '').trim().slice(0, 120);
-  const amountEgp = Number(req.body?.amountEgp) || 0;
 
   if (!['flow', 'fluent', 'guardian'].includes(plan)) {
     res.status(400).json({ error: 'Invalid plan selected.' });
@@ -149,6 +148,19 @@ router.post('/egypt-payment', requireSupabaseAuth, async (req: Request, res: Res
     res.status(400).json({ error: 'Please enter your transfer reference or sender phone number.' });
     return;
   }
+
+  // Always compute the authoritative EGP amount server-side (never trust client amountEgp).
+  const egPrices = buildPricingForCountry('EG').prices;
+  const amountEgp =
+    plan === 'guardian'
+      ? egPrices.guardian.once
+      : plan === 'fluent'
+        ? cycle === 'monthly'
+          ? egPrices.fluent.monthly
+          : egPrices.fluent.yearly * 12
+        : cycle === 'monthly'
+          ? egPrices.flow.monthly
+          : egPrices.flow.yearly * 12;
 
   // The request becomes a pending payment in public.payments, which is what
   // the owner sees in the panel. It never switches a plan on by itself.
