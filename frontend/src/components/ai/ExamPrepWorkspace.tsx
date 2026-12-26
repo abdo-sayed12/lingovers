@@ -1,0 +1,627 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Award,
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  FileText,
+  GraduationCap,
+  Headphones,
+  Loader2,
+  PenTool,
+  RefreshCw,
+  Send,
+  Sparkles,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
+import { generateAIExam, gradeAIExam, type AIExam, type AIExamGradeResult } from '@/lib/api';
+import { recordActivity } from '@/lib/learning';
+import { speak, stopSpeech } from '@/lib/tts';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { CEFRBadge } from '@/components/ui/CEFRBadge';
+
+const EXAM_LEVEL_OPTIONS = [
+  { id: 'A0', labelAr: 'A0 (مبتدئ تماماً)', labelEn: 'A0 (Starter)' },
+  { id: 'A1', labelAr: 'A1 (أساسي)', labelEn: 'A1 (Elementary)' },
+  { id: 'A2', labelAr: 'A2 (ما قبل المتوسط)', labelEn: 'A2 (Pre-Int)' },
+  { id: 'B1', labelAr: 'B1 (متوسط)', labelEn: 'B1 (Intermediate)' },
+  { id: 'B2', labelAr: 'B2 (فوق المتوسط)', labelEn: 'B2 (Upper-Int)' },
+  { id: 'C1', labelAr: 'C1 (متقدم)', labelEn: 'C1 (Advanced)' },
+  { id: 'C2', labelAr: 'C2 (إتقان كامل)', labelEn: 'C2 (Mastery)' },
+  { id: 'ALL', labelAr: 'كل المستويات (شامل A0–C2)', labelEn: 'All Levels (Comprehensive A0–C2)' },
+] as const;
+
+interface ExamPrepWorkspaceProps {
+  languageCode: string;
+  languageName: string;
+  defaultLevel: string;
+  isRTL: boolean;
+  disabled?: boolean;
+  onQuotaChange?: () => void;
+}
+
+export function ExamPrepWorkspace({
+  languageCode,
+  languageName,
+  defaultLevel,
+  isRTL,
+  disabled,
+  onQuotaChange,
+}: ExamPrepWorkspaceProps) {
+  const [selectedLevel, setSelectedLevel] = useState<string>(defaultLevel || 'B1');
+  const [questionCount, setQuestionCount] = useState<number>(12);
+  const [generating, setGenerating] = useState(false);
+  const [grading, setGrading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [exam, setExam] = useState<AIExam | null>(null);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number | string>>({});
+  const [audioPlays, setAudioPlays] = useState<Record<string, number>>({});
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [gradeResult, setGradeResult] = useState<AIExamGradeResult | null>(null);
+
+  // Adjust defaults automatically when choosing "All Levels"
+  const handleSelectLevel = (lvl: string) => {
+    setSelectedLevel(lvl);
+    if (lvl === 'ALL') setQuestionCount(20);
+    else if (questionCount === 20) setQuestionCount(12);
+  };
+
+  // Live countdown timer during active exam
+  useEffect(() => {
+    if (!exam || gradeResult) return;
+    if (secondsLeft <= 0) {
+      void handleSubmitExam();
+      return;
+    }
+    const timer = setInterval(() => {
+      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exam, gradeResult, secondsLeft]);
+
+  useEffect(() => {
+    return () => stopSpeech();
+  }, []);
+
+  const handleGenerateExam = async () => {
+    if (disabled || generating) return;
+    setGenerating(true);
+    setError(null);
+    setGradeResult(null);
+    setExam(null);
+    setAnswers({});
+    setAudioPlays({});
+    setCurrentIdx(0);
+    stopSpeech();
+
+    try {
+      const generated = await generateAIExam({
+        level: selectedLevel,
+        languageCode,
+        languageName,
+        questionCount: selectedLevel === 'ALL' ? 20 : questionCount,
+        uiLang: isRTL ? 'ar' : 'en',
+      });
+      setExam(generated);
+      setSecondsLeft(generated.durationMinutes * 60);
+      onQuotaChange?.();
+    } catch (err: any) {
+      setError(err?.message || (isRTL ? 'تعذر توليد الامتحان الآن.' : 'Could not generate exam right now.'));
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleSubmitExam = async () => {
+    if (!exam || grading || gradeResult) return;
+    setGrading(true);
+    setError(null);
+    stopSpeech();
+
+    try {
+      const graded = await gradeAIExam({
+        questions: exam.questions,
+        answers,
+        languageName: exam.languageName,
+        uiLang: isRTL ? 'ar' : 'en',
+      });
+      setGradeResult(graded);
+      const earnedXp = Math.max(20, Math.round(graded.totalScore * 0.6));
+      await recordActivity('ai_exam_completed', earnedXp, `AI Exam (${exam.level}) — ${graded.totalScore}%`, exam.languageCode).catch(() => {});
+    } catch (err: any) {
+      setError(err?.message || (isRTL ? 'تعذر تصحيح الامتحان.' : 'Could not grade the exam.'));
+    } finally {
+      setGrading(false);
+    }
+  };
+
+  const answeredCount = useMemo(() => {
+    if (!exam) return 0;
+    return exam.questions.filter((q) => {
+      const val = answers[q.id];
+      return typeof val === 'number' || (typeof val === 'string' && val.trim().length > 0);
+    }).length;
+  }, [exam, answers]);
+
+  const formatTimer = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const sectionLabel = (sec: string) => {
+    if (sec === 'reading') return isRTL ? 'فهم القراءة (قصة)' : 'Reading Comprehension';
+    if (sec === 'listening') return isRTL ? 'الاستماع' : 'Listening';
+    if (sec === 'writing') return isRTL ? 'الكتابة' : 'Writing';
+    return isRTL ? 'القواعد والمفردات' : 'Grammar & Vocabulary';
+  };
+
+  const sectionIcon = (sec: string) => {
+    if (sec === 'reading') return <BookOpen size={14} className="text-sky-400" />;
+    if (sec === 'listening') return <Headphones size={14} className="text-emerald-400" />;
+    if (sec === 'writing') return <PenTool size={14} className="text-amber-400" />;
+    return <FileText size={14} className="text-violet-400" />;
+  };
+
+  // ── STATE 1: EXAM GENERATOR CONFIGURATOR ──────────────────────────
+  if (!exam) {
+    return (
+      <Card className="space-y-6 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-violet-400/35 bg-violet-500/15 px-3 py-0.5 text-xs font-bold text-violet-200">
+              <GraduationCap size={13} /> {isRTL ? 'مولّد الامتحانات بالذكاء الاصطناعي' : 'AI Exam Generator'}
+            </div>
+            <h2 className="mt-1 text-xl font-extrabold text-white">
+              {isRTL
+                ? `جهّز امتحان ${languageName} حقيقي ومؤقّت`
+                : `Generate a Real Timed ${languageName} Exam`}
+            </h2>
+            <p className="mt-1 text-sm text-slate-300">
+              {isRTL
+                ? 'الذكاء الاصطناعي يولّد لك امتحاناً كاملاً يشمل (قراءة قصة + استماع صوتي + قواعد ومفردات + كتابة). لا تظهر الإجابات أثناء الامتحان — يتم التصحيح الدقيق وإظهار النتيجة والشرح بعد تسليم الامتحان بالكامل.'
+                : 'AI generates a fresh multi-skill exam (Reading passage + Listening audio + Grammar & Vocab + Writing). Answers stay hidden until you submit, then every question is graded accurately with full explanations.'}
+            </p>
+          </div>
+        </div>
+
+        {/* Level Selector */}
+        <div className="space-y-2.5">
+          <div className="text-xs font-bold text-slate-300">
+            {isRTL ? '1. اختر المستوى الذي تريد الامتحان فيه:' : '1. Choose exam level:'}
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {EXAM_LEVEL_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleSelectLevel(opt.id)}
+                className={`rounded-xl border px-3 py-2.5 text-start text-xs font-bold transition ${
+                  selectedLevel === opt.id
+                    ? 'border-violet-400 bg-gradient-to-r from-violet-600/40 to-fuchsia-600/30 text-white shadow-md shadow-violet-600/20'
+                    : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white'
+                } ${opt.id === 'ALL' ? 'col-span-2 sm:col-span-2' : ''}`}
+              >
+                {isRTL ? opt.labelAr : opt.labelEn}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Question Count & Duration */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-slate-300">
+              {isRTL ? '2. عدد الأسئلة:' : '2. Number of questions:'}
+            </div>
+            <div className="flex gap-2">
+              {(selectedLevel === 'ALL' ? [20] : [10, 12, 16, 20]).map((cnt) => (
+                <button
+                  key={cnt}
+                  type="button"
+                  onClick={() => setQuestionCount(cnt)}
+                  className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${
+                    (selectedLevel === 'ALL' ? 20 : questionCount) === cnt
+                      ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                      : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10'
+                  }`}
+                >
+                  {cnt} {isRTL ? 'سؤال' : 'Q'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+            <Clock size={20} className="text-violet-400" />
+            <div className="text-xs">
+              <div className="font-bold text-white">
+                {isRTL ? 'مدة الامتحان التقديرية' : 'Exam Timer'}
+              </div>
+              <div className="text-slate-300">
+                {selectedLevel === 'ALL'
+                  ? isRTL
+                    ? '30 دقيقة · 20 سؤال شامل (قراءة + استماع + قواعد + كتابة)'
+                    : '30 minutes · 20 comprehensive questions (A0–C2)'
+                  : isRTL
+                    ? `${Math.max(12, questionCount)} دقيقة · ${questionCount} سؤال لمستوى ${selectedLevel}`
+                    : `${Math.max(12, questionCount)} minutes · ${questionCount} questions (${selectedLevel})`}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {error && (
+          <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs text-rose-200">
+            {error}
+          </div>
+        )}
+
+        <Button
+          size="lg"
+          className="w-full"
+          disabled={disabled || generating}
+          onClick={() => void handleGenerateExam()}
+        >
+          {generating ? (
+            <>
+              <Loader2 size={17} className="animate-spin" />
+              {isRTL ? 'جاري توليد الامتحان بالذكاء الاصطناعي...' : 'Generating your AI exam...'}
+            </>
+          ) : (
+            <>
+              <Sparkles size={17} />
+              {isRTL ? 'توليد الامتحان وبدء الاختبار الآن' : 'Generate Exam & Start Now'}
+            </>
+          )}
+        </Button>
+      </Card>
+    );
+  }
+
+  // ── STATE 3: POST-EXAM GRADING & FULL REVIEW ──────────────────────
+  if (gradeResult) {
+    return (
+      <div className="space-y-5">
+        <Card className="border-violet-400/35 bg-gradient-to-br from-violet-950/60 via-[#120e24] to-[#120e24] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-amber-500 text-2xl font-black text-white shadow-lg">
+                {gradeResult.totalScore}%
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <Award size={16} className="text-amber-400" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                    {isRTL ? 'نتيجة الامتحان النهائية' : 'Final Exam Result'}
+                  </span>
+                </div>
+                <h2 className="mt-0.5 text-xl font-extrabold text-white">{exam.title}</h2>
+                <p className="mt-1 text-xs text-slate-300">
+                  {isRTL
+                    ? `أجبت إجابة صحيحة على ${gradeResult.correctCount} من ${gradeResult.totalQuestions} سؤال · المستوى التقديري: ${gradeResult.estimatedCefr}`
+                    : `${gradeResult.correctCount} / ${gradeResult.totalQuestions} correct · Estimated CEFR: ${gradeResult.estimatedCefr}`}
+                </p>
+              </div>
+            </div>
+
+            <Button onClick={() => { setExam(null); setGradeResult(null); }}>
+              <RefreshCw size={15} /> {isRTL ? 'توليد امتحان جديد' : 'Generate New Exam'}
+            </Button>
+          </div>
+
+          {/* Section Breakdown */}
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {Object.entries(gradeResult.sections).map(([sec, stat]) => (
+              <div key={sec} className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                  {sectionIcon(sec)} {sectionLabel(sec)}
+                </div>
+                <div className="mt-1.5 text-lg font-extrabold text-white">{stat.scorePct}%</div>
+                <div className="text-[11px] text-slate-400">
+                  {stat.correct} / {stat.total}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        {/* Detailed Question-by-Question Answer Review */}
+        <div className="space-y-3">
+          <h3 className="text-sm font-extrabold text-white">
+            {isRTL ? 'التصحيح الكامل ومراجعة الإجابات:' : 'Full Answer Key & Explanations:'}
+          </h3>
+          {exam.questions.map((q, idx) => {
+            const res = gradeResult.results.find((r) => r.id === q.id);
+            const ok = res?.isCorrect ?? false;
+            return (
+              <Card
+                key={q.id}
+                className={`space-y-3 border p-4 ${
+                  ok ? 'border-emerald-500/30 bg-emerald-500/[0.04]' : 'border-rose-500/30 bg-rose-500/[0.04]'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold">
+                    {ok ? <CheckCircle2 size={16} className="text-emerald-400" /> : <XCircle size={16} className="text-rose-400" />}
+                    <span className="text-white">
+                      {isRTL ? `سؤال ${idx + 1}` : `Question ${idx + 1}`}
+                    </span>
+                    <CEFRBadge level={q.level as any} />
+                    <span className="text-slate-400">{sectionLabel(q.section)}</span>
+                  </div>
+                  <span className={`text-xs font-extrabold ${ok ? 'text-emerald-300' : 'text-rose-300'}`}>
+                    {res?.scorePct ?? 0}%
+                  </span>
+                </div>
+
+                {q.audioScript && (
+                  <div className="rounded-xl border border-white/10 bg-black/25 p-3 text-xs text-slate-300">
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className="font-bold text-emerald-300">{isRTL ? 'نص الاستماع:' : 'Audio Transcript:'}</span>
+                      <button
+                        type="button"
+                        onClick={() => void speak(q.audioScript!, { lang: exam.languageCode })}
+                        className="inline-flex items-center gap-1 text-violet-300 hover:text-white"
+                      >
+                        <Volume2 size={12} /> {isRTL ? 'استمع' : 'Play'}
+                      </button>
+                    </div>
+                    <p dir="auto">{q.audioScript}</p>
+                  </div>
+                )}
+
+                <p dir="auto" className="text-sm font-bold text-white">{q.prompt}</p>
+
+                {q.section !== 'writing' && q.options ? (
+                  <div className="grid gap-1.5 sm:grid-cols-2">
+                    {q.options.map((opt, oi) => {
+                      const isCorrectOpt = oi === q.correctIndex;
+                      const isUserOpt = oi === res?.userAnswer;
+                      return (
+                        <div
+                          key={oi}
+                          dir="auto"
+                          className={`rounded-xl border px-3 py-2 text-xs ${
+                            isCorrectOpt
+                              ? 'border-emerald-400/60 bg-emerald-500/20 font-bold text-emerald-100'
+                              : isUserOpt
+                                ? 'border-rose-400/60 bg-rose-500/20 text-rose-100'
+                                : 'border-white/10 bg-white/[0.02] text-slate-400'
+                          }`}
+                        >
+                          {opt}
+                          {isCorrectOpt && <span className="ms-2 text-[10px] text-emerald-300">✓ {isRTL ? 'الإجابة الصحيحة' : 'Correct'}</span>}
+                          {isUserOpt && !isCorrectOpt && <span className="ms-2 text-[10px] text-rose-300">✗ {isRTL ? 'إجابتك' : 'Your answer'}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="space-y-2 text-xs">
+                    <div className="rounded-xl border border-white/10 bg-black/25 p-3">
+                      <div className="mb-1 font-bold text-slate-400">{isRTL ? 'إجابتك:' : 'Your writing:'}</div>
+                      <p dir="auto" className="text-slate-100">{String(res?.userAnswer || (isRTL ? '— لم تُكتب إجابة —' : '— No answer —'))}</p>
+                    </div>
+                    {res?.feedback && (
+                      <div className="rounded-xl border border-violet-400/30 bg-violet-500/10 p-3 text-violet-100">
+                        <strong className="block text-violet-200">{isRTL ? 'تقييم المصحح الذكي:' : 'Examiner Feedback:'}</strong>
+                        {res.feedback}
+                      </div>
+                    )}
+                    {res?.sampleAnswer && (
+                      <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-3 text-emerald-100">
+                        <strong className="block text-emerald-200">{isRTL ? 'إجابة نموذجية:' : 'Model Answer:'}</strong>
+                        <span dir="auto">{res.sampleAnswer}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {q.explanation && (
+                  <p className="text-xs leading-relaxed text-slate-300">
+                    <strong className="text-amber-300">{isRTL ? 'الشرح: ' : 'Explanation: '}</strong>
+                    {q.explanation}
+                  </p>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // ── STATE 2: ACTIVE TIMED EXAM (NO SPOILERS UNTIL SUBMIT) ─────────
+  const q = exam.questions[currentIdx];
+  const playsUsed = audioPlays[q.id] || 0;
+
+  return (
+    <div className="space-y-4">
+      {/* Exam Top Bar */}
+      <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <CEFRBadge level={q.level as any} />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200">
+              {sectionIcon(q.section)} {sectionLabel(q.section)}
+            </span>
+          </div>
+          <div className="mt-1 text-xs text-slate-400">
+            {exam.title} · {isRTL ? `تمت الإجابة على ${answeredCount} من ${exam.questions.length}` : `${answeredCount} / ${exam.questions.length} answered`}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div
+            dir="ltr"
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-extrabold ${
+              secondsLeft < 120
+                ? 'border-rose-400/60 bg-rose-500/20 text-rose-200 animate-pulse'
+                : 'border-white/15 bg-white/[0.06] text-white'
+            }`}
+          >
+            <Clock size={14} className="text-violet-300" />
+            {formatTimer(secondsLeft)}
+          </div>
+          <Button size="sm" disabled={grading} onClick={() => void handleSubmitExam()}>
+            {grading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+            {isRTL ? 'تسليم وتصحيح الامتحان' : 'Submit & Grade'}
+          </Button>
+        </div>
+      </Card>
+
+      {/* Question Navigator Palette */}
+      <div className="flex flex-wrap gap-1.5">
+        {exam.questions.map((item, idx) => {
+          const isAns =
+            typeof answers[item.id] === 'number' ||
+            (typeof answers[item.id] === 'string' && String(answers[item.id]).trim().length > 0);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => { stopSpeech(); setCurrentIdx(idx); }}
+              className={`h-8 w-8 rounded-lg border text-xs font-bold transition ${
+                idx === currentIdx
+                  ? 'border-violet-400 bg-violet-600 text-white'
+                  : isAns
+                    ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
+                    : 'border-white/10 bg-white/[0.04] text-slate-400 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              {idx + 1}
+            </button>
+          );
+        })}
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs text-rose-200">
+          {error}
+        </div>
+      )}
+
+      {/* Active Question Card (strict exam mode: NO instant correct/wrong reveal) */}
+      <Card className="space-y-5 p-6">
+        {q.section === 'reading' && q.passage && (
+          <div className="rounded-2xl border border-sky-400/25 bg-sky-500/[0.06] p-4">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-sky-300">
+              <BookOpen size={13} /> {isRTL ? 'اقرأ النص التالي بعناية:' : 'Read the passage carefully:'}
+            </div>
+            <p dir="auto" className="font-serif text-sm leading-relaxed text-slate-100 whitespace-pre-wrap">
+              {q.passage}
+            </p>
+          </div>
+        )}
+
+        {q.section === 'listening' && q.audioScript && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.07] p-4">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+                <Headphones size={14} /> {isRTL ? 'مقطع استماع — النص مخفي أثناء الامتحان' : 'Listening Clip — Transcript hidden during exam'}
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-300">
+                {isRTL ? `متاح الاستماع حتى مرتين (استمعت ${playsUsed}/2)` : `Up to 2 listens allowed (${playsUsed}/2 used)`}
+              </div>
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={playsUsed >= 2}
+              onClick={() => {
+                setAudioPlays((prev) => ({ ...prev, [q.id]: (prev[q.id] || 0) + 1 }));
+                void speak(q.audioScript!, { lang: exam.languageCode, lesson: true });
+              }}
+            >
+              <Volume2 size={14} /> {isRTL ? 'تشغيل الصوت' : 'Play Audio'}
+            </Button>
+          </div>
+        )}
+
+        <div>
+          <div className="mb-1 text-xs font-bold text-slate-400">
+            {isRTL ? `السؤال ${currentIdx + 1} من ${exam.questions.length}` : `Question ${currentIdx + 1} of ${exam.questions.length}`}
+          </div>
+          <h3 dir="auto" className="text-base font-extrabold leading-relaxed text-white">
+            {q.prompt}
+          </h3>
+        </div>
+
+        {q.section !== 'writing' && q.options ? (
+          <div className="space-y-2.5">
+            {q.options.map((opt, oi) => {
+              const selected = answers[q.id] === oi;
+              return (
+                <button
+                  key={oi}
+                  type="button"
+                  dir="auto"
+                  onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: oi }))}
+                  className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-start text-sm transition ${
+                    selected
+                      ? 'border-violet-400 bg-violet-600/30 font-bold text-white shadow-md shadow-violet-600/20'
+                      : 'border-white/10 bg-white/[0.04] text-slate-200 hover:border-white/25 hover:bg-white/[0.08]'
+                  }`}
+                >
+                  <span
+                    className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
+                      selected ? 'border-violet-300 bg-violet-500 text-white' : 'border-white/20 text-slate-400'
+                    }`}
+                  >
+                    {String.fromCharCode(65 + oi)}
+                  </span>
+                  <span>{opt}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <textarea
+            rows={5}
+            dir="auto"
+            value={typeof answers[q.id] === 'string' ? String(answers[q.id]) : ''}
+            onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+            placeholder={isRTL ? 'اكتب إجابتك هنا...' : 'Write your response here...'}
+            className="w-full rounded-xl border border-white/15 bg-white/[0.05] p-3.5 text-sm text-white placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+          />
+        )}
+
+        {/* Prev / Next Navigation */}
+        <div className="flex items-center justify-between border-t border-white/10 pt-4">
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={currentIdx === 0}
+            onClick={() => { stopSpeech(); setCurrentIdx((i) => Math.max(0, i - 1)); }}
+          >
+            {isRTL ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+            {isRTL ? 'السابق' : 'Previous'}
+          </Button>
+
+          {currentIdx < exam.questions.length - 1 ? (
+            <Button
+              size="sm"
+              onClick={() => { stopSpeech(); setCurrentIdx((i) => Math.min(exam.questions.length - 1, i + 1)); }}
+            >
+              {isRTL ? 'التالي' : 'Next'}
+              {isRTL ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
+            </Button>
+          ) : (
+            <Button size="sm" disabled={grading} onClick={() => void handleSubmitExam()}>
+              {grading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+              {isRTL ? 'إنهاء الامتحان والتصحيح' : 'Finish & Grade Exam'}
+            </Button>
+          )}
+        </div>
+      </Card>
+    </div>
+  );
+}

@@ -603,4 +603,248 @@ router.post('/chat/stream', enforceAIQuota, async (req: Request, res: Response) 
   }
 });
 
+/* ─── AI Exam Generator & Real Post-Exam Grading ─── */
+const EXAM_LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'ALL'] as const;
+type ExamLevel = (typeof EXAM_LEVELS)[number];
+
+interface ExamQuestion {
+  id: string;
+  section: 'reading' | 'listening' | 'grammar' | 'writing';
+  level: string;
+  passage?: string;
+  audioScript?: string;
+  prompt: string;
+  options?: string[];
+  correctIndex?: number;
+  explanation: string;
+  sampleAnswer?: string;
+}
+
+router.post('/exam/generate', enforceAIQuota, async (req: Request, res: Response) => {
+  const rawLevel = String(req.body?.level || 'B1').toUpperCase();
+  const level: ExamLevel = EXAM_LEVELS.includes(rawLevel as ExamLevel) ? (rawLevel as ExamLevel) : 'B1';
+  const languageName = sanitizePromptInput(req.body?.languageName, 40) || 'English';
+  const languageCode = sanitizePromptInput(req.body?.languageCode, 10) || 'en';
+  const uiLang = sanitizePromptInput(req.body?.uiLang, 10) || 'ar';
+  const isComprehensive = level === 'ALL';
+  const requestedCount = Number(req.body?.questionCount) || (isComprehensive ? 20 : 12);
+  const questionCount = Math.max(8, Math.min(20, requestedCount));
+  const durationMinutes = isComprehensive ? 30 : Math.max(12, questionCount);
+
+  const readingCount = Math.max(3, Math.round(questionCount * 0.25));
+  const listeningCount = Math.max(2, Math.round(questionCount * 0.2));
+  const writingCount = isComprehensive ? 2 : 1;
+  const grammarCount = Math.max(2, questionCount - readingCount - listeningCount - writingCount);
+
+  const systemPrompt = `You are a certified CEFR / IELTS exam author creating an authentic ${languageName} language exam.
+Return ONLY valid JSON with this exact shape:
+{
+  "title": "short exam title",
+  "questions": [
+    {
+      "id": "q1",
+      "section": "reading" | "listening" | "grammar" | "writing",
+      "level": "A0|A1|A2|B1|B2|C1|C2",
+      "passage": "ONLY for section='reading': a rich 70-120 word story/article in ${languageName}. Reuse the same passage text for all reading questions.",
+      "audioScript": "ONLY for section='listening': a natural 35-65 word spoken dialogue or announcement in ${languageName}.",
+      "prompt": "the question in ${languageName}",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correctIndex": 0,
+      "explanation": "clear explanation in ${uiLang === 'ar' ? 'Arabic' : 'English'} of why the correct answer is right",
+      "sampleAnswer": "ONLY for section='writing': a strong model answer in ${languageName}"
+    }
+  ]
+}
+STRICT RULES:
+- Generate EXACTLY ${questionCount} questions total:
+  * ${readingCount} "reading" questions (all with a real "passage" story in ${languageName}, 4 options, valid correctIndex 0-3)
+  * ${listeningCount} "listening" questions (each with a realistic "audioScript" in ${languageName}, 4 options, valid correctIndex 0-3)
+  * ${grammarCount} "grammar" questions (grammar & vocabulary in ${languageName}, 4 options, valid correctIndex 0-3)
+  * ${writingCount} "writing" question(s) (open-ended writing prompt in ${languageName}, omit options/correctIndex, include sampleAnswer and explanation)
+- Target CEFR level: ${isComprehensive ? 'Progressive mix across A0, A1, A2, B1, B2, C1, and C2' : level}.
+- Ensure every correctIndex is 100% factually accurate and unambiguous. Never add markdown or commentary outside the JSON.`;
+
+  const userPrompt = `Create a ${questionCount}-question ${languageName} (${languageCode}) exam for level ${level}.`;
+
+  const aiRes = await runWithAIFailover(systemPrompt, [], userPrompt, 0.45, true);
+  if (aiRes.provider !== 'standby') {
+    try {
+      const parsed = parseJsonObject(aiRes.reply);
+      const rawQuestions = Array.isArray(parsed?.questions) ? parsed.questions : [];
+      const sanitized: ExamQuestion[] = rawQuestions
+        .slice(0, 20)
+        .map((q: any, idx: number) => {
+          const section = (['reading', 'listening', 'grammar', 'writing'].includes(q?.section)
+            ? q.section
+            : 'grammar') as ExamQuestion['section'];
+          const options =
+            section === 'writing'
+              ? undefined
+              : Array.isArray(q?.options)
+                ? q.options.slice(0, 4).map((o: any) => String(o || '').trim()).filter(Boolean)
+                : undefined;
+          const correctIndex =
+            section === 'writing' || !options?.length
+              ? undefined
+              : Math.max(0, Math.min(options.length - 1, Number(q?.correctIndex) || 0));
+          return {
+            id: String(q?.id || `q${idx + 1}`),
+            section,
+            level: String(q?.level || (isComprehensive ? 'B1' : level)).toUpperCase(),
+            passage: section === 'reading' && q?.passage ? String(q.passage) : undefined,
+            audioScript: section === 'listening' && q?.audioScript ? String(q.audioScript) : undefined,
+            prompt: String(q?.prompt || '').trim(),
+            options,
+            correctIndex,
+            explanation: String(q?.explanation || '').trim(),
+            sampleAnswer: section === 'writing' && q?.sampleAnswer ? String(q.sampleAnswer) : undefined,
+          };
+        })
+        .filter((q: ExamQuestion) => q.prompt.length > 0 && (q.section === 'writing' || (q.options && q.options.length >= 2)));
+
+      if (sanitized.length >= 4) {
+        res.json({
+          examId: `exam_${Date.now()}`,
+          title: String(parsed?.title || `${languageName} ${isComprehensive ? 'Comprehensive (A0–C2)' : level} Exam`),
+          level,
+          languageCode,
+          languageName,
+          durationMinutes,
+          questionCount: sanitized.length,
+          questions: sanitized,
+          generatedAt: new Date().toISOString(),
+        });
+        return;
+      }
+    } catch (err) {
+      console.warn('[AI Exam] JSON parse failed:', (err as any)?.message);
+    }
+  }
+
+  res.status(503).json({
+    error: uiLang === 'ar'
+      ? 'تعذر توليد الامتحان حالياً. جرب تاني بعد لحظة.'
+      : 'Could not generate the exam right now. Please try again in a moment.',
+  });
+});
+
+router.post('/exam/grade', async (req: Request, res: Response) => {
+  const questions = Array.isArray(req.body?.questions) ? (req.body.questions as ExamQuestion[]) : [];
+  const answers = (req.body?.answers && typeof req.body.answers === 'object' ? req.body.answers : {}) as Record<
+    string,
+    number | string
+  >;
+  const languageName = sanitizePromptInput(req.body?.languageName, 40) || 'English';
+  const uiLang = sanitizePromptInput(req.body?.uiLang, 10) || 'ar';
+
+  if (!questions.length) {
+    res.status(400).json({ error: 'No exam questions provided.' });
+    return;
+  }
+
+  const results: {
+    id: string;
+    section: ExamQuestion['section'];
+    level: string;
+    isCorrect: boolean;
+    scorePct: number;
+    userAnswer: number | string | null;
+    correctIndex?: number;
+    explanation: string;
+    feedback?: string;
+    sampleAnswer?: string;
+  }[] = [];
+
+  for (const q of questions) {
+    const userAns = answers[q.id] ?? null;
+
+    if (q.section !== 'writing') {
+      const answered = typeof userAns === 'number' && Number.isFinite(userAns);
+      const isCorrect = answered && userAns === q.correctIndex;
+      results.push({
+        id: q.id,
+        section: q.section,
+        level: q.level,
+        isCorrect,
+        scorePct: isCorrect ? 100 : 0,
+        userAnswer: answered ? userAns : null,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+      });
+    } else {
+      const text = typeof userAns === 'string' ? userAns.trim() : '';
+      if (text.length < 8) {
+        results.push({
+          id: q.id,
+          section: 'writing',
+          level: q.level,
+          isCorrect: false,
+          scorePct: 0,
+          userAnswer: text || null,
+          explanation: q.explanation,
+          feedback: uiLang === 'ar' ? 'لم تكتب إجابة كافية لهذا السؤال.' : 'No sufficient written response was submitted.',
+          sampleAnswer: q.sampleAnswer,
+        });
+      } else {
+        let scorePct = 65;
+        let feedback = uiLang === 'ar' ? 'إجابة جيدة! راجع الإجابة النموذجية لتحسين الصياغة.' : 'Good effort! Compare with the model answer to refine phrasing.';
+        const aiRes = await runWithAIFailover(
+          `You are a fair, accurate CEFR ${languageName} examiner grading a short writing answer. Return ONLY valid JSON: {"score": number 0-100, "feedback": "2-3 concise sentences in ${uiLang === 'ar' ? 'Arabic' : 'English'} highlighting strengths and exact corrections"}.`,
+          [],
+          `Prompt (${q.level}): ${q.prompt}\nModel answer: ${q.sampleAnswer || 'N/A'}\nStudent wrote: ${text.slice(0, 1500)}`,
+          0.25,
+          true,
+        );
+        if (aiRes.provider !== 'standby') {
+          try {
+            const parsed = parseJsonObject(aiRes.reply);
+            scorePct = clampScore(parsed.score);
+            if (typeof parsed.feedback === 'string' && parsed.feedback.trim()) {
+              feedback = parsed.feedback.trim().slice(0, 500);
+            }
+          } catch {
+            // keep deterministic fallback
+          }
+        }
+        results.push({
+          id: q.id,
+          section: 'writing',
+          level: q.level,
+          isCorrect: scorePct >= 60,
+          scorePct,
+          userAnswer: text,
+          explanation: q.explanation,
+          feedback,
+          sampleAnswer: q.sampleAnswer,
+        });
+      }
+    }
+  }
+
+  const totalScore = Math.round(results.reduce((sum, r) => sum + r.scorePct, 0) / Math.max(1, results.length));
+  const correctCount = results.filter((r) => r.isCorrect).length;
+  const sections: Record<string, { total: number; scorePct: number; correct: number }> = {};
+  for (const sec of ['reading', 'listening', 'grammar', 'writing']) {
+    const items = results.filter((r) => r.section === sec);
+    if (items.length > 0) {
+      sections[sec] = {
+        total: items.length,
+        correct: items.filter((r) => r.isCorrect).length,
+        scorePct: Math.round(items.reduce((s, r) => s + r.scorePct, 0) / items.length),
+      };
+    }
+  }
+  const estimatedCefr =
+    totalScore >= 92 ? 'C2' : totalScore >= 82 ? 'C1' : totalScore >= 70 ? 'B2' : totalScore >= 55 ? 'B1' : totalScore >= 40 ? 'A2' : totalScore >= 22 ? 'A1' : 'A0';
+
+  res.json({
+    totalScore,
+    correctCount,
+    totalQuestions: results.length,
+    estimatedCefr,
+    sections,
+    results,
+  });
+});
+
 export default router;

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  BookOpenCheck,
   Bot,
   Crown,
+  GraduationCap,
+  Languages as LanguagesIcon,
   Lock,
   Menu,
   MessageSquare,
@@ -16,6 +19,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { ExamPrepWorkspace } from '@/components/ai/ExamPrepWorkspace';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { usePlan } from '@/context/PlanContext';
@@ -36,6 +40,14 @@ const MODES = [
   { id: 'exam', labelEn: 'IELTS / CEFR Prep', labelAr: 'تحضير امتحانات' },
 ];
 
+const GRAMMAR_TOPICS = [
+  { id: 'tenses', labelAr: 'الأزمنة (المضارع والماضي والمستقبل)', labelEn: 'Verb Tenses (Present / Past / Future)' },
+  { id: 'articles', labelAr: 'أدوات التعريف والتنكير', labelEn: 'Articles & Determiners' },
+  { id: 'conditionals', labelAr: 'الجمل الشرطية (If)', labelEn: 'Conditionals (0 / 1st / 2nd / 3rd)' },
+  { id: 'prepositions', labelAr: 'حروف الجر الشائعة', labelEn: 'Common Prepositions' },
+  { id: 'modals', labelAr: 'الأفعال الناقصة (Can / Should / Must)', labelEn: 'Modal Verbs' },
+  { id: 'passive', labelAr: 'المبني للمجهول (Passive Voice)', labelEn: 'Passive Voice' },
+];
 interface ConversationTopic {
   slug: string;
   title: string;
@@ -93,12 +105,16 @@ export default function AITutor() {
   const [messages, setMessages] = useState<ChatMessage[]>([makeWelcomeMessage(isRTL)]);
 
   const [input, setInput] = useState('');
+  const [grammarSentence, setGrammarSentence] = useState('');
+  const [translateSource, setTranslateSource] = useState('');
+  const [translateDir, setTranslateDir] = useState<'to-target' | 'to-arabic'>('to-target');
   const [topics, setTopics] = useState<ConversationTopic[]>([]);
   const [topicLevel, setTopicLevel] = useState<'all' | string>('all');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const chatCardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     void getAIStatus().then(setStatus).catch(() => {});
@@ -282,9 +298,13 @@ export default function AITutor() {
     setSending(false);
   };
 
-  const handleSend = async () => {
-    const trimmed = input.trim();
-    if (!trimmed || sending || !profile || quotaReached) return;
+  const handleSend = async (overrideMessage?: string, overrideMode?: string) => {
+    const trimmed = (overrideMessage ?? input).trim();
+    const activeMode = overrideMode ?? mode;
+    if (!trimmed || sending || !profile || quotaReached || notInPlan) return;
+    if (overrideMode && overrideMode !== mode) setMode(overrideMode);
+    if (!overrideMessage) setInput('');
+    chatCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
     // Build real conversation history (exclude static welcome message)
     const realHistory = messages
@@ -299,7 +319,6 @@ export default function AITutor() {
       { role: 'assistant', content: '' },
     ];
     setMessages(nextMessages);
-    setInput('');
     setError(null);
     setSending(true);
 
@@ -311,7 +330,7 @@ export default function AITutor() {
         .insert({
           user_id: profile.id,
           language_code: profile.active_language,
-          mode,
+          mode: activeMode,
           title: deriveTitle(trimmed),
         })
         .select('id, language_code, mode, title, is_pinned, created_at, updated_at')
@@ -342,7 +361,7 @@ export default function AITutor() {
       await streamAITutorMessage(
         {
           message: trimmed,
-          mode,
+          mode: activeMode,
           language: profile.activeLanguage.name,
           level: profile.activeLanguage.level,
           plan,
@@ -375,7 +394,7 @@ export default function AITutor() {
           }),
           supabase
             .from('ai_conversations')
-            .update({ updated_at: nowIso, mode })
+            .update({ updated_at: nowIso, mode: activeMode })
             .eq('id', convId)
             .eq('user_id', profile.id),
         ]);
@@ -383,7 +402,7 @@ export default function AITutor() {
       }
 
       if (usedToday < AI_TUTOR_XP_REPLIES) {
-        await recordActivity('ai_tutor_chat', XP.aiTutorReply, `AI Tutor (${mode})`, profile.active_language);
+        await recordActivity('ai_tutor_chat', XP.aiTutorReply, `AI Tutor (${activeMode})`, profile.active_language);
       }
       void getAIStatus().then(setStatus).catch(() => {});
       await refreshProfile();
@@ -615,12 +634,157 @@ export default function AITutor() {
         ))}
       </div>
 
-      {/* Conversation topics */}
-      {topics.length > 0 && (
+      {/* Mode-Specific Interactive Workspaces */}
+      {mode === 'exam' && profile && (
+        <ExamPrepWorkspace
+          languageCode={profile.active_language}
+          languageName={profile.activeLanguage.name}
+          defaultLevel={profile.activeLanguage.level || 'B1'}
+          isRTL={isRTL}
+          disabled={notInPlan || quotaReached}
+          onQuotaChange={() => void getAIStatus().then(setStatus).catch(() => {})}
+        />
+      )}
+
+      {mode === 'grammar' && (
+        <Card className="space-y-4 p-5">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-white">
+            <BookOpenCheck size={17} className="text-violet-400" />
+            {isRTL
+              ? `مدرب القواعد — ${profile?.activeLanguage.name || 'English'} (${profile?.activeLanguage.level || 'A1'})`
+              : `Grammar Coach — ${profile?.activeLanguage.name || 'English'} (${profile?.activeLanguage.level || 'A1'})`}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {GRAMMAR_TOPICS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                disabled={sending || notInPlan || quotaReached}
+                onClick={() =>
+                  void handleSend(
+                    isRTL
+                      ? `اشرح لي قاعدة "${g.labelAr}" في لغة ${profile?.activeLanguage.name || 'English'} لمستوى ${profile?.activeLanguage.level || 'A1'} بأمثلة عملية من الحياة اليومية وتمرين قصير.`
+                      : `Explain "${g.labelEn}" in ${profile?.activeLanguage.name || 'English'} for level ${profile?.activeLanguage.level || 'A1'} with clear real-life examples and a quick exercise.`,
+                    'grammar',
+                  )
+                }
+                className="rounded-xl border border-violet-400/25 bg-violet-500/10 px-3 py-1.5 text-xs font-bold text-violet-100 transition hover:border-violet-400 hover:bg-violet-500/25 disabled:opacity-50"
+              >
+                {isRTL ? g.labelAr : g.labelEn}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input
+              value={grammarSentence}
+              onChange={(e) => setGrammarSentence(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && grammarSentence.trim()) {
+                  const s = grammarSentence.trim();
+                  setGrammarSentence('');
+                  void handleSend(
+                    isRTL
+                      ? `صحّح الجملة دي واشرح لي القاعدة النحوية وراء كل تعديل:\n"${s}"`
+                      : `Correct this sentence and explain the grammar rule behind each change:\n"${s}"`,
+                    'grammar',
+                  );
+                }
+              }}
+              placeholder={isRTL ? 'اكتب أي جملة لتصحيح قواعدها وشرح الأخطاء فوراً...' : 'Paste any sentence to check its grammar and learn the rules...'}
+              className="min-w-[220px] flex-1 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+            />
+            <Button
+              size="sm"
+              disabled={!grammarSentence.trim() || sending || notInPlan || quotaReached}
+              onClick={() => {
+                const s = grammarSentence.trim();
+                setGrammarSentence('');
+                void handleSend(
+                  isRTL
+                    ? `صحّح الجملة دي واشرح لي القاعدة النحوية وراء كل تعديل:\n"${s}"`
+                    : `Correct this sentence and explain the grammar rule behind each change:\n"${s}"`,
+                  'grammar',
+                );
+              }}
+            >
+              <Sparkles size={14} /> {isRTL ? 'صحّح واشرح' : 'Check & Explain'}
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {mode === 'translate' && (
+        <Card className="space-y-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-white">
+              <LanguagesIcon size={17} className="text-amber-400" />
+              {isRTL ? 'ترجمة ذكية وتحليل المعنى' : 'Smart Translate & Nuance Analyzer'}
+            </div>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setTranslateDir('to-target')}
+                className={`rounded-lg px-3 py-1 text-xs font-bold transition ${
+                  translateDir === 'to-target' ? 'bg-violet-600 text-white' : 'border border-white/10 bg-white/5 text-slate-300'
+                }`}
+              >
+                {isRTL ? `عربي ← ${profile?.activeLanguage.name || 'English'}` : `Arabic → ${profile?.activeLanguage.name || 'English'}`}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTranslateDir('to-arabic')}
+                className={`rounded-lg px-3 py-1 text-xs font-bold transition ${
+                  translateDir === 'to-arabic' ? 'bg-violet-600 text-white' : 'border border-white/10 bg-white/5 text-slate-300'
+                }`}
+              >
+                {isRTL ? `${profile?.activeLanguage.name || 'English'} ← عربي` : `${profile?.activeLanguage.name || 'English'} → Arabic`}
+              </button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <textarea
+              rows={2}
+              value={translateSource}
+              onChange={(e) => setTranslateSource(e.target.value)}
+              placeholder={
+                translateDir === 'to-target'
+                  ? isRTL
+                    ? `اكتب نصاً بالعربي لترجمته إلى ${profile?.activeLanguage.name || 'English'} بأسلوب طبيعي مع شرح الفروق...`
+                    : `Type Arabic text to translate naturally into ${profile?.activeLanguage.name || 'English'}...`
+                  : isRTL
+                    ? `اكتب نصاً بـ ${profile?.activeLanguage.name || 'English'} لترجمته للعربي مع تحليل الكلمات والتعبيرات...`
+                    : `Paste ${profile?.activeLanguage.name || 'English'} text to translate & break down...`
+              }
+              className="min-w-[240px] flex-1 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+            />
+            <Button
+              size="sm"
+              className="self-end"
+              disabled={!translateSource.trim() || sending || notInPlan || quotaReached}
+              onClick={() => {
+                const txt = translateSource.trim();
+                setTranslateSource('');
+                const target = translateDir === 'to-target' ? profile?.activeLanguage.name || 'English' : 'العربية';
+                void handleSend(
+                  isRTL
+                    ? `ترجم النص التالي إلى ${target} بأسلوب طبيعي واحترافي (غير حرفي)، ثم اشرح أهم الكلمات والتعبيرات والفرق بين الترجمة الحرفية والطبيعية:\n"${txt}"`
+                    : `Translate the following naturally into ${target}, then break down key idioms, vocabulary, and nuance:\n"${txt}"`,
+                  'translate',
+                );
+              }}
+            >
+              <Sparkles size={14} /> {isRTL ? 'ترجم وحلّل' : 'Translate & Analyze'}
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {/* Conversation topics (shown only in Free Conversation mode) */}
+      {mode === 'conversation' && topics.length > 0 && (
         <Card className="p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs font-semibold text-slate-400">
-              {isRTL ? 'مواضيع المحادثة' : 'Conversation topics'}
+              {isRTL ? 'مواضيع المحادثة (اضغط على أي سؤال لبدء المحادثة فوراً)' : 'Conversation topics (click any prompt to start immediately)'}
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {(['all', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1'] as const).map((l) => (
@@ -638,7 +802,7 @@ export default function AITutor() {
             </div>
           </div>
           <div className="space-y-2">
-            {topics.slice(0, 6).map((t) => (
+            {topics.slice(0, 4).map((t) => (
               <div key={t.slug} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
                 <div className="mb-1 flex items-center gap-2">
                   <CEFRBadge level={t.cefr_level as any} />
@@ -650,11 +814,9 @@ export default function AITutor() {
                     <button
                       key={q}
                       type="button"
-                      onClick={() => {
-                        setMode('conversation');
-                        setInput(q);
-                      }}
-                      className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-start text-xs text-slate-200 hover:border-violet-400/60 hover:text-white"
+                      disabled={sending || notInPlan || quotaReached}
+                      onClick={() => void handleSend(q, 'conversation')}
+                      className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-start text-xs text-slate-200 hover:border-violet-400/60 hover:bg-violet-500/20 hover:text-white disabled:opacity-50"
                     >
                       {q}
                     </button>
@@ -670,7 +832,9 @@ export default function AITutor() {
         <div className="rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">{error}</div>
       )}
 
-      {/* Chat Workspace */}
+      {/* Chat Workspace (hidden while inside dedicated Exam Prep tab) */}
+      {mode !== 'exam' && (
+      <div ref={chatCardRef}>
       <Card className="flex h-[500px] flex-col p-5">
         <div ref={scrollRef} className="scroll-thin flex-1 space-y-3 overflow-y-auto pe-2">
           {loadingHistory ? (
@@ -756,6 +920,8 @@ export default function AITutor() {
           </div>
         )}
       </Card>
+      </div>
+      )}
     </div>
   );
 }

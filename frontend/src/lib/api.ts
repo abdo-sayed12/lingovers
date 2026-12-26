@@ -310,3 +310,75 @@ export async function sendContactMessage(params: {
 export async function getHealth(): Promise<{ ok: boolean; database: string; services: Record<string, boolean> }> {
   return request('/api/health');
 }
+
+export interface AIExamQuestion {
+  id: string;
+  section: 'reading' | 'listening' | 'grammar' | 'writing';
+  level: string;
+  passage?: string;
+  audioScript?: string;
+  prompt: string;
+  options?: string[];
+  correctIndex?: number;
+  explanation: string;
+  sampleAnswer?: string;
+}
+
+export interface AIExam {
+  examId: string;
+  title: string;
+  level: string;
+  languageCode: string;
+  languageName: string;
+  durationMinutes: number;
+  questionCount: number;
+  questions: AIExamQuestion[];
+  generatedAt: string;
+}
+
+export interface AIExamGradeResult {
+  totalScore: number;
+  correctCount: number;
+  totalQuestions: number;
+  estimatedCefr: string;
+  sections: Record<string, { total: number; scorePct: number; correct: number }>;
+  results: {
+    id: string;
+    section: AIExamQuestion['section'];
+    level: string;
+    isCorrect: boolean;
+    scorePct: number;
+    userAnswer: number | string | null;
+    correctIndex?: number;
+    explanation: string;
+    feedback?: string;
+    sampleAnswer?: string;
+  }[];
+}
+
+export async function generateAIExam(params: {
+  level: string;
+  languageCode: string;
+  languageName: string;
+  questionCount?: number;
+  uiLang?: string;
+}): Promise<AIExam> {
+  return request<AIExam>('/api/ai/exam/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+}
+
+export async function gradeAIExam(params: {
+  questions: AIExamQuestion[];
+  answers: Record<string, number | string>;
+  languageName: string;
+  uiLang?: string;
+}): Promise<AIExamGradeResult> {
+  return request<AIExamGradeResult>('/api/ai/exam/grade', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+}
