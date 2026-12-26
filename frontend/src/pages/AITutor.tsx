@@ -192,8 +192,8 @@ export default function AITutor() {
             >
               <span className={`h-1.5 w-1.5 rounded-full ${status?.connected ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`} />
               {status?.connected
-                ? `Live: ${status.provider.toUpperCase()} (${status.model})`
-                : isRTL ? 'جاهز للربط — أضف OPENAI_API_KEY أو GEMINI_API_KEY في backend/.env' : 'Ready for API Key (OPENAI_API_KEY or GEMINI_API_KEY)'}
+                ? isRTL ? 'متصل وجاهز للمحادثة' : 'Online & Ready'
+                : isRTL ? 'جاري التجهيز...' : 'Connecting...'}
             </span>
           </div>
         </div>

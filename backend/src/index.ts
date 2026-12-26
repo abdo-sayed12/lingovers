@@ -17,6 +17,7 @@ import { createSupabaseCertificateStore } from './lib/certificateStore.js';
 import { requireSupabaseAuth } from './middleware/supabaseAuth.js';
 
 const app = express();
+app.set('trust proxy', 1);
 const port = Number(process.env.PORT) || 4000;
 const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
 
