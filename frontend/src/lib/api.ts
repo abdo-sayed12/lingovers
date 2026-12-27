@@ -311,6 +311,8 @@ export async function getHealth(): Promise<{ ok: boolean; database: string; serv
   return request('/api/health');
 }
 
+export type AIExamAudioStatus = 'ready' | 'preparing' | 'failed';
+
 export interface AIExamQuestion {
   id: string;
   /** Every section the exam generator can emit. Each one needs a label in ExamPrepWorkspace. */
@@ -320,6 +322,8 @@ export interface AIExamQuestion {
   passage?: string;
   audioUrl?: string;
   audioScript?: string;
+  audioStatus?: AIExamAudioStatus;
+  audioError?: string;
   prompt: string;
   options?: string[];
   correctIndex?: number;
@@ -338,8 +342,16 @@ export interface AIExam {
   durationMinutes: number;
   questionCount: number;
   questions: AIExamQuestion[];
-  /** Listening clips prepared at creation time, so play never waits on synthesis. */
-  listeningAudio?: { listening: number; reused: number; generated: number; failed: number };
+  answers?: Record<string, number | string>;
+  /** Audio clips prepared at creation time, so play never waits on synthesis. */
+  listeningAudio?: {
+    listening: number;
+    vocabulary?: number;
+    reused: number;
+    generated: number;
+    pending?: number;
+    failed: number;
+  };
   generatedAt: string;
 }
 
@@ -380,6 +392,7 @@ export async function generateAIExam(params: {
 }
 
 export async function gradeAIExam(params: {
+  examId?: string;
   questions: AIExamQuestion[];
   answers: Record<string, number | string>;
   languageName: string;
@@ -389,5 +402,33 @@ export async function gradeAIExam(params: {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
+  });
+}
+
+export async function getLatestAIExam(languageCode?: string): Promise<{ exam: AIExam | null }> {
+  const qs = languageCode ? `?languageCode=${encodeURIComponent(languageCode)}` : '';
+  return request<{ exam: AIExam | null }>(`/api/ai/exam/latest${qs}`);
+}
+
+export async function prepareAIExamAudio(
+  examId: string,
+  params: { questions?: AIExamQuestion[]; languageCode?: string; finalAttempt?: boolean } = {},
+): Promise<{
+  examId: string;
+  audioMap: Record<string, { audioUrl?: string; audioStatus?: AIExamAudioStatus; audioError?: string }>;
+  summary: { listening: number; vocabulary: number; reused: number; generated: number; pending: number; failed: number };
+}> {
+  return request(`/api/ai/exam/${encodeURIComponent(examId)}/prepare-audio`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+}
+
+export async function saveAIExamAnswers(examId: string, answers: Record<string, number | string>): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>(`/api/ai/exam/${encodeURIComponent(examId)}/answers`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers }),
   });
 }

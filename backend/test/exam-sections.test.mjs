@@ -14,7 +14,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { EXAM_SECTIONS, SECTION_ALIASES, normalizeExamSection } from '../dist/routes/ai.js';
-import { examAudioObjectPath, prepareExamListeningAudio } from '../dist/lib/examAudio.js';
+import {
+  examAudioObjectPath,
+  extractSpeakableText,
+  prepareExamAudio,
+  prepareExamListeningAudio,
+} from '../dist/lib/examAudio.js';
 
 test('every section the exam generator can emit is in the registry', () => {
   assert.deepEqual([...EXAM_SECTIONS], [
@@ -69,6 +74,32 @@ test('audio preparation is a no-op, not a failure, without storage', async () =>
   assert.equal(summary.generated, 0);
   assert.equal(summary.reused, 0);
   assert.equal(summary.failed, 0);
-  // Nothing was invented: the questions keep the client fallback path.
+  // Nothing was invented: the questions keep no fake audioUrl.
   assert.equal(questions[0].audioUrl, undefined);
+});
+
+test('extractSpeakableText handles both listening scripts and vocabulary prompts', () => {
+  assert.equal(
+    extractSpeakableText({ section: 'listening', audioScript: '  The train leaves at nine. ' }),
+    'The train leaves at nine.',
+  );
+  assert.equal(
+    extractSpeakableText({ section: 'vocabulary', prompt: 'What does "ephemeral" mean in context?' }),
+    'ephemeral',
+  );
+  assert.equal(
+    extractSpeakableText({ section: 'vocabulary', prompt: 'Choose the best synonym for resilient' }),
+    'Choose the best synonym for resilient',
+  );
+  assert.equal(extractSpeakableText({ section: 'grammar', prompt: 'She ___ to school.' }), null);
+});
+
+test('prepareExamAudio marks pre-existing stored clips as ready without re-synthesising', async () => {
+  const questions = [
+    { section: 'listening', audioUrl: 'https://example.supabase.co/storage/v1/object/public/audio/en/clip.mp3', audioScript: 'Hello' },
+    { section: 'vocabulary', prompt: 'What does "lucid" mean?' },
+  ];
+  const summary = await prepareExamAudio(questions, 'en');
+  assert.equal(questions[0].audioStatus, 'ready');
+  assert.equal(summary.generated, 0);
 });

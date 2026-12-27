@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Award,
   BookOpen,
   CheckCircle2,
@@ -22,13 +23,16 @@ import {
 } from 'lucide-react';
 import {
   generateAIExam,
+  getLatestAIExam,
   gradeAIExam,
+  prepareAIExamAudio,
+  saveAIExamAnswers,
   type AIExam,
   type AIExamGradeResult,
   type AIExamQuestion,
 } from '@/lib/api';
 import { recordActivity } from '@/lib/learning';
-import { speak, stopSpeech } from '@/lib/tts';
+import { stopSpeech } from '@/lib/tts';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CEFRBadge } from '@/components/ui/CEFRBadge';
@@ -103,15 +107,37 @@ export function ExamPrepWorkspace({
   const [difficulty, setDifficulty] = useState<'standard' | 'hard' | 'strict'>('hard');
   const [generating, setGenerating] = useState(false);
   const [grading, setGrading] = useState(false);
-  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
+  const [backfillingAudio, setBackfillingAudio] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const reviewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const storedAudioRef = useRef<HTMLAudioElement | null>(null);
+  const backfillAttemptsRef = useRef(0);
 
   const [exam, setExam] = useState<AIExam | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number | string>>({});
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [gradeResult, setGradeResult] = useState<AIExamGradeResult | null>(null);
+
+  const storageKey = `lingoverse_active_exam_${languageCode}`;
+
+  const stopStoredAudio = () => {
+    if (storedAudioRef.current) {
+      storedAudioRef.current.pause();
+      storedAudioRef.current = null;
+    }
+  };
+
+  // Play ONLY a pre-generated stored clip (GET supabase.co/storage/...).
+  // Never calls click-time POST /api/tts synthesis.
+  const playStoredClip = (url?: string) => {
+    if (!url) return;
+    stopStoredAudio();
+    const audio = new Audio(url);
+    storedAudioRef.current = audio;
+    void audio.play().catch(() => {
+      storedAudioRef.current = null;
+    });
+  };
 
   const selectedLevelSpec =
     EXAM_LEVEL_OPTIONS.find((o) => o.id === selectedLevel) || EXAM_LEVEL_OPTIONS[3];
@@ -137,20 +163,72 @@ export function ExamPrepWorkspace({
   useEffect(() => {
     return () => {
       stopSpeech();
-      if (reviewAudioRef.current) {
-        reviewAudioRef.current.pause();
-        reviewAudioRef.current = null;
-      }
+      stopStoredAudio();
     };
   }, []);
 
-  // Warm every listening clip as soon as the exam exists, so pressing play reads
-  // a file the browser already holds instead of waiting on synthesis.
+  // Restore an in-progress exam on mount / page reload so stored audio clips
+  // and learner answers are never discarded.
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const { exam: serverExam } = await getLatestAIExam(languageCode);
+        if (!mounted) return;
+        if (serverExam && serverExam.questions?.length) {
+          setExam(serverExam);
+          setAnswers(serverExam.answers || {});
+          const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(serverExam.generatedAt).getTime()) / 1000));
+          const remaining = Math.max(60, serverExam.durationMinutes * 60 - elapsedSec);
+          setSecondsLeft(remaining);
+          return;
+        }
+      } catch {
+        // Fallback to sessionStorage below
+      }
+      try {
+        const raw = sessionStorage.getItem(storageKey);
+        if (!mounted || !raw) return;
+        const parsed = JSON.parse(raw) as { exam: AIExam; answers: Record<string, number | string>; secondsLeft: number };
+        if (parsed?.exam?.questions?.length) {
+          setExam(parsed.exam);
+          setAnswers(parsed.answers || {});
+          setSecondsLeft(Math.max(60, parsed.secondsLeft || parsed.exam.durationMinutes * 60));
+        }
+      } catch {
+        // Ignore corrupt sessionStorage
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [languageCode, storageKey]);
+
+  // Keep sessionStorage synced with active exam + audio map + answers
+  useEffect(() => {
+    if (!exam || gradeResult) return;
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ exam, answers, secondsLeft }));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [exam, answers, secondsLeft, gradeResult, storageKey]);
+
+  // Debounced server-side answer persistence
+  useEffect(() => {
+    if (!exam || gradeResult || Object.keys(answers).length === 0) return;
+    const t = setTimeout(() => {
+      void saveAIExamAnswers(exam.examId, answers).catch(() => {});
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [exam, answers, gradeResult]);
+
+  // Warm every stored listening + vocabulary clip as soon as URLs arrive
   useEffect(() => {
     if (!exam) return;
     const clips = exam.questions
-      .filter((item) => item.section === 'listening' && item.audioUrl)
-      .slice(0, 12)
+      .filter((item) => (item.section === 'listening' || item.section === 'vocabulary') && item.audioUrl)
+      .slice(0, 20)
       .map((item) => {
         const audio = new Audio();
         audio.preload = 'auto';
@@ -161,6 +239,72 @@ export function ExamPrepWorkspace({
       for (const audio of clips) audio.src = '';
     };
   }, [exam]);
+
+  // Background backfill: if any listening or vocabulary item is still 'preparing'
+  // (missed the initial budget), keep preparing in the background and retry up
+  // to 3 times automatically before marking genuinely failed clips as 'failed'.
+  const runAudioBackfill = async (targetExam: AIExam, finalAttempt = false) => {
+    if (backfillingAudio) return;
+    setBackfillingAudio(true);
+    try {
+      const resp = await prepareAIExamAudio(targetExam.examId, {
+        questions: targetExam.questions,
+        languageCode: targetExam.languageCode,
+        finalAttempt,
+      });
+      setExam((prev) => {
+        if (!prev || prev.examId !== targetExam.examId) return prev;
+        return {
+          ...prev,
+          questions: prev.questions.map((item) => {
+            const patch = resp.audioMap[item.id];
+            if (!patch) return item;
+            return {
+              ...item,
+              audioUrl: patch.audioUrl ?? item.audioUrl,
+              audioStatus: patch.audioStatus ?? item.audioStatus,
+              audioError: patch.audioError,
+            };
+          }),
+        };
+      });
+    } catch {
+      if (finalAttempt) {
+        setExam((prev) => {
+          if (!prev || prev.examId !== targetExam.examId) return prev;
+          return {
+            ...prev,
+            questions: prev.questions.map((item) =>
+              !item.audioUrl && (item.section === 'listening' || item.section === 'vocabulary')
+                ? { ...item, audioStatus: 'failed', audioError: 'Audio backfill request failed' }
+                : item,
+            ),
+          };
+        });
+      }
+    } finally {
+      setBackfillingAudio(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!exam || gradeResult || backfillingAudio) return;
+    const hasPending = exam.questions.some(
+      (item) =>
+        (item.section === 'listening' || item.section === 'vocabulary') &&
+        !item.audioUrl &&
+        item.audioStatus !== 'failed',
+    );
+    if (!hasPending) return;
+    if (backfillAttemptsRef.current >= 3) return;
+    backfillAttemptsRef.current += 1;
+    const isFinal = backfillAttemptsRef.current >= 3;
+    const timer = setTimeout(() => {
+      void runAudioBackfill(exam, isFinal);
+    }, 300);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exam, gradeResult, backfillingAudio]);
 
   const handleGenerateExam = async () => {
     if (disabled || generating) return;
@@ -182,6 +326,7 @@ export function ExamPrepWorkspace({
         questionCount: examMode === 'official' ? selectedLevelSpec.officialQ : questionCount,
         uiLang: isRTL ? 'ar' : 'en',
       });
+      backfillAttemptsRef.current = 0;
       setExam(generated);
       setSecondsLeft(generated.durationMinutes * 60);
       onQuotaChange?.();
@@ -200,12 +345,14 @@ export function ExamPrepWorkspace({
 
     try {
       const graded = await gradeAIExam({
+        examId: exam.examId,
         questions: exam.questions,
         answers,
         languageName: exam.languageName,
         uiLang: isRTL ? 'ar' : 'en',
       });
       setGradeResult(graded);
+      try { sessionStorage.removeItem(storageKey); } catch { /* ignore */ }
       const earnedXp = Math.max(20, Math.round(graded.totalScore * 0.6));
       await recordActivity('ai_exam_completed', earnedXp, `AI Exam (${exam.level}) — ${graded.totalScore}%`, exam.languageCode).catch(() => {});
     } catch (err: any) {
@@ -215,23 +362,10 @@ export function ExamPrepWorkspace({
     }
   };
 
-  // Post-exam review playback: the stored clip when the item has one, synthesis
-  // only for an item that somehow arrived without it.
+  // Post-exam review playback: stored clip ONLY (never click-time synthesis).
   const playReviewAudio = (item: AIExamQuestion) => {
-    if (reviewAudioRef.current) {
-      reviewAudioRef.current.pause();
-      reviewAudioRef.current = null;
-    }
-    if (item.audioUrl) {
-      const audio = new Audio(item.audioUrl);
-      reviewAudioRef.current = audio;
-      void audio.play().catch(() => {
-        reviewAudioRef.current = null;
-      });
-      return;
-    }
-    if (!item.audioScript || !exam) return;
-    void speak(item.audioScript, { lang: exam.languageCode });
+    if (!item.audioUrl) return;
+    playStoredClip(item.audioUrl);
   };
 
   const answeredCount = useMemo(() => {
@@ -523,13 +657,19 @@ export function ExamPrepWorkspace({
                   <div className="rounded-xl border border-white/10 bg-black/25 p-3 text-xs text-slate-300">
                     <div className="mb-1 flex items-center justify-between">
                       <span className="font-bold text-emerald-300">{isRTL ? 'نص الاستماع:' : 'Audio Transcript:'}</span>
-                      <button
-                        type="button"
-                        onClick={() => playReviewAudio(q)}
-                        className="inline-flex items-center gap-1 text-violet-300 hover:text-white"
-                      >
-                        <Volume2 size={12} /> {isRTL ? 'استمع' : 'Play'}
-                      </button>
+                      {q.audioUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => playReviewAudio(q)}
+                          className="inline-flex items-center gap-1 text-violet-300 hover:text-white"
+                        >
+                          <Volume2 size={12} /> {isRTL ? 'استمع' : 'Play'}
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-rose-300">
+                          {isRTL ? 'الصوت غير متاح لهذا السؤال' : 'Audio unavailable'}
+                        </span>
+                      )}
                     </div>
                     <p dir="auto">{q.audioScript}</p>
                   </div>
@@ -598,21 +738,12 @@ export function ExamPrepWorkspace({
 
   // ── STATE 2: ACTIVE TIMED EXAM (NO SPOILERS UNTIL SUBMIT) ─────────
   const q = exam.questions[currentIdx];
-
-  const handlePlayListening = async () => {
-    if (!q.audioScript) return;
-    if (playingAudioId === q.id) {
-      stopSpeech();
-      setPlayingAudioId(null);
-      return;
-    }
-    setPlayingAudioId(q.id);
-    try {
-      await speak(q.audioScript, { lang: exam.languageCode, lesson: true });
-    } finally {
-      setPlayingAudioId(null);
-    }
-  };
+  const isListeningPreparing =
+    q.section === 'listening' && !q.audioUrl && q.audioStatus !== 'failed';
+  const isListeningFailed = q.section === 'listening' && !q.audioUrl && q.audioStatus === 'failed';
+  const isVocabPreparing =
+    q.section === 'vocabulary' && !q.audioUrl && q.audioStatus === 'preparing';
+  const isVocabFailed = q.section === 'vocabulary' && !q.audioUrl && q.audioStatus === 'failed';
 
   return (
     <div className="space-y-4">
@@ -701,28 +832,16 @@ export function ExamPrepWorkspace({
                   <Headphones size={14} /> {isRTL ? 'مقطع استماع بصوت بشري طبيعي — النص مخفي أثناء الامتحان' : 'Natural Neural Listening Clip — Transcript hidden during exam'}
                 </div>
                 <div className="mt-0.5 text-[11px] text-slate-300">
-                  {isRTL ? 'يمكنك إعادة الاستماع للمقطع بحرية بدون قيود.' : 'Replay freely as many times as you need.'}
+                  {q.audioUrl
+                    ? isRTL ? 'الملف الصوتي جاهز ومحفوظ — يمكنك إعادة الاستماع بحرية.' : 'Audio is pre-loaded and ready — replay freely.'
+                    : isListeningPreparing
+                      ? isRTL ? 'جاري تجهيز الملف الصوتي في الخلفية...' : 'Preparing audio clip in the background...'
+                      : isRTL ? 'تعذر تجهيز مقطع الصوت لهذا السؤال.' : 'Audio clip could not be prepared for this question.'}
                 </div>
               </div>
-              {!q.audioUrl && q.audioScript && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => void handlePlayListening()}
-                >
-                  {playingAudioId === q.id ? (
-                    <>
-                      <Loader2 size={14} className="animate-spin" /> {isRTL ? 'إيقاف الصوت' : 'Stop Audio'}
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 size={14} /> {isRTL ? 'تشغيل الصوت البشري' : 'Play Neural Audio'}
-                    </>
-                  )}
-                </Button>
-              )}
             </div>
-            {q.audioUrl && (
+
+            {q.audioUrl ? (
               <audio
                 key={q.id}
                 controls
@@ -730,6 +849,70 @@ export function ExamPrepWorkspace({
                 src={q.audioUrl}
                 className="h-10 w-full rounded-xl"
               />
+            ) : isListeningPreparing ? (
+              <div className="flex items-center gap-2.5 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-semibold text-amber-200">
+                <Loader2 size={14} className="animate-spin flex-shrink-0" />
+                <span>
+                  {isRTL
+                    ? 'جاري تجهيز المقطع الصوتي وحفظه — سيظهر المشغل تلقائياً خلال لحظات (يمكنك الانتقال لباقي الأسئلة والعودة).'
+                    : 'Preparing & storing audio clip — the player will appear automatically in a moment (you can answer other questions meanwhile).'}
+                </span>
+              </div>
+            ) : isListeningFailed ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle size={14} className="flex-shrink-0 text-rose-300" />
+                  <span>
+                    {isRTL
+                      ? 'تعذر توليد الصوت لهذا السؤال حالياً.'
+                      : 'Could not generate audio for this question.'}
+                    {q.audioError ? ` (${q.audioError})` : ''}
+                  </span>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={backfillingAudio}
+                  onClick={() => void runAudioBackfill(exam, true)}
+                >
+                  {backfillingAudio ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+                  {isRTL ? 'إعادة محاولة تجهيز الصوت' : 'Retry audio'}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        )}
+
+        {q.section === 'vocabulary' && (q.audioUrl || isVocabPreparing || isVocabFailed) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-fuchsia-400/25 bg-fuchsia-500/[0.07] px-3.5 py-2.5 text-xs">
+            {q.audioUrl ? (
+              <>
+                <span className="font-semibold text-fuchsia-200">
+                  {isRTL ? 'نطق الكلمة محفوظ وجاهز' : 'Stored word pronunciation ready'}
+                </span>
+                <Button size="sm" variant="secondary" onClick={() => playStoredClip(q.audioUrl)}>
+                  <Volume2 size={13} /> {isRTL ? 'استمع للنطق' : 'Play pronunciation'}
+                </Button>
+              </>
+            ) : isVocabPreparing ? (
+              <span className="inline-flex items-center gap-2 text-amber-200">
+                <Loader2 size={13} className="animate-spin" />
+                {isRTL ? 'جاري تجهيز نطق الكلمة...' : 'Preparing word pronunciation...'}
+              </span>
+            ) : (
+              <div className="flex w-full flex-wrap items-center justify-between gap-2 text-rose-200">
+                <span className="inline-flex items-center gap-1.5">
+                  <AlertTriangle size={13} /> {isRTL ? 'تعذر تجهيز نطق الكلمة' : 'Pronunciation unavailable'}
+                </span>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={backfillingAudio}
+                  onClick={() => void runAudioBackfill(exam, true)}
+                >
+                  <RefreshCw size={12} /> {isRTL ? 'إعادة المحاولة' : 'Retry'}
+                </Button>
+              </div>
             )}
           </div>
         )}

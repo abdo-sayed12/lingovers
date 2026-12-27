@@ -14,7 +14,7 @@ import {
   runWithAIFailover,
   streamWithAIFailover,
 } from '../lib/aiFailover.js';
-import { prepareExamListeningAudio } from '../lib/examAudio.js';
+import { prepareExamAudio, prepareExamListeningAudio, type ExamAudioStatus } from '../lib/examAudio.js';
 import { WHISPER_MODEL, getOpenAI } from '../lib/openai.js';
 import { adminSupabase } from '../lib/supabase.js';
 
@@ -671,6 +671,8 @@ interface ExamQuestion {
   passage?: string;
   audioUrl?: string;
   audioScript?: string;
+  audioStatus?: ExamAudioStatus;
+  audioError?: string;
   prompt: string;
   options?: string[];
   correctIndex?: number;
@@ -1040,27 +1042,56 @@ Generate EXACTLY ${missing} new, unique ${difficulty} ${languageName} grammar, v
     return;
   }
 
-  // Listening audio is synthesised and stored now, while the exam is being
-  // built, so pressing play during the exam is a fetch of a file that already
-  // exists. A failure leaves that item on the client fallback; it never blocks
-  // or fails the exam itself.
-  let listeningAudio = { listening: 0, reused: 0, generated: 0, failed: 0 };
+  // Listening + vocabulary audio is synthesised and stored now, while the exam
+  // is being built, so pressing play during the exam is a plain fetch of a file
+  // that already exists. Any clip that misses the initial budget is marked
+  // `audioStatus: 'preparing'` so the UI backfills it via
+  // POST /api/ai/exam/:examId/prepare-audio (never click-time POST /api/tts).
+  let listeningAudio = { listening: 0, vocabulary: 0, reused: 0, generated: 0, pending: 0, failed: 0 };
   try {
-    listeningAudio = await prepareExamListeningAudio(combined, languageCode);
+    listeningAudio = await prepareExamAudio(combined, languageCode, {
+      budgetMs: 12_000,
+      includeVocabulary: true,
+    });
   } catch (error: any) {
     console.warn('[AI Exam] Audio preparation warning:', error?.message);
   }
 
+  const examId = `exam_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const title =
+    examMode === 'official'
+      ? uiLang === 'ar'
+        ? `امتحان ${languageName} الرسمي — ${isComprehensive ? 'شامل (A0–C2)' : `المستوى ${level}`} (CEFR)`
+        : `Official CEFR ${languageName} Exam — ${isComprehensive ? 'Comprehensive (A0–C2)' : `Level ${level}`}`
+      : uiLang === 'ar'
+        ? `امتحان ${languageName} مخصص — ${isComprehensive ? 'شامل' : level} (${combined.length} سؤال)`
+        : `Custom ${languageName} Exam — ${isComprehensive ? 'All Levels' : level} (${combined.length} Questions)`;
+
+  const userId = (res.locals.supabaseUser as { id?: string } | undefined)?.id;
+  if (adminSupabase && userId) {
+    try {
+      await adminSupabase.from('ai_exams').insert({
+        id: examId,
+        user_id: userId,
+        language_code: languageCode,
+        language_name: languageName,
+        level,
+        exam_mode: examMode,
+        difficulty,
+        title,
+        duration_minutes: durationMinutes,
+        questions: combined,
+        answers: {},
+        status: 'in_progress',
+      });
+    } catch (err: any) {
+      console.warn('[AI Exam] Persist exam warning:', err?.message);
+    }
+  }
+
   res.json({
-    examId: `exam_${Date.now()}`,
-    title:
-      examMode === 'official'
-        ? uiLang === 'ar'
-          ? `امتحان ${languageName} الرسمي — ${isComprehensive ? 'شامل (A0–C2)' : `المستوى ${level}`} (CEFR)`
-          : `Official CEFR ${languageName} Exam — ${isComprehensive ? 'Comprehensive (A0–C2)' : `Level ${level}`}`
-        : uiLang === 'ar'
-          ? `امتحان ${languageName} مخصص — ${isComprehensive ? 'شامل' : level} (${combined.length} سؤال)`
-          : `Custom ${languageName} Exam — ${isComprehensive ? 'All Levels' : level} (${combined.length} Questions)`,
+    examId,
+    title,
     examMode,
     difficulty,
     level,
@@ -1072,6 +1103,155 @@ Generate EXACTLY ${missing} new, unique ${difficulty} ${languageName} grammar, v
     listeningAudio,
     generatedAt: new Date().toISOString(),
   });
+});
+
+/**
+ * GET /api/ai/exam/latest
+ * Returns the learner's most recent in-progress exam (including its stored
+ * audioUrl map and saved answers) so a page reload never discards clips.
+ */
+router.get('/exam/latest', async (req: Request, res: Response) => {
+  const userId = (res.locals.supabaseUser as { id?: string } | undefined)?.id;
+  if (!adminSupabase || !userId) {
+    res.json({ exam: null });
+    return;
+  }
+  const languageCode = sanitizePromptInput(req.query?.languageCode, 10);
+  try {
+    let query = adminSupabase
+      .from('ai_exams')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('status', 'in_progress')
+      .order('created_at', { ascending: false })
+      .limit(1);
+    if (languageCode) query = query.eq('language_code', languageCode);
+    const { data, error } = await query;
+    if (error || !data?.length) {
+      res.json({ exam: null });
+      return;
+    }
+    const row: any = data[0];
+    res.json({
+      exam: {
+        examId: row.id,
+        title: row.title,
+        examMode: row.exam_mode,
+        difficulty: row.difficulty,
+        level: row.level,
+        languageCode: row.language_code,
+        languageName: row.language_name,
+        durationMinutes: row.duration_minutes,
+        questionCount: Array.isArray(row.questions) ? row.questions.length : 0,
+        questions: row.questions || [],
+        answers: row.answers || {},
+        generatedAt: row.created_at,
+      },
+    });
+  } catch (err: any) {
+    console.warn('[AI Exam] Load latest failed:', err?.message);
+    res.json({ exam: null });
+  }
+});
+
+/**
+ * POST /api/ai/exam/:examId/prepare-audio
+ * Backfills any pending or failed listening/vocabulary audio clips for a
+ * persisted exam, persists the updated audio URLs back to public.ai_exams,
+ * and returns the updated per-question audio map.
+ */
+router.post('/exam/:examId/prepare-audio', async (req: Request, res: Response) => {
+  const userId = (res.locals.supabaseUser as { id?: string } | undefined)?.id;
+  const examId = sanitizePromptInput(req.params?.examId, 80);
+  const finalAttempt = Boolean(req.body?.finalAttempt);
+
+  if (!examId) {
+    res.status(400).json({ error: 'examId is required.' });
+    return;
+  }
+
+  let questions: ExamQuestion[] = [];
+  let languageCode = sanitizePromptInput(req.body?.languageCode, 10) || 'en';
+  let persisted = false;
+
+  if (adminSupabase && userId) {
+    const { data: row } = await adminSupabase
+      .from('ai_exams')
+      .select('questions, language_code')
+      .eq('id', examId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (row && Array.isArray(row.questions)) {
+      questions = row.questions as ExamQuestion[];
+      languageCode = String(row.language_code || languageCode);
+      persisted = true;
+    }
+  }
+
+  if (!questions.length && Array.isArray(req.body?.questions)) {
+    questions = req.body.questions as ExamQuestion[];
+  }
+
+  if (!questions.length) {
+    res.status(404).json({ error: 'Exam not found.' });
+    return;
+  }
+
+  // Allow explicit retry of previously failed clips
+  for (const q of questions) {
+    if (!q.audioUrl && (q.section === 'listening' || q.section === 'vocabulary')) {
+      q.audioStatus = 'preparing';
+      q.audioError = undefined;
+    }
+  }
+
+  const summary = await prepareExamAudio(questions, languageCode, {
+    budgetMs: 22_000,
+    concurrency: 4,
+    includeVocabulary: true,
+    markTimeoutAsFailed: finalAttempt,
+  });
+
+  if (persisted && adminSupabase && userId) {
+    await adminSupabase
+      .from('ai_exams')
+      .update({ questions, updated_at: new Date().toISOString() })
+      .eq('id', examId)
+      .eq('user_id', userId);
+  }
+
+  const audioMap: Record<string, { audioUrl?: string; audioStatus?: ExamAudioStatus; audioError?: string }> = {};
+  for (const q of questions) {
+    if (q.section === 'listening' || q.section === 'vocabulary') {
+      audioMap[q.id] = {
+        audioUrl: q.audioUrl,
+        audioStatus: q.audioStatus,
+        audioError: q.audioError,
+      };
+    }
+  }
+
+  res.json({ examId, audioMap, summary });
+});
+
+/**
+ * POST /api/ai/exam/:examId/answers
+ * Saves in-progress answers so a page reload never loses the learner's work.
+ */
+router.post('/exam/:examId/answers', async (req: Request, res: Response) => {
+  const userId = (res.locals.supabaseUser as { id?: string } | undefined)?.id;
+  const examId = sanitizePromptInput(req.params?.examId, 80);
+  const answers = req.body?.answers && typeof req.body.answers === 'object' ? req.body.answers : null;
+  if (!adminSupabase || !userId || !examId || !answers) {
+    res.json({ ok: false });
+    return;
+  }
+  await adminSupabase
+    .from('ai_exams')
+    .update({ answers, updated_at: new Date().toISOString() })
+    .eq('id', examId)
+    .eq('user_id', userId);
+  res.json({ ok: true });
 });
 
 router.post('/exam/grade', async (req: Request, res: Response) => {
@@ -1190,14 +1370,35 @@ router.post('/exam/grade', async (req: Request, res: Response) => {
   const estimatedCefr =
     totalScore >= 92 ? 'C2' : totalScore >= 82 ? 'C1' : totalScore >= 70 ? 'B2' : totalScore >= 55 ? 'B1' : totalScore >= 40 ? 'A2' : totalScore >= 22 ? 'A1' : 'A0';
 
-  res.json({
+  const gradePayload = {
     totalScore,
     correctCount,
     totalQuestions: results.length,
     estimatedCefr,
     sections,
     results,
-  });
+  };
+
+  const examId = sanitizePromptInput(req.body?.examId, 80);
+  const userId = (res.locals.supabaseUser as { id?: string } | undefined)?.id;
+  if (adminSupabase && userId && examId) {
+    try {
+      await adminSupabase
+        .from('ai_exams')
+        .update({
+          answers,
+          grade_result: gradePayload,
+          status: 'graded',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', examId)
+        .eq('user_id', userId);
+    } catch (err: any) {
+      console.warn('[AI Exam] Persist grade warning:', err?.message);
+    }
+  }
+
+  res.json(gradePayload);
 });
 
 export default router;
