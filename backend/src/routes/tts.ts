@@ -122,6 +122,8 @@ router.post(
       role: role === 'male' ? 'male' : 'female',
       rate: typeof rate === 'number' && Number.isFinite(rate) ? rate : undefined,
       lesson: Boolean(lesson),
+      timeoutMs: 5000,
+      maxAttempts: 1,
     });
 
     res.setHeader('Content-Type', 'audio/mpeg');

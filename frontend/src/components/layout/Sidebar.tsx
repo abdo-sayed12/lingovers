@@ -90,7 +90,9 @@ export function Sidebar() {
             <Crown size={18} className="mb-2 text-amber-400" />
             <div className="text-sm font-bold">{isRTL ? 'ترقية إلى Fluent' : 'Upgrade to Fluent'}</div>
             <div className="mb-3 mt-1 text-xs text-slate-300">
-              {isRTL ? 'افتح الـ 12 لغة + ذكاء اصطناعي غير محدود' : 'Unlock all 12 languages + AI'}
+              {isRTL
+                ? 'ذكاء اصطناعي غير محدود + امتحانات CEFR + شهادة موثّقة'
+                : 'Unlimited AI + CEFR Exams + Verified Certificate'}
             </div>
             <Link
               to="/pricing"

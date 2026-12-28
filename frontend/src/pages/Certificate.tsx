@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Award, BadgeCheck, Download, Lock, Printer, Sparkles } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
+import { supabase } from '@/lib/supabase';
 import { CertificateSeal, SignaturePlaceholder } from '@/components/ui/CertificateArt';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -258,11 +259,31 @@ export default function Certificate() {
           <Button variant="secondary" size="sm" onClick={() => window.print()}>
             <Printer size={15} /> {isRTL ? 'طباعة' : 'Print'}
           </Button>
-          <a href={certificatePdfUrl(certificate.certificate_id)} target="_blank" rel="noreferrer">
-            <Button size="sm">
-              <Download size={15} /> {isRTL ? 'تحميل PDF' : 'Download PDF'}
-            </Button>
-          </a>
+          <Button
+            size="sm"
+            onClick={async () => {
+              const url = certificatePdfUrl(certificate.certificate_id);
+              if (verifiable) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+                return;
+              }
+              const { data } = await supabase.auth.getSession();
+              const token = data.session?.access_token;
+              const resp = await fetch(url, {
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+              });
+              if (!resp.ok) return;
+              const blob = await resp.blob();
+              const objUrl = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = objUrl;
+              a.download = `LingoVerse-${certificate.certificate_id}.pdf`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+            }}
+          >
+            <Download size={15} /> {isRTL ? 'تحميل PDF' : 'Download PDF'}
+          </Button>
         </div>
       </div>
 

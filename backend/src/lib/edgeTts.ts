@@ -365,6 +365,8 @@ export interface SpeechOptions {
   rate?: number;
   lesson?: boolean;
   timeoutMs?: number;
+  /** Override retry count (default 3 for batch jobs; use 1 for interactive click-time TTS). */
+  maxAttempts?: number;
 }
 
 function rateToPercent(rate?: number, lesson?: boolean): string {
@@ -515,13 +517,14 @@ async function synthesizeOnce(options: SpeechOptions): Promise<SynthesizedAudio>
  * together. Two retries with a short backoff turn that into a non-event.
  */
 export async function synthesizeSpeech(options: SpeechOptions): Promise<SynthesizedAudio> {
+  const attempts = Math.max(1, Math.min(3, options.maxAttempts ?? 3));
   let lastError: Error | null = null;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
       return await synthesizeOnce(options);
     } catch (error) {
       lastError = error as Error;
-      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 250 + attempt * 550));
+      if (attempt < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 250 + attempt * 550));
     }
   }
   throw lastError ?? new Error('Edge TTS failed');

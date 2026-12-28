@@ -152,6 +152,11 @@ if (!process.env.VERCEL) {
     const ai = getAIProvidersStatus();
     console.log(`\nLingoVerse API: http://localhost:${port}`);
     console.log(`Supabase Auth: ${hasSupabase ? 'connected' : 'missing env vars'}`);
+    if (!hasSupabaseAdmin) {
+      console.warn(
+        '[startup] SUPABASE_SERVICE_ROLE_KEY is missing — exam persistence, exam audio uploads, and billing webhooks are disabled in local dev.',
+      );
+    }
     console.log(
       `AI Hub: ${ai.providers.filter((p) => p.configured).map((p) => `${p.id}(${p.model})`).join(' -> ') || 'standby'} | Stripe: ${process.env.STRIPE_SECRET_KEY ? 'configured' : 'not configured'}\n`,
     );

@@ -48,6 +48,10 @@ router.post('/checkout', requireSupabaseAuth, async (req: Request, res: Response
 
   const { apiKey, storeId } = getLemonConfig();
   if (!apiKey || !storeId) {
+    if (process.env.NODE_ENV === 'production') {
+      res.status(503).json({ error: 'Lemon Squeezy checkout is not configured on this server.' });
+      return;
+    }
     res.json({ url: '#demo-lemonsqueezy', mode: 'demo' });
     return;
   }
