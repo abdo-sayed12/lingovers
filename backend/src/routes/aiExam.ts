@@ -120,6 +120,63 @@ export function stripExamSecrets(questions: ExamQuestion[]): Omit<ExamQuestion, 
   });
 }
 
+/**
+ * Converts a raw row from public.curriculum_exercises into a clear, properly
+ * labelled ExamQuestion so learners never see a bare word like "time" under
+ * the Grammar badge without instructions.
+ */
+export function formatCurriculumExercise(
+  ex: { id: string; kind?: string; instruction?: string; prompt?: string; answer?: string; options?: unknown },
+  meta: { level: string; title: string },
+  uiLang: string,
+): ExamQuestion | null {
+  const opts = Array.isArray(ex.options) ? ex.options.map((o: any) => String(o || '').trim()).filter(Boolean) : [];
+  const ans = String(ex.answer || '').trim();
+  const ansIdx = opts.findIndex((o) => o.toLowerCase() === ans.toLowerCase());
+  const rawPrompt = String(ex.prompt || '').trim();
+  if (!rawPrompt || opts.length < 2 || ansIdx === -1) return null;
+
+  const instr = String(ex.instruction || ex.kind || '').toLowerCase().trim();
+  const isAr = uiLang === 'ar';
+
+  let section: ExamSection = 'grammar';
+  let formattedPrompt = rawPrompt;
+  let audioScript: string | undefined;
+
+  if (instr === 'choose_meaning') {
+    section = 'vocabulary';
+    audioScript = rawPrompt;
+    formattedPrompt = isAr
+      ? `اختر المعنى الصحيح للكلمة: "${rawPrompt}"`
+      : `Choose the correct meaning of "${rawPrompt}":`;
+  } else if (instr === 'choose_word') {
+    section = 'vocabulary';
+    audioScript = opts[ansIdx];
+    formattedPrompt = isAr
+      ? `اختر الكلمة التي تطابق المعنى التالي: "${rawPrompt}"`
+      : `Choose the word that matches this meaning: "${rawPrompt}"`;
+  } else if (instr === 'fill_blank' || rawPrompt.includes('＿') || rawPrompt.includes('___')) {
+    section = 'grammar';
+    formattedPrompt = isAr
+      ? `أكمل الفراغ بالكلمة الصحيحة: ${rawPrompt}`
+      : `Complete the sentence: ${rawPrompt}`;
+  }
+
+  return {
+    id: `cur_${ex.id}`,
+    section,
+    level: meta.level.toUpperCase(),
+    source: 'curriculum',
+    audioScript,
+    prompt: formattedPrompt,
+    options: opts.slice(0, 4),
+    correctIndex: ansIdx,
+    explanation: isAr
+      ? `الإجابة الصحيحة هي "${opts[ansIdx]}" (من منهج ${meta.title || meta.level}).`
+      : `The correct answer is "${opts[ansIdx]}" (from curriculum unit: ${meta.title || meta.level}).`,
+  };
+}
+
 function sanitizeBatchQuestions(
   rawQuestions: any[],
   defaultLevel: string,
@@ -284,30 +341,14 @@ router.post('/generate', enforceAIQuota, async (req: Request, res: Response) => 
         const unitIds = shuffleArray(units.map((u: any) => u.id)).slice(0, 12);
         const { data: exercises } = await adminSupabase
           .from('curriculum_exercises')
-          .select('id, unit_id, kind, prompt, answer, options')
+          .select('id, unit_id, kind, instruction, prompt, answer, options')
           .in('unit_id', unitIds)
           .limit(120);
 
         for (const ex of shuffleArray(exercises || [])) {
-          const opts = Array.isArray(ex.options) ? ex.options.map((o: any) => String(o || '').trim()).filter(Boolean) : [];
-          const ans = String(ex.answer || '').trim();
-          const ansIdx = opts.findIndex((o) => o.toLowerCase() === ans.toLowerCase());
-          if (ex.prompt && opts.length >= 2 && ansIdx !== -1) {
-            const meta = unitMap.get(ex.unit_id);
-            curriculumQuestions.push({
-              id: `cur_${ex.id}`,
-              section: 'grammar',
-              level: (meta?.level || level).toUpperCase(),
-              source: 'curriculum',
-              prompt: String(ex.prompt).trim(),
-              options: opts.slice(0, 4),
-              correctIndex: ansIdx,
-              explanation:
-                uiLang === 'ar'
-                  ? `الإجابة الصحيحة هي "${opts[ansIdx]}" (من منهج ${meta?.title || level}).`
-                  : `The correct answer is "${opts[ansIdx]}" (from curriculum unit: ${meta?.title || level}).`,
-            });
-          }
+          const meta = unitMap.get(ex.unit_id) || { level, title: level };
+          const formatted = formatCurriculumExercise(ex, meta, uiLang);
+          if (formatted) curriculumQuestions.push(formatted);
         }
       }
     } catch (err) {

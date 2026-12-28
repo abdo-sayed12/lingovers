@@ -14,7 +14,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { EXAM_SECTIONS, SECTION_ALIASES, normalizeExamSection } from '../dist/routes/ai.js';
-import { stripExamSecrets } from '../dist/routes/aiExam.js';
+import { formatCurriculumExercise, stripExamSecrets } from '../dist/routes/aiExam.js';
 import {
   examAudioObjectPath,
   extractSpeakableText,
@@ -122,4 +122,24 @@ test('stripExamSecrets removes correctIndex, sampleAnswer, and explanation befor
   assert.equal('sampleAnswer' in safe[0], false);
   assert.equal(safe[0].explanation, '');
   assert.equal(safe[0].prompt, 'She ___ here yesterday.');
+});
+
+test('formatCurriculumExercise turns bare choose_meaning words into clear vocabulary questions', () => {
+  const q = formatCurriculumExercise(
+    {
+      id: '1',
+      kind: 'multiple_choice',
+      instruction: 'choose_meaning',
+      prompt: 'time',
+      answer: 'To measure or record duration.',
+      options: ['Did not.', 'To measure or record duration.', 'To go back.', 'To run fast.'],
+    },
+    { level: 'B1', title: 'Time & Schedule' },
+    'ar',
+  );
+  assert.ok(q);
+  assert.equal(q.section, 'vocabulary');
+  assert.equal(q.audioScript, 'time');
+  assert.ok(q.prompt.includes('اختر المعنى الصحيح للكلمة') && q.prompt.includes('"time"'));
+  assert.equal(q.correctIndex, 1);
 });
