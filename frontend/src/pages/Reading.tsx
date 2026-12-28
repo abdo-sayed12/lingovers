@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookMarked, BookOpen, CheckCircle2, Headphones, Layers, LayoutGrid } from 'lucide-react';
+import { AlertTriangle, BookMarked, BookOpen, CheckCircle2, Headphones, Layers, LayoutGrid, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { flagUrl, useI18n } from '@/context/I18nContext';
 import { buildStoryCoverMap, getStoryCoverUrl } from '@/lib/storyCovers';
@@ -14,7 +14,6 @@ import { Num } from '@/components/ui/Num';
 import type { CEFRLevel } from '@/types';
 
 const LEVELS: ('all' | CEFRLevel)[] = ['all', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
-const RANK: Record<string, number> = { A0: 0, A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
 
 interface StoryCard {
   id: string;
@@ -39,59 +38,55 @@ export default function Reading() {
   const [viewMode, setViewMode] = useState<'carousel' | 'grid'>('carousel');
   const [stories, setStories] = useState<StoryCard[]>([]);
   const [loading, setLoading] = useState(true);
-  // Row-level security only returns stories at or below the plan's max level,
-  // so a chip above it looked like an empty shelf. Ask what the plan covers and
-  // say so instead of pretending there is nothing there.
-  const [maxLevel, setMaxLevel] = useState<string>('C1');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadStories = useCallback(async () => {
     if (!profile) return;
-    void supabase.rpc('my_max_level').then(({ data }) => {
-      if (typeof data === 'string' && data) setMaxLevel(data);
-    });
-  }, [profile]);
+    setLoading(true);
+    setLoadError(null);
+    const [{ data: storyRows, error: storyErr }, { data: progressRows }] = await Promise.all([
+      (levelFilter === 'all'
+        ? supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, audio_url, word_count, chapters_count').eq('language_code', profile.active_language)
+        : supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, audio_url, word_count, chapters_count').eq('language_code', profile.active_language).eq('level', levelFilter)
+      ).order('created_at').range(0, 199),
+      supabase.from('user_progress').select('content_id, progress_pct, status').eq('user_id', profile.id).eq('content_type', 'story'),
+    ]);
 
-  useEffect(() => {
-    if (!profile) return;
-    let mounted = true;
-
-    async function load() {
-      const [{ data: storyRows }, { data: progressRows }] = await Promise.all([
-        (levelFilter === 'all'
-          ? supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, audio_url, word_count, chapters_count').eq('language_code', profile!.active_language)
-          : supabase.from('stories').select('id, slug, title, author, level, genre, audio_minutes, audio_url, word_count, chapters_count').eq('language_code', profile!.active_language).eq('level', levelFilter)
-        ).order('created_at').range(0, 199),
-        supabase.from('user_progress').select('content_id, progress_pct, status').eq('user_id', profile!.id).eq('content_type', 'story'),
-      ]);
-
-      if (!mounted) return;
-      const progMap = new Map((progressRows || []).map((p: any) => [p.content_id, p]));
-      const mapped: StoryCard[] = (storyRows || []).map((s: any) => {
-        const p = progMap.get(s.id);
-        return {
-          id: s.id,
-          slug: s.slug || '',
-          title: s.title,
-          author: s.author,
-          level: s.level as CEFRLevel,
-          genre: s.genre,
-          audio_minutes: s.audio_minutes || 5,
-          audio_url: s.audio_url || null,
-          word_count: s.word_count || 0,
-          chapters_count: s.chapters_count || 1,
-          progress: p?.progress_pct || 0,
-          completed: p?.status === 'completed',
-        };
-      });
-      setStories(mapped);
+    if (storyErr) {
+      setLoadError(
+        isRTL
+          ? 'تعذر تحميل القصص حالياً. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.'
+          : 'Could not load stories right now. Check your connection and try again.',
+      );
       setLoading(false);
+      return;
     }
 
-    void load();
-    return () => {
-      mounted = false;
-    };
-  }, [profile, levelFilter]);
+    const progMap = new Map((progressRows || []).map((p: any) => [p.content_id, p]));
+    const mapped: StoryCard[] = (storyRows || []).map((s: any) => {
+      const p = progMap.get(s.id);
+      return {
+        id: s.id,
+        slug: s.slug || '',
+        title: s.title,
+        author: s.author,
+        level: s.level as CEFRLevel,
+        genre: s.genre,
+        audio_minutes: s.audio_minutes || 5,
+        audio_url: s.audio_url || null,
+        word_count: s.word_count || 0,
+        chapters_count: s.chapters_count || 1,
+        progress: p?.progress_pct || 0,
+        completed: p?.status === 'completed',
+      };
+    });
+    setStories(mapped);
+    setLoading(false);
+  }, [profile, levelFilter, isRTL]);
+
+  useEffect(() => {
+    void loadStories();
+  }, [loadStories]);
 
   const filtered = stories.filter((s) => levelFilter === 'all' || s.level === levelFilter);
   const coverMap = useMemo(() => buildStoryCoverMap(filtered), [filtered]);
@@ -191,10 +186,8 @@ export default function Reading() {
         {LEVELS.map((l) => (
           <button
             key={l}
-            disabled={l !== 'all' && RANK[l] > RANK[maxLevel]}
-            title={l !== 'all' && RANK[l] > RANK[maxLevel] ? (isRTL ? `باقتك تغطي حتى ${maxLevel}` : `Your plan covers up to ${maxLevel}`) : undefined}
             onClick={() => setLevelFilter(l)}
-            className={`rounded-xl px-4 py-2 text-sm font-bold transition-all ${l !== 'all' && RANK[l] > RANK[maxLevel] ? 'cursor-not-allowed border border-white/5 bg-white/[0.02] text-slate-600' : ''} ${
+            className={`rounded-xl px-4 py-2 text-sm font-bold transition-all ${
               levelFilter === l
                 ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/25'
                 : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:border-violet-400/50 hover:text-white'
@@ -205,7 +198,15 @@ export default function Reading() {
         ))}
       </div>
 
-      {loading ? (
+      {loadError ? (
+        <Card className="flex flex-col items-center gap-3 border-rose-500/35 bg-rose-500/10 p-8 text-center">
+          <AlertTriangle size={24} className="text-rose-300" />
+          <p className="text-sm font-semibold text-rose-100">{loadError}</p>
+          <Button size="sm" variant="secondary" onClick={() => void loadStories()}>
+            <RefreshCw size={14} /> {isRTL ? 'إعادة المحاولة' : 'Retry'}
+          </Button>
+        </Card>
+      ) : loading ? (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4 animate-pulse">
           {[0, 1, 2, 3].map((n) => (
             <Card key={n} className="overflow-hidden p-0">
@@ -220,11 +221,7 @@ export default function Reading() {
         </div>
       ) : filtered.length === 0 ? (
         <Card className="p-8 text-center text-sm text-slate-400">
-          {levelFilter !== 'all' && RANK[levelFilter] > RANK[maxLevel]
-            ? (isRTL
-                ? `باقتك تغطي المستويات حتى ${maxLevel}. المستوى ${levelFilter} يحتاج ترقية.`
-                : `Your plan covers levels up to ${maxLevel}. Level ${levelFilter} needs an upgrade.`)
-            : (isRTL ? 'لا توجد قصص لهذا المستوى حالياً. جرب "كل المستويات".' : 'No stories found for this level yet. Try "All Levels".')}
+          {isRTL ? 'لا توجد قصص لهذا المستوى حالياً. جرب "كل المستويات".' : 'No stories found for this level yet. Try "All Levels".'}
         </Card>
       ) : viewMode === 'carousel' ? (
         <CoverflowCarousel

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Bookmark, CheckCircle2, Film, Mic, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { AlertTriangle, Bookmark, CheckCircle2, Film, Mic, Pause, Play, RefreshCw, RotateCcw, Volume2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { recordActivity } from '@/lib/learning';
 import { speak, stopSpeech } from '@/lib/tts';
 import { supabase } from '@/lib/supabase';
@@ -27,7 +28,10 @@ interface ClipRow {
 
 export default function MovieClips() {
   const { profile, refreshProfile } = useAuth();
+  const { isRTL } = useI18n();
   const [clips, setClips] = useState<ClipRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [clipIdx, setClipIdx] = useState(0);
   const [activeTab, setActiveTab] = useState<'watch' | 'phrases' | 'shadowing' | 'progress'>('watch');
   const [playing, setPlaying] = useState(false);
@@ -35,24 +39,36 @@ export default function MovieClips() {
   const [savedPhrases, setSavedPhrases] = useState<Set<string>>(new Set());
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
+  const loadClips = useCallback(async () => {
     if (!profile) return;
-    let mounted = true;
-    Promise.all([
+    setLoading(true);
+    setLoadError(null);
+    const [{ data: clipRows, error: clipErr }, { data: vocabRows }, { data: progRows }] = await Promise.all([
       supabase.from('movie_clips').select('*').order('created_at'),
       supabase.from('vocabulary').select('word').eq('user_id', profile.id),
       supabase.from('user_progress').select('content_id').eq('user_id', profile.id).eq('content_type', 'clip').eq('status', 'completed'),
-    ]).then(([{ data: clipRows }, { data: vocabRows }, { data: progRows }]) => {
-      if (!mounted) return;
-      setClips((clipRows || []) as ClipRow[]);
-      setSavedPhrases(new Set((vocabRows || []).map((v: any) => v.word.toLowerCase())));
-      setCompletedIds(new Set((progRows || []).map((p: any) => p.content_id)));
-    });
+    ]);
+    if (clipErr) {
+      setLoadError(
+        isRTL
+          ? 'تعذر تحميل مقاطع الأفلام حالياً. تحقق من الاتصال وحاول مرة أخرى.'
+          : 'Could not load movie clips right now. Check your connection and try again.',
+      );
+      setLoading(false);
+      return;
+    }
+    setClips((clipRows || []) as ClipRow[]);
+    setSavedPhrases(new Set((vocabRows || []).map((v: any) => v.word.toLowerCase())));
+    setCompletedIds(new Set((progRows || []).map((p: any) => p.content_id)));
+    setLoading(false);
+  }, [profile, isRTL]);
+
+  useEffect(() => {
+    void loadClips();
     return () => {
-      mounted = false;
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     };
-  }, [profile]);
+  }, [loadClips]);
 
   const clip = clips[clipIdx];
   const mainLine = clip?.subtitles?.[0];
@@ -116,8 +132,24 @@ export default function MovieClips() {
     }
   };
 
+  if (loadError) {
+    return (
+      <Card className="mx-auto flex max-w-5xl flex-col items-center gap-3 border-rose-500/35 bg-rose-500/10 p-8 text-center">
+        <AlertTriangle size={24} className="text-rose-300" />
+        <p className="text-sm font-semibold text-rose-100">{loadError}</p>
+        <Button size="sm" variant="secondary" onClick={() => void loadClips()}>
+          <RefreshCw size={14} /> {isRTL ? 'إعادة المحاولة' : 'Retry'}
+        </Button>
+      </Card>
+    );
+  }
+
+  if (loading) {
+    return <Card className="mx-auto max-w-5xl p-8 text-center text-sm text-slate-400">{isRTL ? 'جاري تحميل مقاطع الأفلام...' : 'Loading movie clips...'}</Card>;
+  }
+
   if (!clip) {
-    return <Card className="mx-auto max-w-5xl p-8 text-center text-sm text-slate-500">Loading movie clips...</Card>;
+    return <Card className="mx-auto max-w-5xl p-8 text-center text-sm text-slate-400">{isRTL ? 'لا توجد مقاطع أفلام متاحة حالياً.' : 'No movie clips available right now.'}</Card>;
   }
 
   const savedInClip = clip.phrases.filter((p) => savedPhrases.has(p.phrase.toLowerCase())).length;

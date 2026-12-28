@@ -14,6 +14,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { EXAM_SECTIONS, SECTION_ALIASES, normalizeExamSection } from '../dist/routes/ai.js';
+import { stripExamSecrets } from '../dist/routes/aiExam.js';
 import {
   examAudioObjectPath,
   extractSpeakableText,
@@ -102,4 +103,23 @@ test('prepareExamAudio marks pre-existing stored clips as ready without re-synth
   const summary = await prepareExamAudio(questions, 'en');
   assert.equal(questions[0].audioStatus, 'ready');
   assert.equal(summary.generated, 0);
+});
+
+test('stripExamSecrets removes correctIndex, sampleAnswer, and explanation before client delivery', () => {
+  const safe = stripExamSecrets([
+    {
+      id: 'q1',
+      section: 'grammar',
+      level: 'B1',
+      prompt: 'She ___ here yesterday.',
+      options: ['was', 'is', 'be', 'were'],
+      correctIndex: 0,
+      explanation: 'Past simple takes was.',
+      sampleAnswer: 'She was here yesterday.',
+    },
+  ]);
+  assert.equal('correctIndex' in safe[0], false);
+  assert.equal('sampleAnswer' in safe[0], false);
+  assert.equal(safe[0].explanation, '');
+  assert.equal(safe[0].prompt, 'She ___ here yesterday.');
 });

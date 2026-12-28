@@ -16,6 +16,10 @@ router.post('/checkout', requireSupabaseAuth, async (req: Request, res: Response
   }
 
   if (!hasStripe || !stripe) {
+    if (process.env.NODE_ENV === 'production') {
+      res.status(503).json({ error: 'Stripe checkout is not configured on this server.' });
+      return;
+    }
     res.json({ url: '#demo-checkout', mode: 'demo' });
     return;
   }

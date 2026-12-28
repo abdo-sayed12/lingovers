@@ -240,13 +240,34 @@ export function createCertificateRouter(deps: CertificateRouterDeps): Router {
         res.status(404).json({ error: 'Certificate not found.' });
         return;
       }
+
+      const isVerifiable = (record.verification_tier || 'verifiable') === 'verifiable';
+
+      // Downloadable-only (Flow) certificates are private to their owner, not public.
+      if (!isVerifiable) {
+        let authed = false;
+        await new Promise<void>((resolve) => {
+          authenticate(req, res, () => {
+            authed = true;
+            resolve();
+          });
+          if (res.headersSent) resolve();
+        });
+        if (!authed || res.headersSent) return;
+        const user = res.locals.supabaseUser as { id?: string } | undefined;
+        if (!user?.id || user.id !== record.user_id) {
+          res.status(403).json({ error: 'This certificate is private to its holder.' });
+          return;
+        }
+      }
+
       const pdf = await renderCertificatePdf({
         certificateId: record.certificate_id,
         holderName: record.holder_name,
         languageCode: record.language_code,
         level: record.level,
         issuedAt: record.issued_at,
-        verificationUrl: `${siteUrl}/verify/${record.certificate_id}`,
+        verificationUrl: isVerifiable ? `${siteUrl}/verify/${record.certificate_id}` : '',
       });
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `inline; filename="LingoVerse-${record.certificate_id}.pdf"`);

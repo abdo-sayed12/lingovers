@@ -313,8 +313,10 @@ export async function renderCertificateImage(input: CertificateRenderInput): Pro
   drawText(ctx, facts, { y: 1250, size: 26, color: INK, rtl });
 
   drawText(ctx, `${copy.labels.id}: ${idRun}`, { y: 1320, size: 24, color: MUTED, rtl });
-  const verifyRun = rtl ? `\u200E${input.verificationUrl}\u200E` : input.verificationUrl;
-  drawText(ctx, `${copy.labels.verify}: ${verifyRun}`, { y: 1370, size: 19, color: VIOLET, rtl, maxWidth: CONTENT_WIDTH });
+  if (input.verificationUrl) {
+    const verifyRun = rtl ? `\u200E${input.verificationUrl}\u200E` : input.verificationUrl;
+    drawText(ctx, `${copy.labels.verify}: ${verifyRun}`, { y: 1370, size: 19, color: VIOLET, rtl, maxWidth: CONTENT_WIDTH });
+  }
 
   await drawSignature(ctx, PAGE_WIDTH / 2, 1980, 420);
   ctx.save();

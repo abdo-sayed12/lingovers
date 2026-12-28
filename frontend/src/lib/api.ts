@@ -372,6 +372,7 @@ export interface AIExamGradeResult {
     explanation: string;
     feedback?: string;
     sampleAnswer?: string;
+    audioScript?: string;
   }[];
 }
 

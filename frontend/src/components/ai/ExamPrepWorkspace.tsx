@@ -653,7 +653,7 @@ export function ExamPrepWorkspace({
                   </span>
                 </div>
 
-                {q.audioScript && (
+                {(res?.audioScript || q.audioScript) && (
                   <div className="rounded-xl border border-white/10 bg-black/25 p-3 text-xs text-slate-300">
                     <div className="mb-1 flex items-center justify-between">
                       <span className="font-bold text-emerald-300">{isRTL ? 'نص الاستماع:' : 'Audio Transcript:'}</span>
@@ -671,7 +671,7 @@ export function ExamPrepWorkspace({
                         </span>
                       )}
                     </div>
-                    <p dir="auto">{q.audioScript}</p>
+                    <p dir="auto">{res?.audioScript || q.audioScript}</p>
                   </div>
                 )}
 
@@ -680,7 +680,8 @@ export function ExamPrepWorkspace({
                 {q.section !== 'writing' && q.options ? (
                   <div className="grid gap-1.5 sm:grid-cols-2">
                     {q.options.map((opt, oi) => {
-                      const isCorrectOpt = oi === q.correctIndex;
+                      const correctIdx = res?.correctIndex ?? q.correctIndex;
+                      const isCorrectOpt = oi === correctIdx;
                       const isUserOpt = oi === res?.userAnswer;
                       return (
                         <div
@@ -722,10 +723,10 @@ export function ExamPrepWorkspace({
                   </div>
                 )}
 
-                {q.explanation && (
+                {(res?.explanation || q.explanation) && (
                   <p className="text-xs leading-relaxed text-slate-300">
                     <strong className="text-amber-300">{isRTL ? 'الشرح: ' : 'Explanation: '}</strong>
-                    {q.explanation}
+                    {res?.explanation || q.explanation}
                   </p>
                 )}
               </Card>
